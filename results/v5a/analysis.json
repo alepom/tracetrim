@@ -1,0 +1,219 @@
+{
+  "protocol": "protocol-v5a.md",
+  "model": "gemini-3.8-flash",
+  "reference": "protocol v3d (R, P2)",
+  "runs": {
+    "S": 12,
+    "T": 12,
+    "C": 12
+  },
+  "arms": {
+    "P2 (v3d)": {
+      "turns": 15.278,
+      "expand_only_turns": 4.639,
+      "calls_per_turn": 1.76,
+      "hidden": 1.0,
+      "cost_over_R": {
+        "tasks": 12,
+        "point": 1.665,
+        "ci95": [
+          1.506,
+          1.829
+        ],
+        "verdict": "costs more"
+      }
+    },
+    "S": {
+      "turns": 13.583,
+      "expand_only_turns": 4.083,
+      "calls_per_turn": 2.153,
+      "hidden": 1.0,
+      "cost_over_R": {
+        "tasks": 12,
+        "point": 1.75,
+        "ci95": [
+          1.604,
+          1.909
+        ],
+        "verdict": "costs more"
+      },
+      "hidden_minus_P2": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        },
+        "not_worse_than_P2": true
+      },
+      "hidden_minus_R": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        }
+      }
+    },
+    "T": {
+      "turns": 13.75,
+      "expand_only_turns": 4.833,
+      "calls_per_turn": 1.845,
+      "hidden": 1.0,
+      "cost_over_R": {
+        "tasks": 12,
+        "point": 1.603,
+        "ci95": [
+          1.509,
+          1.713
+        ],
+        "verdict": "costs more"
+      },
+      "hidden_minus_P2": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        },
+        "not_worse_than_P2": true
+      },
+      "hidden_minus_R": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        }
+      }
+    },
+    "C": {
+      "turns": 8.667,
+      "expand_only_turns": 0,
+      "calls_per_turn": 2.004,
+      "hidden": 1.0,
+      "cost_over_R": {
+        "tasks": 12,
+        "point": 1.047,
+        "ci95": [
+          0.959,
+          1.143
+        ],
+        "verdict": "no difference shown"
+      },
+      "hidden_minus_P2": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        },
+        "not_worse_than_P2": true
+      },
+      "hidden_minus_R": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "tasks": 12,
+        "verdict": "no improvement shown",
+        "per_task": {
+          "C4b-01": 0.0,
+          "C4b-02": 0.0,
+          "C4b-03": 0.0,
+          "C4b-04": 0.0,
+          "C4b-05": 0.0,
+          "C4b-06": 0.0,
+          "C4b-07": 0.0,
+          "C4b-08": 0.0,
+          "C4b-09": 0.0,
+          "C4b-10": 0.0,
+          "C4b-11": 0.0,
+          "C4b-12": 0.0
+        }
+      }
+    }
+  },
+  "R (v3d)": {
+    "turns": 7.917,
+    "expand_only_turns": 0,
+    "calls_per_turn": 2.317,
+    "hidden": 1.0
+  }
+}
