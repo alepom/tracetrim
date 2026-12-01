@@ -22,7 +22,7 @@ from pathlib import Path
 from .contract import FILTERED, FULL, FULL_CHEAPER, SAMPLED, Observation, Sizes, ToolCall, ToolResult
 from .evidence import is_broad
 from .projection import dumps
-from .runtime import Policy, check_keep_fields, check_preview
+from .runtime import Policy, check_keep_fields, check_notice, check_preview
 from .usage import leaves, parse_output
 
 _EXPAND_V1 = ("Some tool results are trimmed to save context: the fields removed are listed in the line "
@@ -50,6 +50,7 @@ def expand_tool(version: str | None = None) -> dict:
 MAX_GROUPS = 25
 MAX_ORIGINALS = 256          # originals kept for expand; the oldest go first
 MARK = "\n[trimmed] "        # starts the line that follows a filtered result
+NOTICE_KEY = "[trimmed]"      # with notice="json": the key that holds the notice inside a JSON object (1.6)
 RECENT_IDS = 3               # valid call_ids named in the reply to an unknown one
 # Text previews (1.5, on by default: runtime.TEXT_PREVIEW). A hidden field is free text when one of its values is a string with a space
 # and at least TEXT_MIN characters that is not a URL: a description, a memo, a note. Ids, codes, dates, emails and
@@ -276,6 +277,72 @@ def previews(payload, hidden: list[str], chars: int, budget: int | None = None, 
     return line(n)
 
 
+def notice(trimmed: str, call_id: str, groups: list[str], preview: str = "", form: str = "line",
+           compact: bool = False) -> str:
+    """A filtered result with what says it was trimmed. `form="line"`: the line `[trimmed] call_id=… hidden: …`
+    after it. `form="json"`: when the result is a JSON object (as the projection writes it, on one line), the same
+    inside it as its last key, so that it stays valid JSON; anything else (a list, a TOON or other text, an object
+    that already has the key) keeps the line. `preview` is what `previews` returns."""
+    if form == "json" and trimmed.endswith("}"):
+        try:
+            data = json.loads(trimmed)
+        except ValueError:
+            data = None
+        if isinstance(data, dict) and NOTICE_KEY not in data:
+            value: dict = {"call_id": call_id, "hidden": groups}
+            if preview:
+                value["text_preview"] = preview[len(TEXT_LABEL):]
+            entry = dumps(NOTICE_KEY, compact) + (":" if compact else ": ") + dumps(value, compact)
+            text = trimmed[:-1] + ("" if data == {} else ("," if compact else ", ")) + entry + "}"
+            try:
+                if json.loads(text) == {**data, NOTICE_KEY: value}:
+                    return text
+            except ValueError:
+                pass
+    return f"{trimmed}{MARK}call_id={call_id} hidden: {', '.join(groups)}{preview}"
+
+
+def split_notice(text: str) -> tuple[str, dict | None]:
+    """A result as the model received it -> (the result without the notice, the notice) where the notice is
+    {"call_id": …, "hidden": [groups], "text_preview": …} in either form, or None when there is none. The line is
+    looked for as the trimmer writes it (the last one); the key only as the last key of a JSON object whose value
+    holds a call_id, so that a tool's own field of that name is not taken for it."""
+    if MARK in text:
+        body, line = text.rsplit(MARK, 1)
+        head, _, rest = line.partition(" hidden: ")
+        if head.startswith("call_id="):
+            rest, sep, preview = rest.partition(TEXT_LABEL)
+            out = {"call_id": head.removeprefix("call_id="), "hidden": _groups(rest)}
+            if sep:
+                out["text_preview"] = preview
+            return body, out
+    if text.endswith("}") and NOTICE_KEY in text:
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return text, None
+        value = data.get(NOTICE_KEY) if isinstance(data, dict) else None
+        if isinstance(value, dict) and isinstance(value.get("call_id"), str) and list(data)[-1] == NOTICE_KEY:
+            cut_at = text.rfind(dumps(NOTICE_KEY))
+            body = text[:cut_at].rstrip().removesuffix(",").rstrip() + "}"
+            return body, value
+    return text, None
+
+
+def _groups(listed: str) -> list[str]:
+    """'a, b (2 fields), c' -> the groups, the commas inside «(…)» left alone."""
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(listed):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and listed.startswith(", ", i):
+            out.append(listed[start:i])
+            start = i + 2
+    if listed[start:]:
+        out.append(listed[start:])
+    return out
+
+
 class Trimmer:
     """Applies a policy to tool outputs and keeps the originals for `expand`."""
 
@@ -333,14 +400,18 @@ class Trimmer:
             groups[g] = groups.get(g, 0) + 1
         ordered = sorted(groups.items(), key=lambda x: (-x[1], x[0]))
         items = [safe(g) if n == 1 and g in hidden else f"{safe(g)} ({n} field{'' if n == 1 else 's'})" for g, n in ordered]
-        listed = ", ".join(items[:MAX_GROUPS]) + (f" (+{len(items) - MAX_GROUPS} more groups)" if len(items) > MAX_GROUPS else "")
+        groups_shown = items[:MAX_GROUPS]
+        if len(items) > MAX_GROUPS:              # the line as until 1.5: the count follows the last group, no comma
+            groups_shown = items[:MAX_GROUPS - 1] + [f"{items[MAX_GROUPS - 1]} (+{len(items) - MAX_GROUPS} more groups)"]
+        form = getattr(self.policy, "notice", "line")
+        compact = bool(getattr(self.policy, "compact", False))
         # The simple way for small outputs: the line that says what was removed
         # has a fixed cost, and on a small or already compact result it can cost
         # more than the cut saves. Then the whole result goes on, without the line:
         # fewer tokens and nothing lost. (Counted with a fixed id in place of the
         # random one, so that the same result is treated the same everywhere.)
         whole = self.policy.apply(tool, out, project=False)
-        candidate = f"{trimmed}{MARK}call_id=c00000000 hidden: {listed}" if annotate else trimmed
+        candidate = notice(trimmed, "c00000000", groups_shown, form=form, compact=compact) if annotate else trimmed
         count = count_tokens or self.count
         whole_size = count(whole)
         self.last_whole = (tool, out, whole_size)
@@ -351,7 +422,7 @@ class Trimmer:
             return Observation(trimmed, FILTERED, hidden=tuple(hidden))
         # The previews come after the choice, within a share of what the cut saves: the result goes on whole exactly
         # when it did without them (1.4), and keeps at least a quarter of its saving.
-        listed += previews(payload, hidden, getattr(self.policy, "text_preview", 0),
+        preview = previews(payload, hidden, getattr(self.policy, "text_preview", 0),
                            budget=int((whole_size - candidate_size) * TEXT_SHARE), count=count)
         # Random ids: over HTTP several clients share one proxy, and a sequential
         # id would let one of them expand another's results.
@@ -363,7 +434,7 @@ class Trimmer:
         self.originals[cid] = payload
         self.tool_of[cid] = tool
         self.hidden[cid] = set(hidden)
-        return Observation(f"{trimmed}{MARK}call_id={cid} hidden: {listed}", FILTERED, cid, tuple(hidden))
+        return Observation(notice(trimmed, cid, groups_shown, preview, form, compact), FILTERED, cid, tuple(hidden))
 
     def expand(self, call_id: str, wanted: list[str]) -> str:
         return self.recover(call_id, wanted)[0]
@@ -432,8 +503,9 @@ class Engine:
     def __init__(self, learner=None, policy: Policy | None = None, structural: str | None = None,
                  shared: bool = False, compact: bool | None = None, breakdown: bool = True,
                  keep_positions: bool | None = None, text_preview: int | None = None,
-                 keep_fields: dict[str, list[str]] | None = None):
+                 keep_fields: dict[str, list[str]] | None = None, notice: str | None = None):
         self.learner = learner
+        self.notice = None if notice is None else check_notice(notice)
         self.keep_positions = keep_positions
         self.text_preview = None if text_preview is None else check_preview(text_preview)
         self.keep_fields = check_keep_fields(keep_fields)
@@ -460,6 +532,8 @@ class Engine:
             policy.keep_positions = self.keep_positions
         if policy is not None and self.text_preview is not None:
             policy.text_preview = self.text_preview
+        if policy is not None and self.notice is not None:
+            policy.notice = self.notice
         if policy is not None and self.learner is not None:
             policy.keep_only(self.keep_fields)       # automatic mode: the option decides, as for text_preview
         elif policy is not None and self.keep_fields:

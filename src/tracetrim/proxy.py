@@ -46,7 +46,7 @@ from .about import VERSION
 from .skill import VERSION as SKILL_VERSION
 from .contract import ToolCall, ToolResult
 from .contract import FILTERED
-from .engine import EXPAND, MARK, MAX_GROUPS, MAX_ORIGINALS, TEXT_LABEL, Engine, Trimmer, expand_tool, requested_fields  # noqa: F401  (Trimmer & co. lived here until 0.3.5)
+from .engine import EXPAND, MARK, MAX_GROUPS, MAX_ORIGINALS, TEXT_LABEL, Engine, Trimmer, expand_tool, requested_fields, split_notice  # noqa: F401  (Trimmer & co. lived here until 0.3.5)
 from .runtime import TEXT_PREVIEW, Policy
 
 MAX_SSE_EVENT = 16 * 1024 * 1024
@@ -100,10 +100,9 @@ class Live:
         self.run = [self.run[0] + 1, self.run[1] + r, self.run[2] + s, self.run[3]]
         # A tool's own text may hold a line that starts like ours: a log, a trace, an echo. Only count what
         # follows "hidden: " when it is there; this is a log line, never a reason to fail a call.
-        tail = sent.rsplit(MARK, 1)[1] if MARK in sent else ""
-        hidden = tail.split("hidden: ", 1)[1] if "hidden: " in tail else ""
-        hidden = hidden.split(TEXT_LABEL, 1)[0]              # the text previews (1.5) are not groups
-        groups = len(hidden.split(", ")) if hidden else 0
+        found = split_notice(sent)[1]
+        hidden = found.get("hidden") if found else None
+        groups = len(hidden) if isinstance(hidden, list) else 0     # the text previews (1.5) are not groups
         self._print(f"{tool:<34} {r:>8,} -> {s:>8,} {self.unit} ({self._pct(s, r)})"
                     + (f"  hidden: {groups} group{'s' if groups != 1 else ''}" if groups else ""))
 

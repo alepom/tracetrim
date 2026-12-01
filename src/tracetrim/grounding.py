@@ -32,7 +32,7 @@ import re
 from decimal import Decimal
 from pathlib import Path
 
-from .engine import MARK
+from .engine import split_notice
 from .traces import Trace
 from .usage import _WORD, keys_of, leaves, parse_output, transformed_keys, words
 
@@ -56,9 +56,10 @@ TOLERANCE = 0.05          # a rounding: within 5% of a value of the outputs
 
 
 def _body(text: str) -> str:
-    """A filtered result is the JSON followed by its `[trimmed]` line (engine.MARK): split them, or it does not
-    parse, and amounts and dates would be matched only as plain words."""
-    return text.split(MARK, 1)[0]
+    """A filtered result without its notice (engine.split_notice): after it, the `[trimmed]` line would keep the JSON
+    from parsing, and amounts and dates would be matched only as plain words; inside it (1.6, notice="json"), the
+    notice's own names would be matched as values of the result."""
+    return split_notice(text)[0]
 
 
 def support(texts) -> tuple[set[str], list[float]]:

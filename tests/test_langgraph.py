@@ -28,6 +28,20 @@ def search_volume(keyword: str) -> str:
 
 
 @tool
+def search_volume_blocks(keyword: str) -> list:
+    """Search volumes, as langchain-mcp-adapters writes an MCP result: a list of text blocks."""
+    text = json.dumps({"items": [dict(keyword=keyword, search_volume=1600, **NOISE)]})
+    return [{"type": "text", "text": text[:40]}, {"type": "text", "text": text[40:]}]
+
+
+@tool
+def search_volume_chart(keyword: str) -> list:
+    """Text and an image: not only text, so tracetrim leaves it alone."""
+    text = json.dumps({"items": [dict(keyword=keyword, search_volume=1600, **NOISE)]})
+    return [{"type": "text", "text": text}, {"type": "image", "base64": "iVBORw0KGgo=", "mime_type": "image/png"}]
+
+
+@tool
 def broken(keyword: str) -> str:
     """A tool that fails."""
     raise ValueError(f"upstream refused {keyword}")
@@ -35,7 +49,7 @@ def broken(keyword: str) -> str:
 
 def graph_for(tt, **node_options):
     g = StateGraph(MessagesState)
-    g.add_node("tools", ToolNode([search_volume, broken, *tt.tools], wrap_tool_call=tt.wrap_tool_call,
+    g.add_node("tools", ToolNode([search_volume, search_volume_blocks, search_volume_chart, broken, *tt.tools], wrap_tool_call=tt.wrap_tool_call,
                                  awrap_tool_call=tt.awrap_tool_call, **node_options))
     g.add_edge(START, "tools")
     g.add_edge("tools", END)
@@ -95,6 +109,46 @@ def test_a_thread_cannot_expand_another_threads_result(tmp_path):
     cid = out.content.split("call_id=")[1].split()[0]
     [other] = step(graph, "B", [("expand", {"call_id": cid, "fields": ["*"]})])
     assert other.content.startswith("Error: unknown call_id") and NOISE["note_0"] not in other.content
+
+
+def test_a_list_of_text_blocks_is_trimmed_and_stays_a_list(tmp_path):
+    # 1.6: langchain-mcp-adapters gives every MCP result as a list of text blocks; until 1.5 they passed whole.
+    tt = TraceTrim(tmp_path, min_runs=2)
+    graph = graph_for(tt)
+    for t in ("t1", "t2"):
+        step(graph, t, [("search_volume_blocks", {"keyword": "spa weekend"})])
+        step(graph, t, [("tracetrim_done", {"answer": "spa weekend has 1600 searches"})])
+    [out] = step(graph, "t3", [("search_volume_blocks", {"keyword": "thermal baths"})])
+    [block] = out.content
+    assert block["type"] == "text"
+    body, line = block["text"].split("\n[trimmed] ")
+    assert json.loads(body) == {"items": [{"keyword": "thermal baths", "search_volume": 1600}]}
+    cid = line.split()[0].removeprefix("call_id=")
+    [back] = step(graph, "t3", [("expand", {"call_id": cid, "fields": ["items[].note_0"]})])
+    assert json.loads(back.content) == {"items": [{"note_0": NOISE["note_0"]}]}
+    run = next(iter(traces(tmp_path).values()))
+    assert json.loads(run[0]["output"])["items"][0]["note_0"] == NOISE["note_0"]     # recorded joined, whole
+
+
+def test_with_notice_json_a_trimmed_result_stays_valid_json(tmp_path):
+    # 1.6: what langchain-google-genai and langchain-google-vertexai send to Gemini as an object, not as a string.
+    tt = TraceTrim(tmp_path, min_runs=2, notice="json")
+    graph = graph_for(tt)
+    learn(graph)
+    [out] = step(graph, "t3", [("search_volume", {"keyword": "thermal baths"})])
+    data = json.loads(out.content)
+    notice = data.pop("[trimmed]")
+    assert data == {"items": [{"keyword": "thermal baths", "search_volume": 1600}]}
+    [back] = step(graph, "t3", [("expand", {"call_id": notice["call_id"], "fields": ["items[].note_0"]})])
+    assert json.loads(back.content) == {"items": [{"note_0": NOISE["note_0"]}]}
+
+
+def test_a_list_with_an_image_passes_untouched(tmp_path):
+    tt = TraceTrim(tmp_path, min_runs=2)
+    graph = graph_for(tt)
+    [out] = step(graph, "A", [("search_volume_chart", {"keyword": "spa"})])
+    assert isinstance(out.content, list) and out.content[1]["type"] == "image"
+    assert json.loads(out.content[0]["text"])["items"][0]["note_0"] == NOISE["note_0"]
 
 
 def test_errors_pass_untouched_and_are_recorded(tmp_path):

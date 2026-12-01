@@ -24,6 +24,23 @@ from .usage import parse_output
 TEXT_PREVIEW = 40
 
 
+# Where the notice of a trimmed result goes (1.6). "line": after the result, `\n[trimmed] call_id=… hidden: …`, as
+# until 1.5. "json": when the result is a JSON object, inside it, as its last key, `"[trimmed]": {"call_id": …,
+# "hidden": [...]}`, so that the result stays valid JSON; any other result keeps the line. Why: Gemini integrations
+# that pass a JSON object as a structured function response and any other text as an escaped string (the adapter of
+# the study, langchain-google-genai, langchain-google-vertexai) sent a trimmed result, no longer valid JSON with its
+# line, the expensive way: +39.5% Gemini tokens over the complete results on protocol v5b, -7.3% with the notice
+# inside (experiments/v5/format_count.py).
+NOTICES = ("line", "json")
+
+
+def check_notice(value) -> str:
+    """Where the notice of a trimmed result goes, the same check wherever it is set (config, Engine, AutoTrim)."""
+    if value not in NOTICES:
+        raise ValueError(f"notice is one of {', '.join(map(repr, NOTICES))}, not {value!r}")
+    return value
+
+
 def check_preview(value) -> int:
     """A number of characters for the text previews, the same check wherever it is set (config, Engine, AutoTrim)."""
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
@@ -86,6 +103,8 @@ class Policy:
         # config written before 1.5; `"text_preview": 0` restores the line of 1.4.
         preview = config.get("text_preview")
         self.text_preview = TEXT_PREVIEW if preview is None else check_preview(preview)
+        notice = config.get("notice")
+        self.notice = "line" if notice is None else check_notice(notice)
         # Optional, after the projection: "toon" (lossless re-encoding) or
         # "headroom" (experimental). The study found that a denser format can
         # change how the model reads a payload: validate before relying on it.

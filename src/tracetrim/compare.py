@@ -10,7 +10,7 @@ from pathlib import Path
 
 from . import measure, report
 from .contract import FILTERED, FULL_CHEAPER
-from .engine import MARK, Trimmer
+from .engine import Trimmer, split_notice
 from .projection import learn
 from .runtime import Policy
 from .traces import load
@@ -75,7 +75,7 @@ def read_runs(paths):
             item["excluded"] = "missing final answer"
         elif not ordinary or any(e.output is None for _, e in ordinary):
             item["excluded"] = "missing original tool output"
-        elif any(MARK + "call_id=" in e.output for _, e in ordinary):
+        elif any(split_notice(e.output)[1] is not None for _, e in ordinary):
             item["excluded"] = "tool output contains a trimming annotation"
         else:
             runs.append((name, trace, [i for i, _ in ordinary]))
@@ -93,8 +93,10 @@ def _served(trimmer, call, handle, count):
     obs = trimmer.observe(call.tool, call.output, count_tokens=count)
     text = obs.text
     if obs.call_id:
-        body, annotation = text.rsplit(MARK, 1)
-        text = body + MARK + annotation.replace("call_id=" + obs.call_id, "call_id=" + handle, 1)
+        # The handle in place of the random id, in the notice only (a line, or the last key of the object).
+        body, _ = split_notice(text)
+        keep = len(body) if text.startswith(body) else len(body) - 1    # inside the object: all but its brace
+        text = text[:keep] + text[keep:].replace(obs.call_id, handle, 1)
         trimmer.forget(obs.call_id)
     hidden = set(obs.hidden) if obs.exposure == FILTERED else set()
     return count(text), hidden, obs.exposure == FULL_CHEAPER

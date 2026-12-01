@@ -4,6 +4,26 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## Unreleased (1.6)
+
+Nothing the model receives changes by default.
+
+- **LangGraph with MCP tools.** `langchain-mcp-adapters` gives the result of an MCP tool as a list of text blocks
+  (`[{"type": "text", "text": ...}]`); until 1.5 `TraceTrim` trimmed only text written as a plain string, so these
+  results passed whole and were not recorded. A list made only of text blocks now counts as text (joined, as the MCP
+  proxy joins the text parts of a result) and goes back as a list of one text block. A list with any other block (an
+  image, a file) still passes untouched.
+- **`notice="json"`** (`AutoTrim`, and so `TraceTrim`; `Engine(notice=...)`; `"notice": "json"` in a config): when
+  a trimmed result is a JSON object, the notice goes inside it as its last key,
+  `"[trimmed]": {"call_id": ..., "hidden": [...], "text_preview": ...}`, so that the result stays valid JSON; any
+  other result keeps the line. The default, `"line"`, is the form of 1.5. Why: integrations that send a JSON object
+  to Gemini as a structured function response and any other text as an escaped string (`langchain-google-genai`,
+  `langchain-google-vertexai`, the adapter of the study) sent a trimmed result the expensive way. On the 20 runs of
+  arm T of protocol v5b, Gemini counted the trimmed results at +39.5% over the complete ones with the line, -7.3%
+  with the notice inside (`experiments/v5/format_count.py`, Vertex AI's free token count). Gemini CLI and Google's
+  ADK send MCP results as text and are not affected. Not yet measured with a model: the skill still describes the
+  line.
+
 ## 1.5.0
 
 LangGraph, and **one change in what the model receives: text previews on the `[trimmed]` line, on by default**

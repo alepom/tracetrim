@@ -1259,6 +1259,11 @@ class AutoTrim:
     `skill_version="1"` gives `instructions` and `expand_tool` the text of 1.3, without the check before
     declaring information absent that version 2 adds (since 1.4).
 
+    `notice="json"` puts the notice of a trimmed result inside it when the result is a JSON object (its last key,
+    `"[trimmed]": {"call_id": …, "hidden": [...]}`), so that it stays valid JSON; the default, "line", writes the
+    line after it, as until 1.5. For Gemini through integrations that send a JSON object as a structured function
+    response and any other text as a string (langchain-google-genai, langchain-google-vertexai). Since 1.6.
+
     `breakdown=False` stops counting, call by call, what re-serialising saves
     and what removing fields saves (the report's section on where the saving
     comes from). The count changes nothing the model receives.
@@ -1268,12 +1273,12 @@ class AutoTrim:
                  strategy: bool = False, adaptive: Adaptive | None = None, compact: bool = True,
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
-                 keep_fields: dict[str, list[str]] | None = None):
+                 keep_fields: dict[str, list[str]] | None = None, notice: str = "line"):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
-                             text_preview=text_preview, keep_fields=keep_fields)
+                             text_preview=text_preview, keep_fields=keep_fields, notice=notice)
         self.strategy = strategy
         from . import skill
         self.skill_version = skill_version or skill.VERSION
