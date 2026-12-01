@@ -73,7 +73,10 @@ and occurred in every arm, with or without trimming (Section~\ref{sec:s3audit}).
 is useful for models that issue calls one at a time: it shortened the runs of one agent of such a model, and changed
 nothing measurable against R for a model that already grouped its calls (combined with trimming, its
 results there were mixed), so it stays off by default and the
-telemetry report suggests it when the traces show calls made one per turn that did not have to wait. The negative
+telemetry report suggests it when the traces show calls made one per turn that did not have to wait. With
+trimming on, the same text grouped the second model's ordinary calls but not its recoveries, and did not lower the
+cost (Study~5, Section~\ref{sec:s5a}): the suggestion addresses calls made one at a time, not recoveries made one
+at a time. The negative
 results are as informative. Measured offline on these runs, specialising projections by argument value gained
 nothing, cutting rows by position would have removed elements the agent reuses, and hiding unused tool definitions
 would gain a modest share of the cost where they are cached, which a few extra turns would cancel.
@@ -101,18 +104,22 @@ times R per run in Part~B).
 Parts~D and~E qualify this. With an agent of another model family (Part~D) nothing was lost: it expanded hidden
 fields in every run, even with the text of version~1, but it took more turns (\SfourDTurnsPone{} against
 \SfourDTurnsR{} per run), and P cost \SfourDCostPone{} times R per run. These two models suggest that whether
-trimming loses information, and what the safety costs, depend on how readily the agent recovers. Study~5 found
-why it cost more, and no way round it: the agent recovered hidden fields one call, often one field, per turn, and
-neither a text asking it to group its calls nor previews changed that (compaction alone, with nothing hidden, cost
-\SfiveACostC{} times R); on ordinary tasks, where almost nothing removed was needed, the projection still cost
-\SfiveBCost{} times R. Part of the extra cost came from the integration: the study's adapter, like two LangChain
-integrations, sent a trimmed result as a string and a complete one as a structured object, which the model bills
-differently; writing the notice inside the object (tracetrim 1.6) cut the cost on the hard tasks to \SfiveCBTwoT{}
-times that of the line, not below complete outputs. The larger reason is the share of the cost that trimming can
-reach. With complete outputs, on the same ordinary tasks, tool results were \SfiveShareResultsGptR{} of the cost of
-a run with the first model and \SfiveShareResultsR{} with the second, which wrote \SfiveOutputTimes{} times as much
-output. That share is a ceiling for any method that trims tool outputs, and it can be read from an agent's own
-traces before trimming; for the second model it leaves less to save than its output varies from run to run. Part~E addressed the cause that Part~B showed, a hidden free-text field that gives
+trimming loses information, and what the safety costs, depend on how readily the agent recovers. Part~E addressed the cause that Part~B showed, a hidden free-text field that gives
 no sign of what it holds: its first words on the notice raised the hidden facts reported from \SfourEHiddenPtwo{} to
 \SfourEHiddenPtwoT{} (\SfourEPoint{}, interval \SfourECI{}) at no extra cost. It did not replace recovery: \SfourEFromPreviewOnly{}
 facts reached the answer through the preview alone, and the hidden facts reached the agent in tool results more often.
+
+Study~5 points to three contributors to the second model's extra cost, and none of the three changes it tested
+removed it. On the hard tasks the agent expanded about as often as the first model, but one result per turn, and
+neither a text asking it to group its calls nor previews changed that (compaction alone, with nothing hidden, cost
+\SfiveACostC{} times R, no difference shown); on ordinary tasks, where almost nothing removed was needed, the
+projection still cost \SfiveBCost{} times R. Part of the extra cost came from the integration: the study's adapter,
+like a LangChain integration, sent a trimmed result as a string and a complete one as a structured object, which the
+model bills differently; with the notice inside the object (tracetrim 1.6) the arm cost \SfiveCBTwoT{} times the one
+with the line on the hard tasks, not below complete outputs. The third is the share of the cost that trimming can
+reach. With complete outputs, on the same ordinary tasks, tool results were an estimated \SfiveShareResultsGptR{} of
+the cost of a run with the first model and \SfiveShareResultsR{} with the second, whose output, its reasoning
+included, is most of its cost. If trimming leaves output, turns and fixed prompt unchanged, that share bounds what it
+can save, and it can be estimated from per-turn billed usage before trimming anything; with the second model the
+saving actually reached on ordinary tasks, about \SfiveSavingInside{} of the cost, was smaller than how much the
+output of a run varied between repetitions of the same task.

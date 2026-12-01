@@ -29,7 +29,7 @@ TEXT_PREVIEW = 40
 # "hidden": [...]}`, so that the result stays valid JSON; any other result keeps the line. Why: Gemini integrations
 # that pass a JSON object as a structured function response and any other text as an escaped string (the adapter of
 # the study, langchain-google-genai, langchain-google-vertexai) sent a trimmed result, no longer valid JSON with its
-# line, the expensive way: about +24% billed tokens over the complete results on protocol v5b, -7% with the notice
+# line, the expensive way: +14% to +24% billed tokens over the complete results on protocol v5b, -6% to -7% with the notice
 # inside (experiments/v5/format_count.py, corrected for billing by experiments/v5/count_calibration.py).
 NOTICES = ("line", "json")
 

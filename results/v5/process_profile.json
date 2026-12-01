@@ -2,41 +2,172 @@
   "P (v3b)": {
     "model": "gpt-5.6-terra",
     "runs": 36,
-    "expand_calls": 2.833,
-    "expand_only_turns": 0.361,
-    "calls_per_turn": 5.309,
-    "runs_with_expand_only_turns": 10
+    "expand_calls": 2.8333333333333335,
+    "expand_only_turns": 0.3611111111111111,
+    "calls_per_turn": 5.308796296296296,
+    "fields_per_expand": 1.2450980392156863,
+    "runs_with_expand_only_turns": 10,
+    "expand_only_turns_with_one_call": [
+      6,
+      13
+    ],
+    "trimmed_results_expanded": {
+      "stripe_list_charges": [
+        1,
+        109
+      ],
+      "stripe_list_invoices": [
+        48,
+        196
+      ],
+      "stripe_list_subscriptions": [
+        0,
+        3
+      ],
+      "stripe_search_customers": [
+        45,
+        180
+      ]
+    },
+    "trimmed_results_expanded_all": [
+      94,
+      488
+    ]
   },
   "P1 (v3c)": {
     "model": "gpt-5.6-terra",
     "runs": 36,
-    "expand_calls": 3.028,
-    "expand_only_turns": 0.306,
-    "calls_per_turn": 5.219,
-    "runs_with_expand_only_turns": 10
+    "expand_calls": 3.0277777777777777,
+    "expand_only_turns": 0.3055555555555556,
+    "calls_per_turn": 5.218981481481482,
+    "fields_per_expand": 1.275229357798165,
+    "runs_with_expand_only_turns": 10,
+    "expand_only_turns_with_one_call": [
+      4,
+      11
+    ],
+    "trimmed_results_expanded": {
+      "stripe_list_charges": [
+        0,
+        110
+      ],
+      "stripe_list_invoices": [
+        57,
+        204
+      ],
+      "stripe_list_subscriptions": [
+        0,
+        7
+      ],
+      "stripe_search_customers": [
+        44,
+        181
+      ]
+    },
+    "trimmed_results_expanded_all": [
+      101,
+      502
+    ]
   },
   "P2 (v3c)": {
     "model": "gpt-5.6-terra",
     "runs": 36,
-    "expand_calls": 4.389,
-    "expand_only_turns": 0.528,
-    "calls_per_turn": 5.127,
-    "runs_with_expand_only_turns": 15
+    "expand_calls": 4.388888888888889,
+    "expand_only_turns": 0.5277777777777778,
+    "calls_per_turn": 5.1268518518518515,
+    "fields_per_expand": 1.7468354430379747,
+    "runs_with_expand_only_turns": 15,
+    "expand_only_turns_with_one_call": [
+      6,
+      19
+    ],
+    "trimmed_results_expanded": {
+      "stripe_list_charges": [
+        1,
+        115
+      ],
+      "stripe_list_invoices": [
+        96,
+        200
+      ],
+      "stripe_list_subscriptions": [
+        0,
+        3
+      ],
+      "stripe_search_customers": [
+        40,
+        180
+      ]
+    },
+    "trimmed_results_expanded_all": [
+      137,
+      498
+    ]
   },
   "P1 (v3d)": {
     "model": "gemini-3.8-flash",
     "runs": 36,
     "expand_calls": 4.75,
-    "expand_only_turns": 3.556,
-    "calls_per_turn": 1.818,
-    "runs_with_expand_only_turns": 36
+    "expand_only_turns": 3.5555555555555554,
+    "calls_per_turn": 1.8177773186899864,
+    "fields_per_expand": 1.590643274853801,
+    "runs_with_expand_only_turns": 36,
+    "expand_only_turns_with_one_call": [
+      123,
+      128
+    ],
+    "trimmed_results_expanded": {
+      "stripe_list_charges": [
+        0,
+        154
+      ],
+      "stripe_list_invoices": [
+        46,
+        204
+      ],
+      "stripe_list_subscriptions": [
+        1,
+        12
+      ],
+      "stripe_search_customers": [
+        73,
+        180
+      ]
+    },
+    "trimmed_results_expanded_all": [
+      120,
+      550
+    ]
   },
   "P2 (v3d)": {
     "model": "gemini-3.8-flash",
     "runs": 36,
-    "expand_calls": 5.917,
-    "expand_only_turns": 4.639,
-    "calls_per_turn": 1.76,
-    "runs_with_expand_only_turns": 35
+    "expand_calls": 5.916666666666667,
+    "expand_only_turns": 4.638888888888889,
+    "calls_per_turn": 1.7599224215354135,
+    "fields_per_expand": 1.6948356807511737,
+    "runs_with_expand_only_turns": 35,
+    "expand_only_turns_with_one_call": [
+      160,
+      167
+    ],
+    "trimmed_results_expanded": {
+      "stripe_list_charges": [
+        9,
+        153
+      ],
+      "stripe_list_invoices": [
+        64,
+        204
+      ],
+      "stripe_search_customers": [
+        80,
+        180
+      ]
+    },
+    "trimmed_results_expanded_all": [
+      153,
+      537
+    ]
   }
 }

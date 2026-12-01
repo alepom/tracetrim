@@ -12,9 +12,10 @@ turns spent asking again. Two rules, replayed on the recorded `expand` calls:
   tool   the first `expand` on a call returns everything hidden in every earlier trimmed call of the same tool
 
 An `expand` is redundant under a rule if what it asks was already returned. A turn would vanish if it held only
-redundant `expand` calls. An upper bound: it assumes the agent would have done everything else the same, and it
-counts the input billed by the vanished turns, not the larger results that the generous answers would add to every
-later turn (written per run as the hidden tokens they would bring back, to weigh against it).
+redundant `expand` calls. The share of the cost that would vanish counts those turns' requests, input and output,
+and what they added, which every later request sent again. A rough estimate, not a bound: it assumes the agent would
+have done everything else the same, and it leaves out the larger answers that the generous rules would send at
+every later turn (written per run as the hidden characters they would bring back, not weighed).
 """
 from __future__ import annotations
 
@@ -27,6 +28,8 @@ from statistics import mean
 
 from experiments.paths import ROOT
 
+PRICES = {"gemini-3.8-flash": json.loads((ROOT / "experiments/prices-e3.json").read_text()),
+          "gpt-5.6-terra": json.loads((ROOT / "experiments/prices.json").read_text())}
 CAMPAIGNS = {  # name -> (model, traces, arm)
     "P2 (v3d)": ("gemini-3.8-flash", "out/v3d/traces", "P2"),
     "T (v5a)": ("gemini-3.8-flash", "out/v5a/traces", "T"),
@@ -36,7 +39,23 @@ CAMPAIGNS = {  # name -> (model, traces, arm)
 CALL_ID = re.compile(r'call_id(?:=|"\s*:\s*")(c[0-9a-f]+)')
 
 
-def replay(rows: list[dict], meta: dict) -> dict:
+def cost_gone(meta: dict, gone: list[int], prices: dict) -> float:
+    """The share of the run's cost that vanishes with the turns in `gone`: their requests (input and output), and
+    what each of them added to the conversation, which every later request sent again. The run's cached share is
+    applied evenly to its input."""
+    t = meta["usage_per_turn"]
+    n = len(t)
+    added = {k: t[k + 1]["input"] - t[k]["input"] for k in gone if k + 1 < n}
+    kept_input = sum(t[m]["input"] - sum(a for k, a in added.items() if k < m) for m in range(n) if m not in gone)
+    u = meta["usage"]
+    c = u.get("cached", 0) / u["input"] if u["input"] else 0
+    p_in = (1 - c) * prices["input_per_mtok"] + c * prices["cached_input_per_mtok"]
+    total = u["input"] * p_in + u["output"] * prices["output_per_mtok"]
+    saved = (u["input"] - kept_input) * p_in + sum(t[k]["output"] for k in gone) * prices["output_per_mtok"]
+    return saved / total
+
+
+def replay(rows: list[dict], meta: dict, prices: dict) -> dict:
     calls = [r for r in rows if r.get("kind") == "call"]
     tool_of, turn_of, hidden_of = {}, {}, {}
     for r in calls:
@@ -77,6 +96,7 @@ def replay(rows: list[dict], meta: dict) -> dict:
                      "redundant": sum(sum(f) for f in redundant.values()),
                      "turns_gone": len(gone),
                      "input_share_gone": sum(per_turn[t]["input"] for t in gone if t < len(per_turn)) / billed,
+                     "cost_share_gone": cost_gone(meta, [t for t in gone if t < len(per_turn)], prices),
                      "hidden_chars_brought": brought}
     out["turns"] = len(meta["usage_per_turn"])
     out["expand_only_turns"] = sum(1 for t in {int(r["turn"]) for r in calls}
@@ -93,26 +113,26 @@ def main(argv=None):
         runs = []
         for path in sorted((ROOT / where).glob(f"C4b-*/*/{arm}.jsonl")):
             meta = json.loads(path.with_suffix("").with_suffix(".meta.json").read_text())
-            runs.append(replay([json.loads(line) for line in path.open()], meta))
+            runs.append(replay([json.loads(line) for line in path.open()], meta, PRICES[model]))
         if not runs:
             res[name] = {"model": model, "runs": 0}
             continue
-        res[name] = {"model": model, "runs": len(runs), "turns": round(mean(r["turns"] for r in runs), 2),
-                     "expand_only_turns": round(mean(r["expand_only_turns"] for r in runs), 2)}
+        res[name] = {"model": model, "runs": len(runs), "turns": mean(r["turns"] for r in runs),
+                     "expand_only_turns": mean(r["expand_only_turns"] for r in runs)}
         for rule in ("call", "tool"):
-            res[name][rule] = {k: round(mean(r[rule][k] for r in runs), 3) for k in runs[0][rule]}
+            res[name][rule] = {k: mean(r[rule][k] for r in runs) for k in runs[0][rule]}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=2) + "\n")
     print(f"\n{'campagna':15} {'esec.':>5} {'turni':>6} {'solo expand':>11} | {'regola':6} {'expand':>7} {'ridondanti':>10} "
-          f"{'turni via':>9} {'ingresso via':>12}")
+          f"{'turni via':>9} {'ingresso via':>12} {'costo via':>10}")
     for name, s in res.items():
         if not s["runs"]:
             print(f"{name:15} nessuna traccia")
             continue
         for rule in ("call", "tool"):
             r = s[rule]
-            print(f"{name:15} {s['runs']:>5} {s['turns']:>6} {s['expand_only_turns']:>11} | {rule:6} {r['expand_calls']:>7} "
-                  f"{r['redundant']:>10} {r['turns_gone']:>9} {r['input_share_gone']:>11.1%}")
+            print(f"{name:15} {s['runs']:>5} {s['turns']:>6.2f} {s['expand_only_turns']:>11.2f} | {rule:6} {r['expand_calls']:>7.2f} "
+                  f"{r['redundant']:>10.2f} {r['turns_gone']:>9.2f} {r['input_share_gone']:>11.1%} {r['cost_share_gone']:>10.1%}")
     print(f"written {a.out}")
 
 

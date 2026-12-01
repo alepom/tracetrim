@@ -1,0 +1,27 @@
+{
+  "package": "langchain-google-genai",
+  "version": "4.5.2",
+  "langchain-core": "1.8.4",
+  "converter": "_parse_chat_history",
+  "forms": {
+    "complete_object": {
+      "sent_as": "structured object",
+      "keys": [
+        "data"
+      ]
+    },
+    "trimmed_with_line": {
+      "sent_as": "string under 'output'",
+      "keys": [
+        "output"
+      ]
+    },
+    "notice_inside": {
+      "sent_as": "structured object",
+      "keys": [
+        "data",
+        "[trimmed]"
+      ]
+    }
+  }
+}

@@ -2398,54 +2398,92 @@
     "draws": 5000,
     "arms": {
       "R (v5b)": {
+        "turns_with_calls": 62,
         "left_over_on_output": {
-          "slope": 0.777,
-          "intercept": 314.5,
-          "r2": 0.114
+          "slope": 0.864101,
+          "intercept": 390.031,
+          "r2": 0.127496
         },
-        "billed_per_counted_result_token": 1.091,
+        "joint_fit": {
+          "intercept": -177.047,
+          "output": 0.656005,
+          "factor": 1.220706
+        },
+        "billed_per_counted_result_token": 1.125861,
         "ci95": [
-          1.088,
-          1.094
+          1.123005,
+          1.128304
         ]
       },
       "T (v5b)": {
+        "turns_with_calls": 66,
         "left_over_on_output": {
-          "slope": 1.102,
-          "intercept": -137.3,
-          "r2": 0.978
+          "slope": 1.070868,
+          "intercept": -31.007,
+          "r2": 0.988918
         },
-        "billed_per_counted_result_token": 0.972,
+        "joint_fit": {
+          "intercept": -16.848,
+          "output": 1.064743,
+          "factor": 0.996723
+        },
+        "billed_per_counted_result_token": 0.997503,
         "ci95": [
-          0.97,
-          0.973
+          0.996014,
+          0.99978
         ]
       },
       "J (v5c)": {
+        "turns_with_calls": 68,
         "left_over_on_output": {
-          "slope": 0.945,
-          "intercept": 240.2,
-          "r2": 0.925
+          "slope": 0.931651,
+          "intercept": 337.734,
+          "r2": 0.918782
         },
-        "billed_per_counted_result_token": 1.091,
+        "joint_fit": {
+          "intercept": -281.418,
+          "output": 1.038669,
+          "factor": 1.239956
+        },
+        "billed_per_counted_result_token": 1.129058,
         "ci95": [
-          1.088,
-          1.093
+          1.1274,
+          1.130713
         ]
       }
     },
     "format_v5b": {
-      "full_object": {
-        "counted_vs_full_object": 0.0,
-        "billed_estimate_vs_full_object": 0.0
+      "counted": {
+        "trimmed_string": 0.394781,
+        "notice_object": -0.072901,
+        "body_object": -0.195582,
+        "full_string": 0.519397
       },
-      "trimmed_string": {
-        "counted_vs_full_object": 0.3948,
-        "billed_estimate_vs_full_object": 0.2426
+      "billed_assumption": {
+        "trimmed_string": 0.235764,
+        "notice_object": -0.070269
       },
-      "notice_object": {
-        "counted_vs_full_object": -0.0729,
-        "billed_estimate_vs_full_object": -0.0729
+      "billed_joint_fit": {
+        "trimmed_string": 0.138858,
+        "notice_object": -0.058281
+      }
+    },
+    "sensitivity": {
+      "0.0": {
+        "trimmed_string": 0.234703,
+        "notice_object": -0.001394
+      },
+      "0.5": {
+        "trimmed_string": 0.235213,
+        "notice_object": -0.034466
+      },
+      "1.0": {
+        "trimmed_string": 0.235765,
+        "notice_object": -0.070268
+      },
+      "1.2": {
+        "trimmed_string": 0.235998,
+        "notice_object": -0.08543
       }
     }
   }

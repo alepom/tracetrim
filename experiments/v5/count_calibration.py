@@ -72,19 +72,48 @@ def fit(xs: list[float], ys: list[float]) -> dict:
     slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
     icpt = my - slope * mx
     ss = sum((y - my) ** 2 for y in ys)
-    return {"slope": round(slope, 3), "intercept": round(icpt, 1),
-            "r2": round(1 - sum((y - icpt - slope * x) ** 2 for x, y in zip(xs, ys)) / ss, 3)}
+    return {"slope": round(slope, 6), "intercept": round(icpt, 3),
+            "r2": round(1 - sum((y - icpt - slope * x) ** 2 for x, y in zip(xs, ys)) / ss, 6)}
 
 
-def factor(turns: list[dict]) -> float:
-    """Billed tokens per counted token of results, once the counted calls and the model's own turn (taken equal to
-    its output, slope 1) are taken off what each turn added."""
-    return sum(t["billed_added"] - t["counted_calls"] - t["output_of_turn"] for t in turns) / sum(t["counted_results"] for t in turns)
+def joint(turns: list[dict]) -> dict:
+    """Least squares of what a turn added on its output and its counted results, with an intercept:
+    billed_added = a + b * output + f * counted_results. f is the factor with no assumption on the model's turn
+    beyond a straight line; b says how much of the output came back as input."""
+    rows = [(1.0, float(t["output_of_turn"]), float(t["counted_results"])) for t in turns]
+    y = [float(t["billed_added"]) for t in turns]
+    # normal equations, 3x3, solved by elimination (no numpy in the study's environment)
+    A = [[sum(r[i] * r[j] for r in rows) for j in range(3)] + [sum(r[i] * v for r, v in zip(rows, y))] for i in range(3)]
+    for i in range(3):
+        piv = A[i][i]
+        A[i] = [v / piv for v in A[i]]
+        for k in range(3):
+            if k != i:
+                A[k] = [vk - A[k][i] * vi for vk, vi in zip(A[k], A[i])]
+    a, b, f = (A[i][3] for i in range(3))
+    return {"intercept": round(a, 3), "output": round(b, 6), "factor": round(f, 6)}
+
+
+def factor(turns: list[dict], beta: float = 1.0) -> float:
+    """Billed tokens per counted token of results, once the model's own turn, taken equal to `beta` times its output
+    (1 is the paper's assumption), is taken off what each turn added. The output already holds the function calls
+    (candidates and thoughts), so the counted calls are not taken off again."""
+    return sum(t["billed_added"] - beta * t["output_of_turn"] for t in turns) / sum(t["counted_results"] for t in turns)
+
+
+BETAS = (0.0, 0.5, 1.0, 1.2)        # the sensitivity: the model's own turn billed as 0 to 1.2 times its output
+
+
+def estimate(fc: dict, k: dict) -> dict:
+    """The format count of v5b weighed by a factor per arm: each form against complete results as objects."""
+    b = {f: fc[f] * k[arm] for f, arm in FORMS.items()}
+    return {f: round(b[f] / b["full_object"] - 1, 6) for f in FORMS if f != "full_object"}
 
 
 def summarise(res: dict) -> dict:
-    """The calibration, from the turns already counted: what is left over against the model's output, the factor
-    per arm with a bootstrap over runs, and the format count of v5b weighed by it."""
+    """The calibration, from the turns already counted: the factor per arm under the paper's assumption (with a
+    bootstrap over runs, which holds sampling error only), the same with a joint fit, the sensitivity to the
+    assumption, and the format count of v5b weighed by each."""
     rng = random.Random(SEED)
     out = {"seed": SEED, "draws": 5000, "arms": {}}
     for name, s in res["arms"].items():
@@ -95,14 +124,20 @@ def summarise(res: dict) -> dict:
         keys = sorted(runs)
         boots = sorted(factor([t for k in (rng.choice(keys) for _ in keys) for t in runs[k]]) for _ in range(5000))
         out["arms"][name] = {
+            "turns_with_calls": len(turns),
             "left_over_on_output": fit([t["output_of_turn"] for t in turns],
-                                       [t["billed_added"] - t["counted_calls"] - t["counted_results"] for t in turns]),
-            "billed_per_counted_result_token": round(factor(turns), 3), "ci95": [round(boots[125], 3), round(boots[4874], 3)]}
+                                       [t["billed_added"] - t["counted_results"] for t in turns]),
+            "joint_fit": joint(turns),
+            "billed_per_counted_result_token": round(factor(turns), 6),
+            "ci95": [round(boots[125], 6), round(boots[4874], 6)]}
     fc = json.loads((ROOT / "results/v5b/format_count.json").read_text())["totals"]
-    billed = {f: fc[f] * out["arms"][arm]["billed_per_counted_result_token"] for f, arm in FORMS.items()}
-    out["format_v5b"] = {f: {"counted_vs_full_object": round(fc[f] / fc["full_object"] - 1, 4),
-                             "billed_estimate_vs_full_object": round(billed[f] / billed["full_object"] - 1, 4)}
-                         for f in FORMS}
+    out["format_v5b"] = {
+        "counted": {f: round(fc[f] / fc["full_object"] - 1, 6) for f in ("trimmed_string", "notice_object", "body_object", "full_string")},
+        "billed_assumption": estimate(fc, {a: out["arms"][a]["billed_per_counted_result_token"] for a in FORMS.values()}),
+        "billed_joint_fit": estimate(fc, {a: out["arms"][a]["joint_fit"]["factor"] for a in FORMS.values()})}
+    # How much the billed estimates depend on the assumption about the model's own turn.
+    out["sensitivity"] = {str(beta): estimate(fc, {a: factor(res["arms"][a]["per_turn"], beta) for a in FORMS.values()})
+                          for beta in BETAS}
     return out
 
 
@@ -184,13 +219,17 @@ def report(res: dict, out: Path) -> None:
               f"{s['left_over_per_turn']:>12} {s['left_over_per_call']:>15} {s['first_turn_billed']:>14} "
               f"{s['first_turn_counted_prompts']:>15}")
     sm = res["summary"]
-    print(f"\n{'braccio':9} {'fattore (fatt./contato)':>24} {'IC 95%':>16} {'resto ~ uscita: pendenza':>25} {'R2':>6}")
+    print(f"\n{'braccio':9} {'fattore':>8} {'IC 95%':>18} {'fit congiunto: f':>17} {'uscita':>7} {'intercetta':>10}")
     for name, s in sm["arms"].items():
-        f = s["left_over_on_output"]
-        print(f"{name:9} {s['billed_per_counted_result_token']:>24} {str(s['ci95']):>16} {f['slope']:>25} {f['r2']:>6}")
-    print(f"\n{'forma (v5b)':16} {'contato':>9} {'fatturato, stima':>17}")
-    for form, v in sm["format_v5b"].items():
-        print(f"{form:16} {v['counted_vs_full_object']:>+9.1%} {v['billed_estimate_vs_full_object']:>+17.1%}")
+        j = s["joint_fit"]
+        print(f"{name:9} {s['billed_per_counted_result_token']:>8.3f} {str([round(x, 3) for x in s['ci95']]):>18} "
+              f"{j['factor']:>17.3f} {j['output']:>7.3f} {j['intercept']:>10.1f}")
+    f = sm["format_v5b"]
+    print(f"\n{'forma (v5b)':16} {'contato':>9} {'ipotesi':>9} {'fit congiunto':>14}")
+    for form in ("trimmed_string", "notice_object"):
+        print(f"{form:16} {f['counted'][form]:>+9.1%} {f['billed_assumption'][form]:>+9.1%} {f['billed_joint_fit'][form]:>+14.1%}")
+    print("sensibilità (turno del modello = beta x uscita):",
+          {b: {k: f"{v:+.1%}" for k, v in x.items()} for b, x in sm["sensitivity"].items()})
     print(f"written {out}")
 
 

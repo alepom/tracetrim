@@ -8,183 +8,234 @@ separate protocols, each preregistered and frozen with its analysis and the libr
 run, and scored by scripts with no judge: \texttt{protocol-v5a.md} tries two adaptations on the hard tasks of Part~B,
 \texttt{protocol-v5b.md} runs the ordinary billing tasks of Part~A, which this model had never run, and
 \texttt{protocol-v5c.md} tests an option of tracetrim 1.6 that changes how a trimmed result is written. Analyses at
-no cost, made after the campaigns and reported as descriptive, look at how the runs spend their turns, at how the
-model counts and bills a trimmed result, at where the cost of a run goes, and at a replay of a more generous
-\texttt{expand}.
+no cost, all descriptive, came at three moments: a profile of Part~D's runs and a replay of the automatic mode, after
+Part~D and before v5a, which they motivated; a count of the same tool results written in different forms, after v5b
+and before v5c, which it motivated; and, after v5c, a check of that count against billing, a split of the cost of a
+run, and a replay of a more generous \texttt{expand}. Table~\ref{tab:s5arms} lists the arms.
+
+\begin{table}[htb]
+\centering\small
+\begin{tabular}{p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.5\textwidth}p{0.12\textwidth}r}
+\toprule
+Arm & What the agent receives & Campaign & Runs \\
+\midrule
+R & complete tool outputs; no \texttt{expand}, no added text & Part~D; v5b & \SfourDRunsPerArm; \SfiveBRunsPerArm \\
+P1, P2 & the frozen prudent projection of Parts~A--C, \texttt{expand}, the skill text of version~1 (P1) or~2 (P2, the default since 1.4) & Part~D & \SfourDRunsPerArm{} each \\
+S & P2 with the part of the skill that asks the agent to group independent calls in one turn (off by default) & v5a & \SfiveARunsPerArm \\
+T & P2 with text previews of \SfourEPreview{} characters, the default since 1.5 (arm P2T of Part~E) & v5a; v5b & \SfiveARunsPerArm; \SfiveBRunsPerArm \\
+C & no field hidden, no \texttt{expand}: every output as compact JSON & v5a & \SfiveARunsPerArm \\
+J & T with the notice inside the JSON object (\texttt{notice="json"}, tracetrim 1.6) and the texts that describe it & v5c & \SfiveCRuns \\
+\bottomrule
+\end{tabular}
+\caption{Study~5: the arms, all with \texttt{\SfiveModel}. Part~D ran on 23 November 2026, v5a on 30 November,
+v5b and v5c on 1 December; arms of earlier campaigns are references, not run again. A trimmed result normally ends
+with a notice line, \texttt{[trimmed] call\_id=c1 hidden: data[].lines}; in J, when the result is a JSON object, the
+same notice is its last key, \texttt{"[trimmed]": \{"call\_id": "c1", "hidden": ["data[].lines"]\}}, and the result
+stays valid JSON.}
+\label{tab:s5arms}
+\end{table}
 
 \paragraph{Common design.} Each run is a fresh conversation of \texttt{\SfiveModel} on Vertex AI at its default
 thinking level, through the adapter and loop of Part~D, unmodified, against the simulated billing server with the
-worlds, keys and gates of Parts~A and~B. The references are runs of earlier campaigns, not run again: R and P2 of
-Part~D for the hard tasks, and for v5c also the arms of v5a and v5b. Each protocol declared these comparisons before
-its first run; the time between the campaigns, eight days from Part~D to v5c, and any change of the model behind the
-same name, is a limit (Section~\ref{sec:limitations}). Costs are LLM API costs per run at list prices, reported only
-as ratios: per run of an arm over a reference, the repetitions of a task averaged first, with a 95\% bootstrap
-interval over tasks (10{,}000 draws, a seed per protocol); an arm ``costs more'' if the lower bound is above 1 and
-``costs less'' if the upper bound is below 1.
+worlds, keys and gates of Parts~A and~B. v5a and v5b ran on release 1.5.0, v5c on the development code of 1.6 frozen
+by its lock. Each protocol declared its comparisons with earlier campaigns before its first run; the time between
+them, eight days from Part~D to v5c, and any change of the model behind the same name, is a limit
+(Section~\ref{sec:limitations}). Costs are LLM API costs per run at list prices, reported only as ratios: per run of an
+arm over a reference, the repetitions of a task averaged first, with a 95\% bootstrap interval over tasks
+(10{,}000 draws, a seed per protocol); an arm ``costs more'' if the lower bound is above 1, ``costs less'' if the
+upper bound is below 1, and otherwise ``no difference shown''. Ratios are given with the three decimals the analyses
+store. On the hard tasks the hidden facts reported are compared with the estimator of Part~C: an arm is not worse if
+the lower bound of its difference is above $-0.10$.
 
 \subsection{How the runs spend their turns}
 \label{sec:s5process}
 
-On the hard tasks the model of Parts~A--C also called \texttt{expand}, \SfiveGPTExpandMin{} to \SfiveGPTExpandMax{}
-times per run in its projection arms, but alongside its other calls: \SfiveGPTCallsPerTurnMin{} to
-\SfiveGPTCallsPerTurnMax{} calls per turn, and \SfiveGPTExpandOnlyMin{} to \SfiveGPTExpandOnlyMax{} turns per run made
-only of \texttt{expand}. \texttt{\SfiveModel} made \SfiveGemCallsPerTurnPtwo{} calls per turn and
-\SfiveGemExpandOnlyPone{} (P1) and \SfiveGemExpandOnlyPtwo{} (P2) expand-only turns per run: it recovered one call,
-often one field, per turn, and each turn sends the whole conversation again. The automatic mode of the library
-switches a tool off when the agent expands at least half of its trimmed results. Replayed in that mode, after
-\SfivePhaseLearn{} runs with complete outputs to learn from, the \SfivePhaseRuns{} P2 runs of Part~D never switched a
-tool off: at the end the counters held \SfivePhaseExpanded{} expanded results out of \SfivePhaseTrimmed{} trimmed
-(\SfivePhaseShare{}, at most \SfivePhaseShareMax{} for one tool). The replay is counterfactual: the model saw
-the frozen projection, not the one learned in the replay.
+On the hard tasks the model of Parts~A--C expanded about as much as \texttt{\SfiveModel}: it expanded
+\SfiveGPTExpandedMin{} to \SfiveGPTExpandedMax{} of its trimmed results in its projection arms, against
+\SfiveGemExpandedPone{} (P1) and \SfiveGemExpandedPtwo{} (P2) in Part~D, naming \SfiveGPTFieldsMin{} to
+\SfiveGPTFieldsMax{} fields per \texttt{expand} call against \SfiveGemFieldsPone{} and \SfiveGemFieldsPtwo{}. What
+differs is how. The first model made its \texttt{expand} calls alongside its other calls, \SfiveGPTCallsPerTurnMin{}
+to \SfiveGPTCallsPerTurnMax{} calls per turn, with \SfiveGPTExpandOnlyMin{} to \SfiveGPTExpandOnlyMax{} turns per
+run made only of \texttt{expand}. \texttt{\SfiveModel} made \SfiveGemCallsPerTurnPtwo{} calls per turn and
+\SfiveGemExpandOnlyPone{} (P1) and \SfiveGemExpandOnlyPtwo{} (P2) expand-only turns per run, nearly all with a
+single call (\SfiveGemOneCall{} in P2): it recovered one result per turn, and each turn sends the whole conversation
+again.
+
+The automatic mode of the library switches a tool off when the agent expands at least half of its trimmed results.
+In the recorded runs of P2 no tool came near it (at most \SfiveGemExpandedMaxTool{} for one tool). Replayed in that
+mode, after \SfivePhaseLearn{} runs with complete outputs to learn from, the \SfivePhaseRuns{} P2 runs never switched
+a tool off. The replay's counter counts a result once, and only when an \texttt{expand} returns a field that the
+projection learned in the replay had hidden: of the \SfivePhaseRequests{} recorded requests, replayed on
+\SfivePhaseTrimmed{} trimmed results, it counted \SfivePhaseExpanded{} (\SfivePhaseShare{}). Most requests asked for
+fields that projection did not hide, so the replay says that the rule would not have fired, not how often the agent
+would have expanded under a learned projection; the model saw the frozen one. (Protocol v5a cites \SfivePhaseRequestShare{}, the requests
+over the trimmed results.)
 
 \subsection{Grouping the calls, or compaction only}
 \label{sec:s5a}
 
-\paragraph{Design.} \texttt{protocol-v5a.md} runs the \SfourDTasks{} hard tasks once in each of three arms, against
-R and P2 of Part~D. In S, the projection of P2 with the part of the skill that asks the agent to group independent
-calls in one turn, off by default. In T, the projection of P2 with the text previews at
-\SfourEPreview{} characters, the default of tracetrim~1.5 (Section~\ref{sec:s4e}). In C, no field hidden and no
-\texttt{expand}: every output written as compact JSON, the fallback an adaptation would use. The primary outcome per
-arm is the cost per run over R; the co-primary, the hidden facts reported, arm minus P2, with the estimator and margin
-of Part~C. Rules fixed in advance: if S cost less than R and was not worse than P2, release 1.6 would turn the
-grouping text on when it detected the pattern of Part~D; otherwise, if C cost less than R, it would fall back to
-compaction for that agent; if neither, no adaptation.
+\paragraph{Design.} \texttt{protocol-v5a.md} runs the \SfourDTasks{} hard tasks once in each of arms S, T and C,
+against R and P2 of Part~D. The primary outcome per arm is the cost per run over R; the co-primary, the hidden facts
+reported, arm minus P2. Rules fixed in advance: if S cost less than R and was not worse than P2, release 1.6 would turn
+the grouping text on when it detected the pattern of Part~D; otherwise, if C cost less than R, it would fall back to
+compaction for that agent; if neither, no adaptation. T is descriptive.
 
 \begin{table}[t]
 \centering\small
 \input{generated/table_s5a.tex}
 \caption{Study~5, protocol v5a: the hard tasks of Part~B with \texttt{\SfiveModel}, \SfiveARunsPerArm{} runs per arm
-(S, T, C) against R and P2 of Part~D. Cost per run over R, the three repetitions of a task in Part~D averaged first,
-tasks weighted equally (by this estimator P2 costs \SfiveACostPtwo{} times R; Part~D's table, a ratio of the means,
-gives \SfourDCostPtwo{}); turns, turns made only of \texttt{expand} and tool calls per turn are means per run.
-Intervals: 95\% bootstrap over tasks.}
+(S, T, C) against R and P2 of Part~D. Cost per run over R, the three repetitions of a task in Part~D averaged first
+(Part~D's table writes the same ratio for P2 with two decimals); turns, expand-only turns and calls per turn are
+means per run. Every arm reported every hidden fact; the last column is the co-primary outcome, the hidden facts
+reported, arm minus P2, with its interval. Intervals: 95\% bootstrap over tasks.}
 \label{tab:s5a}
 \end{table}
 
-\paragraph{Results.} All \SfiveARuns{} runs completed, and every arm reported every hidden fact
-(Table~\ref{tab:s5a}). S cost \SfiveACostS{} times R \SfiveACostSCI{}: asked to group its calls, the agent still made
-\SfiveAExpandOnlyS{} expand-only turns per run. T cost \SfiveACostT{} \SfiveACostTCI{}, about as P2. C, with nothing
-hidden, cost \SfiveACostC{} \SfiveACostCCI{}: \emph{\SfiveACVerdict}. By the rules, no adaptation is released: the
-grouping text did not change how the agent recovers fields, and compaction alone saved nothing with this model.
+\paragraph{Results.} All \SfiveARuns{} runs completed, and every arm reported every hidden fact, not worse than P2
+(Table~\ref{tab:s5a}). The grouping text did group the agent's ordinary calls (\SfiveACallsPerTurnS{} calls per turn
+against \SfiveACallsPerTurnPtwo{}, \SfiveATurnsS{} turns against \SfiveATurnsPtwo{}), as in Study~3 (E3), but not its
+recoveries: it still made \SfiveAExpandOnlyS{} expand-only turns per run, and S cost \SfiveACostS{} times R
+\SfiveACostSCI{}. T cost \SfiveACostT{} \SfiveACostTCI{}, about as P2. C, with nothing hidden, cost \SfiveACostC{}
+\SfiveACostCCI{}: \emph{\SfiveACVerdict}. By the rules, no adaptation is released. The protocol also listed the gates
+among its descriptive measures; its analysis, frozen with it, does not compute them, and they are not reported.
 
 \subsection{Ordinary tasks}
 \label{sec:s5b}
 
-\paragraph{Design.} Parts~D and v5a used tasks built so that the removed fields are needed. \texttt{protocol-v5b.md}
-runs the \SfiveBTasks{} ordinary billing tasks of Part~A, where almost nothing removed is needed, twice in each of two
-arms run together: R, complete outputs, and T as in v5a. The primary outcome is the cost of T over R; quality, the runs
-passing every gate, with T ``not worse'' if it passes no fewer than R minus two. In every case no default changes.
+\paragraph{Design.} Part~D and v5a used tasks built so that the removed fields are needed. \texttt{protocol-v5b.md}
+runs the \SfiveBTasks{} ordinary billing tasks of Part~A, where almost nothing removed is needed, twice in each of
+arms R and T, run together. The primary outcome is the cost of T over R; quality, the runs passing every gate, with T
+not worse if it passes no fewer than R minus two. No default changes on this protocol.
 
 \paragraph{Results.} T cost \SfiveBCost{} times R \SfiveBCostCI{}, \emph{\SfiveBVerdict}, with every gate passed
 (\SfiveBGates{}) and almost the same turns (\SfiveBTurnsT{} against \SfiveBTurnsR{} per run); no run showed the
-pattern of the hard tasks. With this model, tracetrim did not save even where nothing removed was needed. On the same
-tasks the projection had cost \SfiveGPTOrdinaryCost{} times complete outputs with the model of Part~A.
+pattern of the hard tasks. With this model, through this adapter, tracetrim did not save even where nothing removed
+was needed. On the same tasks the projection had cost \SfiveGPTOrdinaryCost{} times complete outputs with the model
+of Part~A.
 
 \subsection{How a trimmed result reaches the model}
 \label{sec:s5format}
 
-In v5b the trimmed arm sent about a third less text than complete outputs in the same number of turns, yet it was
-billed more input. The cause is in how the result reaches the model. The study's adapter, like
-\texttt{langchain-google-genai} and \texttt{langchain-google-vertexai}, sends a tool result that parses as a JSON
-object as a structured function response, and any other text as a string inside an object. We ran the converter of
-\texttt{langchain-google-genai}~4.5.2 offline on a complete object, a trimmed object followed by its line and one
-with the notice inside it, and read the code of \texttt{langchain-google-vertexai}~3.3.0. A trimmed result followed by its notice line is no longer
-valid JSON, so it went as a string. Gemini CLI~0.31.0 and Google's Agent Development Kit~2.15.1 send MCP results as
-text whatever they hold, and are not affected; with the model of Parts~A--C the function output is text in every
-form.
+\paragraph{The integration.} In v5b the trimmed results of T held \SfiveTextSentT{} less text than the complete
+ones, yet T's input was \SfiveInputTR{} times R's \SfiveInputTRCI{}. Part of the reason is in how a result reaches
+the model. The study's adapter sends a tool result that parses as a JSON object as a structured function response,
+and any other text as a string inside an object; a trimmed result followed by its notice line is no longer valid
+JSON, so it went as a string, while complete results went as objects. \texttt{langchain-google-genai} does the same:
+its converter, run offline on the three forms (version \SfiveLangchainVersion{},
+\texttt{experiments/v5/langchain\_format.py}), sent the complete object and the object with the notice inside as
+objects and the result with its line as a string; \texttt{langchain-google-vertexai}~3.3.0 does the same by its
+code. Gemini CLI~0.31.0 and Google's Agent Development Kit~2.15.1, by their code, send every MCP result as text; with
+them complete and trimmed results both go as strings, a comparison that was not run. With the model of Parts~A--C the
+function output is text in every form. The rest of T's extra input came from the texts the skill and \texttt{expand}
+add to every turn, and from its few more turns.
 
-\paragraph{Counted and billed.} Gemini's free token count, on the \SfiveFormatCalls{} tool results of the
-\SfiveFormatRuns{} T runs of v5b, weighed each form against the complete results sent as objects
-(Table~\ref{tab:s5format}). That count was then checked against billing. The traces keep the billed input of every
-turn but not the model's own turns, so a request cannot be rebuilt whole; what each turn added can: the input of
-turn $k+1$ minus that of turn $k$ is the model's turn $k$ plus the results of its calls. Counting the calls and their
-results as the adapter builds them, on the \SfiveCalRuns{} ordinary runs of R, T and J (\SfiveCalTurns{} turns), and
-taking the model's turn, its thought signatures and any text, as equal to its output tokens, a counted token of
-results billed \SfiveCalFactorR{} tokens sent as an object (R; \SfiveCalFactorJ{} in J) and \SfiveCalFactorT{} sent
-as a string (T). The assumption holds closely in T and J, where what is left over follows the turn's output (slope
-\SfiveCalSlopeT{} and \SfiveCalSlopeJ{}, $R^2$ \SfiveCalRsqT{} and \SfiveCalRsqJ{}), less in R (\SfiveCalSlopeR{},
-$R^2$ \SfiveCalRsqR{}). Billed, the line cost about \SfiveBilledLine{} in tool-result tokens, not the
-\SfiveCountedLine{} that the free count gives; the direction holds, the size was overstated.
+\paragraph{Counted, before v5c.} Vertex AI's free token count (\texttt{count\_tokens}), on the \SfiveFormatCalls{}
+tool results of the \SfiveFormatRuns{} T runs of v5b, weighed each form against the complete results sent as objects
+(Table~\ref{tab:s5format}, first column): the line \SfiveCountedLine{}, the notice inside the object
+\SfiveCountedInside{}, no notice at all \SfiveCountedNone{}. The notice itself costs \SfiveNoticePoints{} of those
+points, which is why a third less text became so few tokens less.
 
-\begin{table}[t]
-\centering\small
-\input{generated/table_s5format.tex}
-\caption{Study~5: tokens of the same \SfiveFormatCalls{} tool results (the \SfiveFormatRuns{} T runs of v5b), written
-in each form, against the complete results sent as objects. Counted: Gemini's free token count. Billed: the count
-weighed by the tokens billed per counted token of results in the arm that sent that form (R, T, J), an estimate
-that takes the model's own turn as equal to its output.}
-\label{tab:s5format}
-\end{table}
-
-\paragraph{Design of v5c.} Release 1.6 adds an option, \texttt{notice="json"}: when a trimmed result is a JSON
-object, the notice becomes its last key, \texttt{"[trimmed]": \{"call\_id": \ldots, "hidden": [\ldots],
-"text\_preview": \ldots\}}, and the result stays valid JSON; any other result keeps the line, and the texts the model
-reads about the notice (the skill's part on \texttt{expand}, the description of \texttt{expand}, the error for an
-unknown call identifier) describe that form. \texttt{protocol-v5c.md} runs one arm, J: T of v5a and v5b with that
-option, on the ordinary tasks twice (Part~A, references R and T of v5b) and on the hard tasks once (Part~B,
-references T of v5a and R of Part~D), \SfiveCRuns{} runs. A mechanism gate checks that every trimmed object reached
-the model as valid JSON with the notice inside. The primary outcome is A1, the cost of J over R on the ordinary
-tasks; B1, co-primary, the hidden facts reported on the hard tasks, J minus T, with the margin of Part~C. Rules fixed
-in advance: if A1 was not ``costs more'' and quality held, the documentation would recommend the option for Gemini
-through integrations that send JSON objects as structured responses; if A1 was ``costs more'', the option would not
-be recommended; in every case the default stays the line.
+\paragraph{Design of v5c.} Release 1.6 adds the option of arm J, \texttt{notice="json"}: when a trimmed result is a
+JSON object the notice becomes its last key, any other result keeps the line, and the texts the model reads about
+the notice (the skill's part on \texttt{expand}, the description of \texttt{expand}, the error for an unknown call
+identifier) describe that form. \texttt{protocol-v5c.md} runs J on the ordinary tasks twice (references R and T of
+v5b) and on the hard tasks once (references T of v5a and R of Part~D), \SfiveCRuns{} runs. A mechanism check verifies
+that every trimmed object reached the model as valid JSON with the notice inside. The primary outcome is A1, the cost
+of J over R on the ordinary tasks; B1, co-primary, the hidden facts reported on the hard tasks, J minus T. Rules fixed
+in advance: if A1 was not ``costs more'', quality held and B1 was not worse, the documentation would recommend the
+option for Gemini through integrations that send JSON objects as structured responses; if A1 was ``costs more'', it
+would not be recommended; in every case the default stays the line. A2, B2 and the rest are secondary or
+descriptive and decide nothing.
 
 \begin{table}[t]
 \centering\small
 \input{generated/table_s5c.tex}
-\caption{Study~5, protocol v5c: arm J, the notice inside the JSON object (tracetrim 1.6, \texttt{notice="json"}),
-\SfiveCRunsA{} runs on the ordinary tasks of Part~A and \SfiveCRunsB{} on the hard tasks of Part~B, against arms of
-earlier campaigns, not run again: R and T of v5b, T of v5a, R of Part~D. Ratios per run, the repetitions of a task
-averaged first; intervals: 95\% bootstrap over tasks.}
+\caption{Study~5, protocol v5c: arm J, \SfiveCRunsA{} runs on the ordinary tasks of Part~A and \SfiveCRunsB{} on the
+hard tasks of Part~B, against arms of earlier campaigns, not run again: R and T of v5b, T of v5a, R of Part~D. Ratios
+per run, the repetitions of a task averaged first; intervals: 95\% bootstrap over tasks. A3 counts the runs that
+passed every gate in J and in the two references.}
 \label{tab:s5c}
 \end{table}
 
-\paragraph{Results.} The mechanism gate passed (\SfiveCMechanism{} trimmed objects reached the model with the notice
-inside). On the ordinary tasks J cost \SfiveCAOne{} times R \SfiveCAOneCI{}, \emph{\SfiveCAOneVerdict}, and
+\paragraph{Results of v5c.} The mechanism check passed (\SfiveCMechanism{} trimmed objects reached the model with the
+notice inside). On the ordinary tasks J cost \SfiveCAOne{} times R \SfiveCAOneCI{}, \emph{\SfiveCAOneVerdict}, and
 \SfiveCATwo{} times T \SfiveCATwoCI{}, with every gate passed (\SfiveCGates{}); its input was \SfiveCAInputT{} times
 that of T \SfiveCAInputTCI{}. On the hard tasks it reported every hidden fact, as T did (B1 \SfiveCBOne{},
 \SfiveCBOneCI{}), cost \SfiveCBTwoT{} times T \SfiveCBTwoTCI{} and \SfiveCBTwoR{} times R \SfiveCBTwoRCI{}, and made
 fewer \texttt{expand} calls with a wrong call identifier, \SfiveCErrorsJ{} per run against \SfiveCErrorsT{}
-(Table~\ref{tab:s5c}). By the rule, \texttt{notice="json"} is not recommended and stays experimental. The format
-explains part of the extra cost on the hard tasks, where the projection still cost about one and a half times
-complete outputs; on the ordinary tasks moving the notice changed no cost the runs could show.
+(Table~\ref{tab:s5c}). By the rule, \texttt{notice="json"} is not recommended and stays experimental. The arm with
+the notice inside, and the texts that go with it, cut the cost on the hard tasks against the line, where the
+projection still cost about one and a half times complete outputs; on the ordinary tasks it changed no cost the runs
+could show.
 
-\subsection{Where the cost goes: what trimming can save at most}
+\paragraph{Billed, after v5c.} The free count was then checked against billing. The traces keep the billed input of
+every turn but not the model's own turns (their thought signatures, opaque data the model returns with its calls and
+gets back in the next request, and any text), so a request cannot be rebuilt whole. What each turn added can: the
+input of turn $k+1$ minus that of turn $k$ is the model's turn $k$ plus the results of its calls. On the
+\SfiveCalRuns{} ordinary runs of R, T and J (\SfiveCalTurns{} turns that made calls), the results were counted as the
+adapter builds them. Taking the model's turn as billed as many tokens as its output, calls included, a counted token
+of results billed \SfiveCalFactorR{} tokens sent as an object (R; \SfiveCalFactorJ{} in J) and \SfiveCalFactorT{} sent
+as a string (T); a bootstrap over runs puts each within $\pm0.01$, but holds only sampling error. Without that
+assumption, a joint fit of what each turn added on its output and on its counted results gives \SfiveCalJointR{},
+\SfiveCalJointJ{} and \SfiveCalJointT{}, with \SfiveCalJointOutputT{} and \SfiveCalJointOutputJ{} tokens per output
+token in T and J (\SfiveCalJointOutputR{} in R, where the fit is poorer). Both say the same thing about strings, which
+the count weighs as billed, and differ on objects, which it undercounts by \SfiveUndercountMin{} to \SfiveUndercountMax{}. Billed, the line cost
+\SfiveBilledJointLine{} to \SfiveBilledLine{} in tool-result tokens, not the \SfiveCountedLine{} that the free count
+gives: the direction holds, the size was overstated. The notice inside the object cost \SfiveBilledJointInside{} to
+\SfiveBilledInside{}, and that figure depends on the assumption: taking the model's turn as billed 0 to
+\SfiveSensBetaMax{} times its output moves it from \SfiveSensInsideAtZero{} to \SfiveSensInsideAtMax{}, while the
+line stays at \SfiveSensLineMin{} to \SfiveSensLineMax{}.
+
+\begin{table}[t]
+\centering\small
+\input{generated/table_s5format.tex}
+\caption{Study~5: tokens of the same \SfiveFormatCalls{} tool results (the \SfiveFormatRuns{} T runs of v5b),
+written in each form, against the complete results sent as objects. Counted: Vertex AI's free token count. Billed,
+estimated: the count weighed by the tokens billed per counted token of results in the arm that sent that form (R, T,
+J), taking the model's own turn as equal to its output (assumption) or fitting it (joint fit). Forms that no arm sent
+cannot be weighed.}
+\label{tab:s5format}
+\end{table}
+
+\subsection{Where the cost goes}
 \label{sec:s5cost}
 
-\paragraph{Method.} The loop sends the whole conversation at every turn, so what a turn adds is paid again at every
-later turn. The input of a run splits into the fixed prompt (system, tool declarations, task) sent at every turn, the
-tool results, and the model's own turns and calls sent back, each counted every time it is sent, with the split of
-the calibration above; the output is the rest. Each part's cost at list prices, the run's cached share applied evenly
-to its input, gives its share of the cost of the run. For the model of Part~A, on the same ordinary tasks (protocol
-v3), the same split is made from the billed input alone, taking its own turn as equal to its output and leaving its
-function calls in the tool results. Descriptive, after the runs.
+\paragraph{Method, after the campaigns.} The loop sends the whole conversation at every turn, so what a turn adds is
+paid again at every later turn. From the billed input and output of every turn, the input of a run splits into the
+fixed prompt (system, tool declarations, task) sent at every turn; the model's own turns, calls included, sent back,
+taken as equal to their output; and the tool results, the rest, which absorb any error of that assumption. Each part
+is counted every time it is sent and priced at list prices, the run's cached share applied evenly to its input; the
+output is priced as output. For \texttt{\SfiveModel} the assumption is the one checked above; for the model of
+Part~A, on the same ordinary tasks (protocol v3), it is not checked. Each model's tokens are its own. The shares do
+not depend on the level of the prices, only on their ratios, at the model's default thinking level.
 
 \begin{table}[t]
 \centering\small
 \input{generated/table_s5cost.tex}
 \caption{Study~5: where the cost of a run goes on the \SfiveBTasks{} ordinary billing tasks, mean per run, for
 \texttt{\SfiveModel} (R and T of v5b, J of v5c) and \texttt{\SfiveGPTModel} (R and P of Part~A). Input parts counted
-every time they are sent; shares of the cost at each model's list prices. For \texttt{\SfiveGPTModel} the function
-calls are not counted apart and stay in the tool results.}
+every time they are sent; the tool results are what each turn added beyond the model's own turn, taken as equal to
+its output; the cached share of a run is spread evenly over its input; shares of the cost at each model's list
+prices. Tokens are each model's own.}
 \label{tab:s5cost}
 \end{table}
 
-\paragraph{Results.} On the same tasks the tool results weighed about the same with the two models
-(\SfiveResultTokensR{} and \SfiveResultTokensGptR{} tokens sent per run with complete outputs), but
+\paragraph{Results.} On the same tasks, with complete outputs, the tool results took about the same number of tokens
+with the two models (\SfiveResultTokensR{} and \SfiveResultTokensGptR{} sent per run, each in its own tokens), but
 \texttt{\SfiveModel} wrote \SfiveOutputTimes{} times as many output tokens (\SfiveOutputTokensR{} against
-\SfiveOutputTokensGptR{}), its reasoning included (Table~\ref{tab:s5cost}). So the tool results, the only part
-trimming touches, were \SfiveShareResultsGptR{} of the cost of a run with \texttt{\SfiveGPTModel} and
-\SfiveShareResultsR{} with \texttt{\SfiveModel}: removing all of them at no cost would save at most a fifth with the
-second model. That share is a ceiling for any method that trims tool outputs, and it can be computed from an agent's
-own traces before choosing one. The projection removed about a third of the text of the results, but as the model
-bills them the trimmed results with the notice inside differed by \SfiveBilledInside{} from complete ones
-(Table~\ref{tab:s5format}): about \SfiveSavingInside{} of the cost of a run, much less than the output varied
-between campaigns (J wrote \SfiveOutputJR{} times the output of R, \SfiveOutputJRCI{}), which trimming does not
-touch. In J the trimmed results weighed less per call, yet J was billed more input
-than R in two ways: the texts it adds to every turn (\SfiveFirstTurnJ{} billed tokens on the first turn against
-\SfiveFirstTurnR{}) and more turns (\SfiveCTurnsJ{} against \SfiveCTurnsR{} per run, with \SfiveCExpandJ{}
-\texttt{expand} calls per run), each of which sends the results again.
+\SfiveOutputTokensGptR{}), its reasoning included (Table~\ref{tab:s5cost}). The tool results were an estimated
+\SfiveShareResultsGptR{} of the cost of a run with \texttt{\SfiveGPTModel} and \SfiveShareResultsR{} with
+\texttt{\SfiveModel}. If trimming left the output, the turns and the fixed prompt unchanged, that share would bound
+what any trimming of tool results can save, at these price ratios and this thinking level: at most a fifth with the
+second model. Estimating it needs per-turn billed usage, which an agent's traces can keep, and, where they do not
+keep the model's own turns, an assumption about them. What J saved was much smaller. Its trimmed results
+differed by \SfiveBilledInside{} from complete ones (Table~\ref{tab:s5format}), about \SfiveSavingInside{} of the cost
+of a run, while the output of a run differed between the two repetitions of a task by \SfiveOutputRepDiffR{} in R,
+about \SfiveOutputRepDiffCostR{} of its cost. J's input was \SfiveCAInputR{} times R's \SfiveCAInputRCI{},
+\emph{\SfiveCAInputRVerdict}; against R, per run, it added \SfiveJMinusRFixed{} tokens of fixed prompt (the texts it
+adds to every turn: \SfiveFirstTurnJ{} billed tokens on the first turn against \SfiveFirstTurnR{}),
+\SfiveJMinusRTurns{} of its own turns sent back and \SfiveJMinusRResults{} of tool results, sent more times over
+\SfiveCTurnsJ{} turns per run against \SfiveCTurnsR{}.
 
 \subsection{A more generous expand}
 \label{sec:s5generous}
@@ -192,15 +243,16 @@ than R in two ways: the texts it adds to every turn (\SfiveFirstTurnJ{} billed t
 On the hard tasks the agent spent about five turns per run only on \texttt{expand}. Replayed on the recorded calls, an
 \texttt{expand} that returned at once everything hidden in the call it names would have answered in advance few of
 the later calls (\SfiveGenGoneCallPtwo{}, \SfiveGenGoneCallT{} and \SfiveGenGoneCallJ{} turns per run fewer in P2, T
-and J); one that returned everything hidden in every earlier trimmed call of the same tool, \SfiveGenGoneToolPtwo{},
-\SfiveGenGoneToolT{} and \SfiveGenGoneToolJ{} of \SfiveGenExpandOnlyPtwo{}, \SfiveGenExpandOnlyT{} and
-\SfiveGenExpandOnlyJ{}, for \SfiveGenInputMin{} to \SfiveGenInputMax{} of the input. That is an upper bound: it
-assumes the agent would have done everything else the same and leaves out the larger answers sent at every later
-turn. With input about half of the cost on these tasks (\SfiveHardInputShareMin{} and \SfiveHardInputShareMax{} in T
-and J), it would cut less than a tenth of a cost one and a half times that of complete outputs. No protocol was
-proposed on it.
+and J); one that returned everything hidden in every earlier trimmed call of the same tool,
+\SfiveGenGoneToolPtwo{}, \SfiveGenGoneToolT{} and \SfiveGenGoneToolJ{} of \SfiveGenExpandOnlyPtwo{},
+\SfiveGenExpandOnlyT{} and \SfiveGenExpandOnlyJ{}. Counting the requests of those turns, input and output, and what
+they added that later requests sent again, \SfiveGenCostMin{} to \SfiveGenCostMax{} of the cost would vanish, and
+the projection would still cost \SfiveGenAfterMin{} to \SfiveGenAfterMax{} times complete outputs. It is a rough
+estimate, not a bound: it assumes the agent would have done everything else the same, and it leaves out the larger
+answers that such an \texttt{expand} would send at every later turn. No protocol was proposed on it.
 
-\paragraph{Summary.} With \texttt{\SfiveModel}, the projection lost no fact and no gate in any campaign of Study~5,
-and saved nothing: on the hard tasks the agent recovers hidden fields one turn at a time; on the ordinary tasks the
-results it trims are a fifth of the cost, and the output, most of the rest, varies more than trimming saves. The format of the integration explains part of the extra cost, less than the free count suggested. The
-default of the library does not change.
+\paragraph{Summary.} With \texttt{\SfiveModel}, through the study's adapter, the projection lost no hidden fact on
+the hard tasks and no gate on the ordinary ones, and none of the three changes tested removed its extra cost. Three
+things contribute: on the hard tasks the agent recovers hidden results one turn at a time; the adapter sent trimmed
+results in a form billed more than complete ones; and on the ordinary tasks the tool results are about a fifth of the
+cost, the output most of the rest. The default of the library does not change.

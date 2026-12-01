@@ -2,40 +2,44 @@
   "P2 (v3d)": {
     "model": "gemini-3.8-flash",
     "runs": 36,
-    "turns": 15.28,
-    "expand_only_turns": 4.64,
+    "turns": 15.277777777777779,
+    "expand_only_turns": 4.638888888888889,
     "call": {
-      "expand_calls": 5.917,
-      "redundant": 1.667,
-      "turns_gone": 1.361,
-      "input_share_gone": 0.07,
-      "hidden_chars_brought": 9202.028
+      "expand_calls": 5.916666666666667,
+      "redundant": 1.6666666666666667,
+      "turns_gone": 1.3611111111111112,
+      "input_share_gone": 0.07039770131781663,
+      "cost_share_gone": 0.05981740312369548,
+      "hidden_chars_brought": 9202.027777777777
     },
     "tool": {
-      "expand_calls": 5.917,
-      "redundant": 3.194,
-      "turns_gone": 2.389,
-      "input_share_gone": 0.153,
-      "hidden_chars_brought": 17456.667
+      "expand_calls": 5.916666666666667,
+      "redundant": 3.1944444444444446,
+      "turns_gone": 2.388888888888889,
+      "input_share_gone": 0.15251519707471456,
+      "cost_share_gone": 0.12561008732087137,
+      "hidden_chars_brought": 17456.666666666668
     }
   },
   "T (v5a)": {
     "model": "gemini-3.8-flash",
     "runs": 12,
     "turns": 13.75,
-    "expand_only_turns": 4.83,
+    "expand_only_turns": 4.833333333333333,
     "call": {
-      "expand_calls": 6.083,
-      "redundant": 0.833,
-      "turns_gone": 0.583,
-      "input_share_gone": 0.026,
+      "expand_calls": 6.083333333333333,
+      "redundant": 0.8333333333333334,
+      "turns_gone": 0.5833333333333334,
+      "input_share_gone": 0.025681771050092117,
+      "cost_share_gone": 0.01799322426428425,
       "hidden_chars_brought": 11600.25
     },
     "tool": {
-      "expand_calls": 6.083,
-      "redundant": 2.667,
+      "expand_calls": 6.083333333333333,
+      "redundant": 2.6666666666666665,
       "turns_gone": 2,
-      "input_share_gone": 0.165,
+      "input_share_gone": 0.16467540584488502,
+      "cost_share_gone": 0.12420964806712617,
       "hidden_chars_brought": 21385.25
     }
   },
@@ -43,40 +47,44 @@
     "model": "gemini-3.8-flash",
     "runs": 12,
     "turns": 14.75,
-    "expand_only_turns": 5.08,
+    "expand_only_turns": 5.083333333333333,
     "call": {
-      "expand_calls": 5.917,
-      "redundant": 0.167,
-      "turns_gone": 0.167,
-      "input_share_gone": 0.011,
-      "hidden_chars_brought": 12596.417
+      "expand_calls": 5.916666666666667,
+      "redundant": 0.16666666666666666,
+      "turns_gone": 0.16666666666666666,
+      "input_share_gone": 0.010719058304096767,
+      "cost_share_gone": 0.006510006312160426,
+      "hidden_chars_brought": 12596.416666666666
     },
     "tool": {
-      "expand_calls": 5.917,
+      "expand_calls": 5.916666666666667,
       "redundant": 2,
       "turns_gone": 1.5,
-      "input_share_gone": 0.111,
-      "hidden_chars_brought": 20732.833
+      "input_share_gone": 0.11093009118422768,
+      "cost_share_gone": 0.09503678787062313,
+      "hidden_chars_brought": 20732.833333333332
     }
   },
   "P2 (v3c, GPT)": {
     "model": "gpt-5.6-terra",
     "runs": 36,
-    "turns": 4.78,
-    "expand_only_turns": 0.53,
+    "turns": 4.777777777777778,
+    "expand_only_turns": 0.5277777777777778,
     "call": {
-      "expand_calls": 4.389,
-      "redundant": 0.556,
-      "turns_gone": 0.056,
-      "input_share_gone": 0.013,
-      "hidden_chars_brought": 9679.083
+      "expand_calls": 4.388888888888889,
+      "redundant": 0.5555555555555556,
+      "turns_gone": 0.05555555555555555,
+      "input_share_gone": 0.01332383394753562,
+      "cost_share_gone": 0.006730096813970463,
+      "hidden_chars_brought": 9679.083333333334
     },
     "tool": {
-      "expand_calls": 4.389,
-      "redundant": 2.556,
-      "turns_gone": 0.306,
-      "input_share_gone": 0.085,
-      "hidden_chars_brought": 19425.583
+      "expand_calls": 4.388888888888889,
+      "redundant": 2.5555555555555554,
+      "turns_gone": 0.3055555555555556,
+      "input_share_gone": 0.0851357617688509,
+      "cost_share_gone": 0.05596740824230894,
+      "hidden_chars_brought": 19425.583333333332
     }
   }
 }

@@ -7,16 +7,18 @@ later versions add ways to use the library, and were checked end to end, not eva
 ## Unreleased (1.6.1)
 
 - **Corrected: the size of the format's cost with Gemini.** The +39.5% of 1.6.0 (a trimmed result with its line,
-  sent as a string, against complete results sent as objects) came from Vertex AI's free token count, which does not
-  weigh the two forms as billing does: checked against the billed input of every turn of the 60 ordinary runs of
-  protocols v5b and v5c (`experiments/v5/count_calibration.py`), a counted token of results bills about 1.09 tokens
-  as an object and 0.97 as a string. Billed, the line costs about +24%, and the notice inside the object about -7%,
-  as counted. The preregistered results of protocols v5a-v5c are billed costs and do not change.
+  sent as a string, against complete results sent as objects) came from Vertex AI's free token count, which weighs
+  strings as billed but undercounts objects by 13% to 24%: checked against the billed input of every turn of the 60
+  ordinary runs of protocols v5b and v5c (`experiments/v5/count_calibration.py`). Billed, the line costs +14% to +24%,
+  and the notice inside the object -6% to -7%. The preregistered results of protocols v5a-v5c are billed costs and
+  do not change.
 - **Measured: what trimming can save at most.** On the same ordinary tasks, tool results, the only part trimming
-  touches, are 40% of the cost of a run with `gpt-5.6-terra` and 20% with `gemini-3.8-flash`, which writes more than
-  three times as many output tokens (`experiments/v5/input_decomposition.py`). A more generous `expand`, replayed on
-  the hard tasks, would remove at most 11-16.5% of Gemini's input (`experiments/v5/generous_expand.py`): not enough to
-  make trimming pay with that model. All in [docs/measures-v5.md](docs/measures-v5.md).
+  touches, are an estimated 40% of the cost of a run with `gpt-5.6-terra` and 20% with `gemini-3.8-flash`, whose
+  output, its reasoning included, is most of its cost (`experiments/v5/input_decomposition.py`). A more generous
+  `expand`, replayed on the hard tasks, would remove roughly 10-13% of Gemini's cost (`experiments/v5/generous_expand.py`):
+  not enough to make trimming pay with that model. The profile of the runs (`experiments/v5/process_profile.py`) and
+  the LangChain check (`experiments/v5/langchain_format.py`) are scripted too. All in
+  [docs/measures-v5.md](docs/measures-v5.md), and in Study 5 of the paper (version 5).
 
 ## 1.6.0
 

@@ -16,8 +16,8 @@ field before declaring information absent, raised that share from \SfourCHiddenP
 words of hidden free-text fields on the notice raised it from \SfourEHiddenPtwo{} to \SfourEHiddenPtwoT{}
 (\SfourEPoint{}, interval \SfourECI{}), again at no extra cost, and are the default from 1.5. With an agent of another
 model family nothing was lost, but the projection cost \SfourDCostPone{} times complete outputs per run, in more
-turns; Study~5 found no change that made it pay with that model, even on ordinary tasks, where its tool results were
-\SfiveShareResultsR{} of the cost of a run against \SfiveShareResultsGptR{} with the first. Fields that a changed task needed came back by themselves from the next run in \SthreeHFiveKept{} of
+turns; none of the three changes tested in Study~5 removed that extra cost, and on ordinary tasks its tool results
+were an estimated \SfiveShareResultsR{} of the cost of a run against \SfiveShareResultsGptR{} with the first. Fields that a changed task needed came back by themselves from the next run in \SthreeHFiveKept{} of
 \SthreeHFiveRecoveries{} cases, and, offline, learning removed \BaseLearnedStaticBigMin{} to
 \BaseLearnedStaticBigMax{} of what a minifier and a static filter leave on three of five agents. The studies with
 earlier versions show where these defaults come from.
@@ -45,8 +45,8 @@ where tool outputs carry much that the task does not use, and least where the ag
 where minifying is enough. Study~4 adds a condition: a projection learned on one use of a tool should not be
 trusted when the use changes, because the agent's inference that a trimmed field holds nothing is then the weak
 point. The rule of skill version 2 narrows it at no extra cost, without removing it. Study~5 adds another: whether
-trimming pays depends on how much of an agent's cost its tool results are, which can be measured from its own traces
-before trimming anything; with a model that writes much more than it reads, there is little to save. Adaptive learning, frozen in
+trimming pays depends on how much of an agent's cost its tool results are, which can be estimated from per-turn
+billed usage before trimming anything; with a model whose output dominates its cost, there is little to save. Adaptive learning, frozen in
 Study~4 by design, keeps a field from the next run once the agent has recovered and written it (Study~3); it cannot
 act on a field the agent never recovers, as in Part~B. The evidence comes from few runs and, but for Part~D and Study~5, one agent model, on the
 five agents of development and on held-out tasks for two of them. Every measured number in this paper is produced by

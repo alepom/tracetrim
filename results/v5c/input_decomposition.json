@@ -10,97 +10,92 @@
   "arms": {
     "R (v5b)": {
       "runs": 20,
+      "results_text_sent_over_original": 1.0,
+      "output_cv": 0.1467714491220599,
+      "output_repetition_difference": 0.12359944953335934,
       "tokens_per_run": {
-        "fixed_prompt": 4340,
-        "tool_results": 19020,
-        "model_turns_sent_back": 1858,
-        "function_calls": 629,
-        "output": 10238,
-        "unexplained_input": 0
+        "fixed_prompt": 4339.55,
+        "tool_results": 19649.0,
+        "model_turns_sent_back": 1858.15,
+        "output": 10237.5
       },
       "cost_share": {
-        "fixed_prompt": 0.046,
-        "tool_results": 0.198,
-        "model_turns_sent_back": 0.019,
-        "function_calls": 0.007,
-        "output": 0.731,
-        "unexplained_input": 0.0
+        "fixed_prompt": 0.04555546049868458,
+        "tool_results": 0.20426790688089225,
+        "model_turns_sent_back": 0.0192650295415083,
+        "output": 0.7309116030789149
       }
     },
     "T (v5b)": {
       "runs": 20,
+      "results_text_sent_over_original": 0.6352418270074274,
+      "output_cv": 0.16709170210547142,
+      "output_repetition_difference": 0.15851365280591767,
       "tokens_per_run": {
-        "fixed_prompt": 5838,
-        "tool_results": 27171,
-        "model_turns_sent_back": 2352,
-        "function_calls": 719,
-        "output": 10548,
-        "unexplained_input": 0
+        "fixed_prompt": 5837.95,
+        "tool_results": 27890.9,
+        "model_turns_sent_back": 2351.7,
+        "output": 10548.1
       },
       "cost_share": {
-        "fixed_prompt": 0.054,
-        "tool_results": 0.242,
-        "model_turns_sent_back": 0.02,
-        "function_calls": 0.006,
-        "output": 0.678,
-        "unexplained_input": 0.0
+        "fixed_prompt": 0.053653934333258504,
+        "tool_results": 0.2479225076900202,
+        "model_turns_sent_back": 0.020159726819453626,
+        "output": 0.6782638311572676
       }
     },
     "J (v5c)": {
       "runs": 20,
+      "results_text_sent_over_original": 0.6404299207469331,
+      "output_cv": 0.19137464452347192,
+      "output_repetition_difference": 0.13724742773036439,
       "tokens_per_run": {
-        "fixed_prompt": 6262,
-        "tool_results": 20337,
-        "model_turns_sent_back": 3212,
-        "function_calls": 725,
-        "output": 11336,
-        "unexplained_input": 0
+        "fixed_prompt": 6261.75,
+        "tool_results": 21062.3,
+        "model_turns_sent_back": 3212.25,
+        "output": 11335.9
       },
       "cost_share": {
-        "fixed_prompt": 0.058,
-        "tool_results": 0.184,
-        "model_turns_sent_back": 0.026,
-        "function_calls": 0.007,
-        "output": 0.726,
-        "unexplained_input": 0.0
+        "fixed_prompt": 0.05766111152922847,
+        "tool_results": 0.19071962489493144,
+        "model_turns_sent_back": 0.025649834587433036,
+        "output": 0.7259694289884071
       }
     },
     "R (v3, GPT)": {
       "runs": 20,
+      "results_text_sent_over_original": 1.0,
+      "output_cv": 0.1581603025259525,
+      "output_repetition_difference": 0.10006303979122337,
       "tokens_per_run": {
-        "fixed_prompt": 3293,
-        "tool_results": 20734,
-        "model_turns_sent_back": 736,
-        "function_calls": 0,
-        "output": 3042,
-        "unexplained_input": 0
+        "fixed_prompt": 3293.1,
+        "tool_results": 20733.9,
+        "model_turns_sent_back": 736.25,
+        "output": 3042.45
       },
       "cost_share": {
-        "fixed_prompt": 0.065,
-        "tool_results": 0.402,
-        "model_turns_sent_back": 0.014,
-        "function_calls": 0.0,
-        "output": 0.518,
-        "unexplained_input": 0.0
+        "fixed_prompt": 0.06524678414179844,
+        "tool_results": 0.40206036932116157,
+        "model_turns_sent_back": 0.01427012761559092,
+        "output": 0.5184227189214491
       }
     },
     "P (v3, GPT)": {
       "runs": 20,
+      "results_text_sent_over_original": 0.6373418587157218,
+      "output_cv": 0.09485782511802462,
+      "output_repetition_difference": 0.08481809915985603,
       "tokens_per_run": {
         "fixed_prompt": 3824,
-        "tool_results": 13316,
-        "model_turns_sent_back": 763,
-        "function_calls": 0,
-        "output": 3144,
-        "unexplained_input": 0
+        "tool_results": 13315.8,
+        "model_turns_sent_back": 763.3,
+        "output": 3144.35
       },
       "cost_share": {
-        "fixed_prompt": 0.081,
-        "tool_results": 0.277,
-        "model_turns_sent_back": 0.016,
-        "function_calls": 0.0,
-        "output": 0.627,
-        "unexplained_input": 0.0
+        "fixed_prompt": 0.08093880520957018,
+        "tool_results": 0.2768532790826699,
+        "model_turns_sent_back": 0.01565473788944174,
+        "output": 0.6265531778183182
       }
     }
   }

@@ -1,11 +1,13 @@
-\begin{tabular}{lrr}
+\begin{tabular}{lrrr}
 \toprule
-Tool results reach the model & Counted & Billed, estimated \\
+ & & \multicolumn{2}{c}{Billed, estimated} \\
+\cmidrule(lr){3-4}
+Tool results reach the model & Counted & Assumption & Joint fit \\
 \midrule
-complete, as objects (R) & --- & --- \\
-trimmed, line after the object, as strings (T) & +39.5\% & +24\% \\
-trimmed, notice inside the object (J) & $-$7.3\% & $-$7\% \\
-trimmed, no notice & $-$19.6\% &  \\
-complete, as strings & +51.9\% &  \\
+complete, as objects (sent by R) & --- & --- & --- \\
+trimmed, line after the object, as strings (T) & +39.5\% & +24\% & +14\% \\
+trimmed, notice inside the object (J) & $-$7.3\% & $-$7\% & $-$6\% \\
+trimmed, no notice (sent by no arm) & $-$19.6\% &  &  \\
+complete, as strings (sent by no arm) & +51.9\% &  &  \\
 \bottomrule
 \end{tabular}
