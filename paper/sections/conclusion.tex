@@ -1,9 +1,10 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-With the defaults it ships today, a projection learned from an agent's own traces makes agents cheaper to run: in
-live runs on one model, a fixed projection with \texttt{expand} lowered the median LLM API cost per run by
-\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents. All implemented gates passed, but the stricter
+With the defaults it ships today, a projection learned from an agent's own traces made agents cheaper to run with
+one model: in live runs on \texttt{\SthreeModelA}, a fixed projection with \texttt{expand} lowered the median LLM API cost per run by
+\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents; with \texttt{\SfiveModel} it cost more, even on
+ordinary tasks (Study~5). All implemented gates passed, but the stricter
 billing audit found less complete diagnoses in the trimmed arm (\AuditEOneAuditT{} against \AuditEOneAuditR{}
 without trimming). On tasks held out from development, judged blind, the prudent projection kept the answers' quality
 on new ordinary tasks (\SfourAPoint{} on a 0--4 scale, interval \SfourACI{}, at a ceiling). In a stress test built
@@ -16,7 +17,8 @@ field before declaring information absent, raised that share from \SfourCHiddenP
 words of hidden free-text fields on the notice raised it from \SfourEHiddenPtwo{} to \SfourEHiddenPtwoT{}
 (\SfourEPoint{}, interval \SfourECI{}), again at no extra cost, and are the default from 1.5. With an agent of another
 model family nothing was lost, but the projection cost \SfourDCostPone{} times complete outputs per run, in more
-turns; none of the three changes tested in Study~5 removed that extra cost, and on ordinary tasks its tool results
+turns; none of the changes tested in Study~5 (a text to group calls, previews, a notice inside the JSON object) removed
+that extra cost, which went away only when nothing was hidden, and on ordinary tasks its tool results
 were an estimated \SfiveShareResultsR{} of the cost of a run against \SfiveShareResultsGptR{} with the first. Fields that a changed task needed came back by themselves from the next run in \SthreeHFiveKept{} of
 \SthreeHFiveRecoveries{} cases, and, offline, learning removed \BaseLearnedStaticBigMin{} to
 \BaseLearnedStaticBigMax{} of what a minifier and a static filter leave on three of five agents. The studies with

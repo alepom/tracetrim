@@ -1,15 +1,15 @@
-\begin{tabular}{lllrr}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{5.6cm}rr}
 \toprule
 Measure & Tasks & What & Result & 95\% interval \\
 \midrule
-A1 (primary) & ordinary & cost per run, J / R (v5b) & 1.114 & [1.014; 1.235] \\
-A2 (secondary) & ordinary & cost per run, J / T (v5b) & 1.000 & [0.909; 1.113] \\
-A3 (quality) & ordinary & runs passing every gate: J; R; T (of 20 each) & 20; 20; 20 & \\
-descriptive & ordinary & input tokens per run, J / T (v5b) & 0.846 & [0.700; 1.006] \\
-B1 (co-primary) & hard & hidden facts reported, J $-$ T (v5a) & 0.000 & [0.000; 0.000] \\
-B2 (secondary) & hard & cost per run, J / T (v5a) & 0.930 & [0.886; 0.977] \\
-B2 (secondary) & hard & cost per run, J / R (v3d) & 1.491 & [1.395; 1.592] \\
-descriptive & hard & input tokens per run, J / T (v5a) & 0.873 & [0.788; 0.974] \\
-descriptive & hard & \texttt{expand} calls with a wrong call\_id per run: J; T (v5a) & 0.08; 0.92 & \\
+A1, primary & ordinary & cost per run, J / R (v5b) & 1.114 & [1.014; 1.235] \\
+A2, secondary & ordinary & cost per run, J / T (v5b) & 1.000 & [0.909; 1.113] \\
+A3, quality & ordinary & runs passing every gate, J; R; T & 20; 20; 20 & \\
+descr. & ordinary & input tokens per run, J / T (v5b) & 0.846 & [0.700; 1.006] \\
+B1, co-primary & hard & hidden facts reported, J $-$ T (v5a) & 0.000 & [0.000; 0.000] \\
+B2, secondary & hard & cost per run, J / T (v5a) & 0.930 & [0.886; 0.977] \\
+B2, secondary & hard & cost per run, J / R (Part~D) & 1.491 & [1.395; 1.592] \\
+descr. & hard & input tokens per run, J / T (v5a) & 0.873 & [0.788; 0.974] \\
+descr. & hard & wrong call\_id per run, J; T (v5a) & 0.08; 0.92 & \\
 \bottomrule
 \end{tabular}

@@ -137,18 +137,17 @@ def _v5a(m, GEN: Path) -> None:
     assert all(arms[x]["hidden"] == 1.0 for x in arms) and r["hidden"] == 1.0
     for arm in ("S", "T", "C"):
         assert arms[arm]["hidden_minus_P2"]["point"] == 0 and arms[arm]["hidden_minus_P2"]["ci95"] == [0.0, 0.0]
-    rows = [f"R (v3d), complete outputs & 1 & & {one(r['turns'])} & 0.0 & {one(r['calls_per_turn'])} & \\\\"]
-    for arm, label in (("P2 (v3d)", "P2 (v3d), the projection of Part~D"),
-                       ("S", "S: P2 and a text to group calls"), ("T", "T: P2 and text previews (1.5)"),
-                       ("C", "C: compaction only, nothing hidden")):
+    m("SfiveACoPrimaryCI", "[0.000; 0.000]")
+    rows = [f"R (Part~D) & 1.000 & & {one(r['turns'])} & 0.0 & {one(r['calls_per_turn'])} & \\\\"]
+    for arm, label in (("P2 (v3d)", "P2 (Part~D)"), ("S", "S: grouping text"), ("T", "T: previews"),
+                       ("C", "C: compaction only")):
         x, c = arms[arm], arms[arm]["cost_over_R"]
-        co = (f"{x['hidden_minus_P2']['point']:.3f} [{x['hidden_minus_P2']['ci95'][0]:.3f}; "
-              f"{x['hidden_minus_P2']['ci95'][1]:.3f}]") if "hidden_minus_P2" in x else ""
+        co = f"{x['hidden_minus_P2']['point']:.3f}" if "hidden_minus_P2" in x else ""
         rows.append(f"{label} & {three(c['point'])} & {rci(c['ci95'])} & {one(x['turns'])} & {one(x['expand_only_turns'])} & "
                     f"{one(x['calls_per_turn'])} & {co} \\\\")
     (GEN / "table_s5a.tex").write_text(
-        "\\setlength{\\tabcolsep}{4pt}\\begin{tabular}{lrrrrrr}\n\\toprule\nArm & Cost/R & 95\\% interval & Turns & "
-        "Expand-only & Calls/turn & Hidden facts, minus P2 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
+        "\\begin{tabular}{lrrrrrr}\n\\toprule\nArm & Cost/R & 95\\% interval & Turns & "
+        "Expand-only & Calls/turn & Arm $-$ P2 \\\\\n\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
 
 def _v5b(m) -> None:
@@ -176,6 +175,7 @@ def _format(m, GEN: Path) -> None:
     for form, tag in (("trimmed_string", "Line"), ("notice_object", "Inside"), ("body_object", "None"),
                       ("full_string", "FullString")):
         m(f"SfiveCounted{tag}", signed_pct(fv["counted"][form]))
+    m("SfiveCountedInsideAbs", share(abs(fv["counted"]["notice_object"])))
     for form, tag in (("trimmed_string", "Line"), ("notice_object", "Inside")):
         m(f"SfiveBilled{tag}", signed_pct(fv["billed_assumption"][form], 0))
         m(f"SfiveBilledJoint{tag}", signed_pct(fv["billed_joint_fit"][form], 0))
@@ -206,7 +206,7 @@ def _format(m, GEN: Path) -> None:
     m("SfiveLangchainVersion", lc["version"])
     m("SfiveFirstTurnR", thousands(cal["arms"]["R (v5b)"]["first_turn_billed"]))
     m("SfiveFirstTurnJ", thousands(cal["arms"]["J (v5c)"]["first_turn_billed"]))
-    rows = [("complete, as objects (sent by R)", "---", "---", "---"),
+    rows = [("complete, as objects (sent by R)", "0 (reference)", "0", "0"),
             ("trimmed, line after the object, as strings (T)", signed_pct(fv["counted"]["trimmed_string"]),
              signed_pct(fv["billed_assumption"]["trimmed_string"], 0), signed_pct(fv["billed_joint_fit"]["trimmed_string"], 0)),
             ("trimmed, notice inside the object (J)", signed_pct(fv["counted"]["notice_object"]),
@@ -251,15 +251,15 @@ def _v5c(m, GEN: Path) -> None:
     n = c["runs"]["A"].split("/")[1]
     g = A["A3_gates_passed"]
     rows = [
-        ("A1 (primary)", "ordinary", "cost per run, J / R (v5b)", A["A1_cost_J_over_R_v5b"]),
-        ("A2 (secondary)", "ordinary", "cost per run, J / T (v5b)", A["A2_cost_J_over_T_v5b"]),
-        ("A3 (quality)", "ordinary", f"runs passing every gate: J; R; T (of {n} each)", f"{g['J']}; {g['R (v5b)']}; {g['T (v5b)']}"),
-        ("descriptive", "ordinary", "input tokens per run, J / T (v5b)", A["input_tokens_J_over_T_v5b"]),
-        ("B1 (co-primary)", "hard", "hidden facts reported, J $-$ T (v5a)", "B1"),
-        ("B2 (secondary)", "hard", "cost per run, J / T (v5a)", B["B2_cost_J_over_T_v5a"]),
-        ("B2 (secondary)", "hard", "cost per run, J / R (v3d)", B["B2_cost_J_over_R_v3d"]),
-        ("descriptive", "hard", "input tokens per run, J / T (v5a)", B["input_tokens_J_over_T_v5a"]),
-        ("descriptive", "hard", "\\texttt{expand} calls with a wrong call\\_id per run: J; T (v5a)",
+        ("A1, primary", "ordinary", "cost per run, J / R (v5b)", A["A1_cost_J_over_R_v5b"]),
+        ("A2, secondary", "ordinary", "cost per run, J / T (v5b)", A["A2_cost_J_over_T_v5b"]),
+        ("A3, quality", "ordinary", "runs passing every gate, J; R; T", f"{g['J']}; {g['R (v5b)']}; {g['T (v5b)']}"),
+        ("descr.", "ordinary", "input tokens per run, J / T (v5b)", A["input_tokens_J_over_T_v5b"]),
+        ("B1, co-primary", "hard", "hidden facts reported, J $-$ T (v5a)", "B1"),
+        ("B2, secondary", "hard", "cost per run, J / T (v5a)", B["B2_cost_J_over_T_v5a"]),
+        ("B2, secondary", "hard", "cost per run, J / R (Part~D)", B["B2_cost_J_over_R_v3d"]),
+        ("descr.", "hard", "input tokens per run, J / T (v5a)", B["input_tokens_J_over_T_v5a"]),
+        ("descr.", "hard", "wrong call\\_id per run, J; T (v5a)",
          f"{two(pb['J']['expand_errors'])}; {two(pb['T (v5a)']['expand_errors'])}")]
     lines = []
     for label, tasks, what, x in rows:
@@ -270,7 +270,7 @@ def _v5c(m, GEN: Path) -> None:
         else:
             lines.append(f"{label} & {tasks} & {what} & {three(x['point'])} & {rci(x['ci95'])} \\\\")
     (GEN / "table_s5c.tex").write_text(
-        "\\begin{tabular}{lllrr}\n\\toprule\nMeasure & Tasks & What & Result & 95\\% interval \\\\\n\\midrule\n"
+        "\\begin{tabular}{ll>{\\raggedright\\arraybackslash}p{5.6cm}rr}\n\\toprule\nMeasure & Tasks & What & Result & 95\\% interval \\\\\n\\midrule\n"
         + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
 
@@ -308,9 +308,9 @@ def _cost(m, GEN: Path) -> None:
     m("SfiveHardInputShareT", share(1 - hard["T (v5a)"]["output_share_of_cost"], 0))
     m("SfiveHardInputShareJ", share(1 - hard["J (v5c)"]["output_share_of_cost"], 0))
     rows = []
-    for key, label in (("fixed_prompt", "fixed prompt (system, tool declarations, task)"),
+    for key, label in (("fixed_prompt", "fixed prompt"),
                        ("tool_results", "tool results"),
-                       ("model_turns_sent_back", "the model's own turns (calls included), sent back"),
+                       ("model_turns_sent_back", "own turns, sent back"),
                        ("output", "output")):
         rows.append(f"{label} & " + " & ".join(share(d[a]["cost_share"][key]) for a in order) + " \\\\")
     rows.append("output tokens per run & " + " & ".join(thousands(d[a]["tokens_per_run"]["output"]) for a in order) + " \\\\")
@@ -318,7 +318,7 @@ def _cost(m, GEN: Path) -> None:
     (GEN / "table_s5cost.tex").write_text(
         "\\begin{tabular}{lrrrrr}\n\\toprule\n & \\multicolumn{3}{c}{\\texttt{\\SfiveModel}} & "
         "\\multicolumn{2}{c}{\\texttt{\\SfiveGPTModel}} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-6}\n"
-        "Share of the cost & R (v5b) & T (v5b) & J (v5c) & R (v3) & P (v3) \\\\\n\\midrule\n"
+        "Share of the cost & R (v5b) & T (v5b) & J (v5c) & R (Part~A) & P (Part~A) \\\\\n\\midrule\n"
         + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
 
 

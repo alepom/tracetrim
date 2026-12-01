@@ -2,9 +2,9 @@
 \label{sec:discussion}
 
 \paragraph{What the current version delivers.} With the defaults the library ships today (identifiers protected,
-transformed values recognised, compact JSON, \texttt{expand}), trimming paid off in live runs: the LLM API cost per
-run fell by \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on the two agents measured, recovery included, with
-every implemented gate passing. Learning kept up with a changed task by itself: fields the agent recovered and wrote
+transformed values recognised, compact JSON, \texttt{expand}), trimming paid off in live runs on \texttt{\SthreeModelA}: the LLM API cost
+per run fell by \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on the two agents measured, recovery included,
+with every implemented gate passing. With \texttt{\SfiveModel} it did not (Study~5). Learning kept up with a changed task by itself: fields the agent recovered and wrote
 were kept from the next run in \SthreeHFiveKept{} of \SthreeHFiveRecoveries{} cases, with no correction needed. And
 what the learned projection removes goes well beyond the tested static baseline: beyond a minifier and a static
 metadata filter it removed \BaseLearnedStaticBigMin{} to \BaseLearnedStaticBigMax{} of what was left on three of five agents.
@@ -36,8 +36,9 @@ identifier it was asked to report, an agent invented plausible ones. Identifiers
 lose, so a projection should never remove them, whatever the usage says.
 
 \paragraph{The recovery path matters.} With \texttt{expand}, a wrong cut can cost one round trip instead of a wrong
-answer: in the live runs the agents asked for hidden fields, and the LLM API cost per run, which includes the recovery
-turns, still fell. It is not a
+answer: in the live runs of Study~3 on \texttt{\SthreeModelA} the agents asked for hidden fields, and the LLM API
+cost per run, which includes the recovery turns, still fell; on tasks that kept needing removed fields it did not
+(Part~B), and with \texttt{\SfiveModel} recovery made the projection cost more (Part~D, Study~5). It is not a
 guarantee: in one billing-support run the agent did not ask for the period end and got a ticket wrong. It works only
 when the agent knows what is hidden, which is why the hidden fields are listed, grouped, after every trimmed output,
 and only while the original is kept: the library keeps the last 256 originals per proxy and lists at most 25 groups,
@@ -109,8 +110,8 @@ no sign of what it holds: its first words on the notice raised the hidden facts 
 \SfourEHiddenPtwoT{} (\SfourEPoint{}, interval \SfourECI{}) at no extra cost. It did not replace recovery: \SfourEFromPreviewOnly{}
 facts reached the answer through the preview alone, and the hidden facts reached the agent in tool results more often.
 
-Study~5 points to three contributors to the second model's extra cost, and none of the three changes it tested
-removed it. On the hard tasks the agent expanded about as often as the first model, but one result per turn, and
+Study~5 points to three contributors to the second model's extra cost, and none of the changes it tested (a
+text to group calls, previews, a notice inside the JSON object) removed it. On the hard tasks the agent expanded about as often as the first model, but one result per turn, and
 neither a text asking it to group its calls nor previews changed that (compaction alone, with nothing hidden, cost
 \SfiveACostC{} times R, no difference shown); on ordinary tasks, where almost nothing removed was needed, the
 projection still cost \SfiveBCost{} times R. Part of the extra cost came from the integration: the study's adapter,

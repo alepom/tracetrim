@@ -2,11 +2,11 @@
 \toprule
  & \multicolumn{3}{c}{\texttt{\SfiveModel}} & \multicolumn{2}{c}{\texttt{\SfiveGPTModel}} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}
-Share of the cost & R (v5b) & T (v5b) & J (v5c) & R (v3) & P (v3) \\
+Share of the cost & R (v5b) & T (v5b) & J (v5c) & R (Part~A) & P (Part~A) \\
 \midrule
-fixed prompt (system, tool declarations, task) & 4.6\% & 5.4\% & 5.8\% & 6.5\% & 8.1\% \\
+fixed prompt & 4.6\% & 5.4\% & 5.8\% & 6.5\% & 8.1\% \\
 tool results & 20.4\% & 24.8\% & 19.1\% & 40.2\% & 27.7\% \\
-the model's own turns (calls included), sent back & 1.9\% & 2.0\% & 2.6\% & 1.4\% & 1.6\% \\
+own turns, sent back & 1.9\% & 2.0\% & 2.6\% & 1.4\% & 1.6\% \\
 output & 73.1\% & 67.8\% & 72.6\% & 51.8\% & 62.7\% \\
 output tokens per run & 10{,}238 & 10{,}548 & 11{,}336 & 3{,}042 & 3{,}144 \\
 tool-result tokens sent per run & 19{,}649 & 27{,}891 & 21{,}062 & 20{,}734 & 13{,}316 \\

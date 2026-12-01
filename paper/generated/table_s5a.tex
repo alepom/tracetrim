@@ -1,11 +1,11 @@
-\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Arm & Cost/R & 95\% interval & Turns & Expand-only & Calls/turn & Hidden facts, minus P2 \\
+Arm & Cost/R & 95\% interval & Turns & Expand-only & Calls/turn & Arm $-$ P2 \\
 \midrule
-R (v3d), complete outputs & 1 & & 7.9 & 0.0 & 2.3 & \\
-P2 (v3d), the projection of Part~D & 1.665 & [1.506; 1.829] & 15.3 & 4.6 & 1.8 &  \\
-S: P2 and a text to group calls & 1.750 & [1.604; 1.909] & 13.6 & 4.1 & 2.2 & 0.000 [0.000; 0.000] \\
-T: P2 and text previews (1.5) & 1.603 & [1.509; 1.713] & 13.8 & 4.8 & 1.8 & 0.000 [0.000; 0.000] \\
-C: compaction only, nothing hidden & 1.047 & [0.959; 1.143] & 8.7 & 0.0 & 2.0 & 0.000 [0.000; 0.000] \\
+R (Part~D) & 1.000 & & 7.9 & 0.0 & 2.3 & \\
+P2 (Part~D) & 1.665 & [1.506; 1.829] & 15.3 & 4.6 & 1.8 &  \\
+S: grouping text & 1.750 & [1.604; 1.909] & 13.6 & 4.1 & 2.2 & 0.000 \\
+T: previews & 1.603 & [1.509; 1.713] & 13.8 & 4.8 & 1.8 & 0.000 \\
+C: compaction only & 1.047 & [0.959; 1.143] & 8.7 & 0.0 & 2.0 & 0.000 \\
 \bottomrule
 \end{tabular}
