@@ -23,7 +23,11 @@ Nothing the model receives changes by default.
   with the notice inside (`experiments/v5/format_count.py`, Vertex AI's free token count). Gemini CLI and Google's
   ADK send MCP results as text and are not affected. With the option on, the texts the model reads about the notice
   (the skill's expand part, the description of `expand`, the error for an unknown call_id) describe that form
-  (`engine.for_notice`; the skill's files and `skill.py` are unchanged). Being measured with a model: protocol v5c.
+  (`engine.for_notice`; the skill's files and `skill.py` are unchanged). **Experimental, not recommended**
+  (protocol v5c, rule 4): with `gemini-3.8-flash` it cut the input tokens by 13–15% against the line, but runs on
+  ordinary tasks still cost more than complete outputs (1.11 [1.01; 1.24]): about 70% of that model's cost is output,
+  which trimming does not touch. On the hard tasks it reported every hidden fact, as the line did, and `expand`
+  calls with a wrong call_id fell from 0.92 to 0.08 per run.
 
 ## 1.5.0
 
