@@ -1,0 +1,82 @@
+{
+  "P2 (v3d)": {
+    "model": "gemini-3.8-flash",
+    "runs": 36,
+    "turns": 15.28,
+    "expand_only_turns": 4.64,
+    "call": {
+      "expand_calls": 5.917,
+      "redundant": 1.667,
+      "turns_gone": 1.361,
+      "input_share_gone": 0.07,
+      "hidden_chars_brought": 9202.028
+    },
+    "tool": {
+      "expand_calls": 5.917,
+      "redundant": 3.194,
+      "turns_gone": 2.389,
+      "input_share_gone": 0.153,
+      "hidden_chars_brought": 17456.667
+    }
+  },
+  "T (v5a)": {
+    "model": "gemini-3.8-flash",
+    "runs": 12,
+    "turns": 13.75,
+    "expand_only_turns": 4.83,
+    "call": {
+      "expand_calls": 6.083,
+      "redundant": 0.833,
+      "turns_gone": 0.583,
+      "input_share_gone": 0.026,
+      "hidden_chars_brought": 11600.25
+    },
+    "tool": {
+      "expand_calls": 6.083,
+      "redundant": 2.667,
+      "turns_gone": 2,
+      "input_share_gone": 0.165,
+      "hidden_chars_brought": 21385.25
+    }
+  },
+  "J (v5c)": {
+    "model": "gemini-3.8-flash",
+    "runs": 12,
+    "turns": 14.75,
+    "expand_only_turns": 5.08,
+    "call": {
+      "expand_calls": 5.917,
+      "redundant": 0.167,
+      "turns_gone": 0.167,
+      "input_share_gone": 0.011,
+      "hidden_chars_brought": 12596.417
+    },
+    "tool": {
+      "expand_calls": 5.917,
+      "redundant": 2,
+      "turns_gone": 1.5,
+      "input_share_gone": 0.111,
+      "hidden_chars_brought": 20732.833
+    }
+  },
+  "P2 (v3c, GPT)": {
+    "model": "gpt-5.6-terra",
+    "runs": 36,
+    "turns": 4.78,
+    "expand_only_turns": 0.53,
+    "call": {
+      "expand_calls": 4.389,
+      "redundant": 0.556,
+      "turns_gone": 0.056,
+      "input_share_gone": 0.013,
+      "hidden_chars_brought": 9679.083
+    },
+    "tool": {
+      "expand_calls": 4.389,
+      "redundant": 2.556,
+      "turns_gone": 0.306,
+      "input_share_gone": 0.085,
+      "hidden_chars_brought": 19425.583
+    }
+  }
+}

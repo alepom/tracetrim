@@ -2,8 +2,9 @@
 
 Protocol v5b found that Gemini integrations which send a JSON object as a structured function response and any other
 text as an escaped string (langchain-google-genai, langchain-google-vertexai, the study's adapter) sent a trimmed
-result, no longer JSON with its line after it, the expensive way: +39.5% Gemini tokens over the complete results,
--7.3% with the notice inside (experiments/v5/format_count.py). The default stays "line", the form of 1.5."""
+result, no longer JSON with its line after it, the expensive way: about +24% billed tokens over the complete
+results, -7% with the notice inside (experiments/v5/format_count.py, corrected for billing by
+experiments/v5/count_calibration.py). The default stays "line", the form of 1.5."""
 import json
 import re
 

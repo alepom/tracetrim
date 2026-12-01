@@ -1,0 +1,107 @@
+{
+  "models": {
+    "gemini": "gemini-3.8-flash",
+    "gpt": "gpt-5.6-terra"
+  },
+  "prices": {
+    "gemini": "experiments/prices-e3.json",
+    "gpt": "experiments/prices.json"
+  },
+  "arms": {
+    "R (v5b)": {
+      "runs": 20,
+      "tokens_per_run": {
+        "fixed_prompt": 4340,
+        "tool_results": 19020,
+        "model_turns_sent_back": 1858,
+        "function_calls": 629,
+        "output": 10238,
+        "unexplained_input": 0
+      },
+      "cost_share": {
+        "fixed_prompt": 0.046,
+        "tool_results": 0.198,
+        "model_turns_sent_back": 0.019,
+        "function_calls": 0.007,
+        "output": 0.731,
+        "unexplained_input": 0.0
+      }
+    },
+    "T (v5b)": {
+      "runs": 20,
+      "tokens_per_run": {
+        "fixed_prompt": 5838,
+        "tool_results": 27171,
+        "model_turns_sent_back": 2352,
+        "function_calls": 719,
+        "output": 10548,
+        "unexplained_input": 0
+      },
+      "cost_share": {
+        "fixed_prompt": 0.054,
+        "tool_results": 0.242,
+        "model_turns_sent_back": 0.02,
+        "function_calls": 0.006,
+        "output": 0.678,
+        "unexplained_input": 0.0
+      }
+    },
+    "J (v5c)": {
+      "runs": 20,
+      "tokens_per_run": {
+        "fixed_prompt": 6262,
+        "tool_results": 20337,
+        "model_turns_sent_back": 3212,
+        "function_calls": 725,
+        "output": 11336,
+        "unexplained_input": 0
+      },
+      "cost_share": {
+        "fixed_prompt": 0.058,
+        "tool_results": 0.184,
+        "model_turns_sent_back": 0.026,
+        "function_calls": 0.007,
+        "output": 0.726,
+        "unexplained_input": 0.0
+      }
+    },
+    "R (v3, GPT)": {
+      "runs": 20,
+      "tokens_per_run": {
+        "fixed_prompt": 3293,
+        "tool_results": 20734,
+        "model_turns_sent_back": 736,
+        "function_calls": 0,
+        "output": 3042,
+        "unexplained_input": 0
+      },
+      "cost_share": {
+        "fixed_prompt": 0.065,
+        "tool_results": 0.402,
+        "model_turns_sent_back": 0.014,
+        "function_calls": 0.0,
+        "output": 0.518,
+        "unexplained_input": 0.0
+      }
+    },
+    "P (v3, GPT)": {
+      "runs": 20,
+      "tokens_per_run": {
+        "fixed_prompt": 3824,
+        "tool_results": 13316,
+        "model_turns_sent_back": 763,
+        "function_calls": 0,
+        "output": 3144,
+        "unexplained_input": 0
+      },
+      "cost_share": {
+        "fixed_prompt": 0.081,
+        "tool_results": 0.277,
+        "model_turns_sent_back": 0.016,
+        "function_calls": 0.0,
+        "output": 0.627,
+        "unexplained_input": 0.0
+      }
+    }
+  }
+}

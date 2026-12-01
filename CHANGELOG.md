@@ -4,6 +4,20 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## Unreleased (1.6.1)
+
+- **Corrected: the size of the format's cost with Gemini.** The +39.5% of 1.6.0 (a trimmed result with its line,
+  sent as a string, against complete results sent as objects) came from Vertex AI's free token count, which does not
+  weigh the two forms as billing does: checked against the billed input of every turn of the 60 ordinary runs of
+  protocols v5b and v5c (`experiments/v5/count_calibration.py`), a counted token of results bills about 1.09 tokens
+  as an object and 0.97 as a string. Billed, the line costs about +24%, and the notice inside the object about -7%,
+  as counted. The preregistered results of protocols v5a-v5c are billed costs and do not change.
+- **Measured: what trimming can save at most.** On the same ordinary tasks, tool results, the only part trimming
+  touches, are 40% of the cost of a run with `gpt-5.6-terra` and 20% with `gemini-3.8-flash`, which writes more than
+  three times as many output tokens (`experiments/v5/input_decomposition.py`). A more generous `expand`, replayed on
+  the hard tasks, would remove at most 11-16.5% of Gemini's input (`experiments/v5/generous_expand.py`): not enough to
+  make trimming pay with that model. All in [docs/measures-v5.md](docs/measures-v5.md).
+
 ## 1.6.0
 
 LangGraph with MCP tools, and what was measured with `gemini-3.8-flash`. **Nothing the model receives changes by

@@ -1,7 +1,7 @@
 # What was measured for 1.6: `gemini-3.8-flash`
 
 In Part D of the paper (version 4), an agent on `gemini-3.8-flash` lost nothing behind tracetrim, but cost 1.67 times
-complete outputs per run, in more turns. Three preregistered protocols and three analyses at no cost looked for why, and
+complete outputs per run, in more turns. Three preregistered protocols and analyses at no cost looked for why, and
 for a way out. Every number below comes from a script in `experiments/` and a file in `results/`; each protocol was
 frozen, with its analysis, before its first run. These measures are not yet part of the paper.
 
@@ -36,22 +36,32 @@ gates passed (20 of 20 in both arms) and almost the same turns (4.3 against 4.1)
 
 ## The format of a trimmed result (no model called)
 
-`python -m experiments.v5.format_count`, `results/v5b/format_count.json`, Gemini's own free token count.
+`python -m experiments.v5.format_count`, `results/v5b/format_count.json`, Gemini's own free token count;
+`python -m experiments.v5.count_calibration`, `results/v5c/count_calibration.json`, that count checked against billing.
 
-The trimmed arm of v5b sent 35% less text, yet Gemini counted more input tokens. The study's adapter
-(`experiments/gemini.py`), like `langchain-google-genai` 4.5.3 and `langchain-google-vertexai` 3.3.0, sends a tool
-result that parses as a JSON object as a structured function response, and anything else as an escaped string. A
-trimmed result followed by its `[trimmed]` line is no longer valid JSON, so it went the expensive way. Gemini CLI 0.31.0
-and Google's ADK 2.15.1 send MCP results as text and are not affected. On the 309 ordinary calls of v5b's trimmed arm,
-tool-result tokens against complete results sent as objects:
+The trimmed arm of v5b sent 35% less text, yet Gemini billed more input tokens. The study's adapter
+(`experiments/gemini.py`), like `langchain-google-genai` (4.5.2, its converter run offline; 4.5.3 read) and
+`langchain-google-vertexai` 3.3.0 (read), sends a tool result that parses as a JSON object as a structured function
+response, and anything else as an escaped string. A trimmed result followed by its `[trimmed]` line is no longer
+valid JSON, so it went the expensive way. Gemini CLI 0.31.0 and Google's ADK 2.15.1 send MCP results as text and are
+not affected.
 
-| How the results reach Gemini | Tokens | Against complete results as objects |
+The free count does not weigh the two forms as billing does. Rebuilding what each turn added to the conversation (the
+function calls and their results) and comparing it with the billed input, on the 60 ordinary runs of R, T and J, a
+counted token of results bills 1.09 tokens sent as an object and 0.97 sent as a string; what is left over follows the
+model's own output of that turn (slope 1.0–1.1). On the 309 ordinary calls of v5b's trimmed arm, tool-result tokens
+against complete results sent as objects:
+
+| How the results reach Gemini | Counted | Billed, estimated |
 |---|---:|---:|
-| complete, as objects | 177,240 | — |
-| trimmed with the line, as strings (what v5b sent) | 247,211 | +39.5% |
-| trimmed, the notice inside the object (`notice="json"`, 1.6) | 164,319 | −7.3% |
-| trimmed, with no notice at all | 142,575 | −19.6% |
-| complete, as strings (integrations that send text) | 269,298 | +51.9% |
+| complete, as objects | — | — |
+| trimmed with the line, as strings (what v5b sent) | +39.5% | +24% |
+| trimmed, the notice inside the object (`notice="json"`, 1.6) | −7.3% | −7% |
+| trimmed, with no notice at all | −19.6% | — |
+| complete, as strings (integrations that send text) | +51.9% | — |
+
+The direction holds; the size of the format's cost was overstated by the free count. The estimate assumes the model's
+own turn bills as much input as it billed output, the slope the calibration found.
 
 ## The notice inside the object (protocol v5c)
 
@@ -72,28 +82,54 @@ By the rule fixed before the runs, `notice="json"` stays experimental and is not
 
 ## Why: where the cost goes (descriptive)
 
-`python -m experiments.v5.cost_structure`, `results/v5c/cost_structure.json`. Mean tokens per run:
+`python -m experiments.v5.cost_structure`, `results/v5c/cost_structure.json`;
+`python -m experiments.v5.input_decomposition`, `results/v5c/input_decomposition.json`. Ordinary tasks, mean per run;
+input parts counted every time they are sent, shares of the cost at each model's prices:
 
-| Ordinary tasks | Input | Output | Output's share of the cost |
-|---|---:|---:|---:|
-| complete outputs (R, v5b) | 25,847 | 10,238 | 73% |
-| trimmed, the line (T, v5b) | 36,081 | 10,548 | 68% |
-| trimmed, the notice inside (J, v5c) | 30,536 | 11,336 | 73% |
+| Part | R (v5b) | T (v5b) | J (v5c) | R, `gpt-5.6-terra` (v3) | P, `gpt-5.6-terra` (v3) |
+|---|---:|---:|---:|---:|---:|
+| fixed prompt (system, tools, task) | 4.6% | 5.4% | 5.8% | 6.5% | 8.1% |
+| tool results | 19.8% | 24.2% | 18.4% | 40.2% | 27.7% |
+| the model's own turns and calls, sent back | 2.6% | 2.6% | 3.3% | 1.4% | 1.6% |
+| output | 73.1% | 67.8% | 72.6% | 51.8% | 62.7% |
 
-The notice inside the object does what it should on the input: 0.846 [0.70; 1.006] times the input of the same arm with
-the line on the ordinary tasks, 0.873 [0.788; 0.974] on the hard ones. But on the ordinary tasks about 70% of this
-model's cost is output, its reasoning, which trimming does not touch, and the output varies from run to run more than
-the input saves (J over R: 1.107 [0.98; 1.25]). What is left of the saving on results that Gemini already counts
-compactly is about what the added texts cost on every turn: 215 tokens of skill and 125 of the `expand` declaration,
-counted by Gemini.
+On the same tasks, `gemini-3.8-flash` wrote 10,238 output tokens per run with complete outputs, `gpt-5.6-terra`
+3,042; the tool results weighed about the same (19,020 and 20,734 tokens sent per run). So tool results, the only part
+trimming touches, are 40% of the cost with GPT and 20% with Gemini: removing all of them, at no cost, would save at
+most a fifth with Gemini.
+
+Against complete outputs, J's input grew in two ways: the texts it adds to every turn (215 tokens of skill and 125 of
+the `expand` declaration, counted by Gemini; 1,424 against 1,059 billed tokens on the first turn), and more turns,
+4.40 against 4.10 per run, with 0.35 `expand` calls per run; every turn sends the whole conversation again. Each trimmed
+result weighed less, but the extra turns sent the results more times (20,337 tokens of results per run against
+19,020). The output, which trimming does not touch, varies from run to run more than the input saves (J over R:
+1.107 [0.98; 1.25]).
+
+## A more generous `expand` (descriptive, replayed)
+
+`python -m experiments.v5.generous_expand`, `results/v5c/generous_expand.json`. On the hard tasks the agent spends
+about 5 turns per run only on `expand`. Replayed on the recorded calls, an `expand` that returned at once everything
+hidden in the call it names, or in every earlier trimmed call of the same tool, would make some of those calls ask
+for nothing new, and the turns made only of such calls would vanish. An upper bound: the agent is assumed to do
+everything else the same, and the larger answers are not added to later turns.
+
+| Arm (hard tasks) | Expand-only turns per run | Turns gone, whole call | Turns gone, whole tool | Input gone, whole tool |
+|---|---:|---:|---:|---:|
+| P2 (v3d) | 4.64 | 1.36 | 2.39 | 15.3% |
+| T (v5a) | 4.83 | 0.58 | 2.00 | 16.5% |
+| J (v5c) | 5.08 | 0.17 | 1.50 | 11.1% |
+
+Input is about half of the cost on these tasks (`results/v5c/cost_structure.json`), so even the wider rule would cut
+less than a tenth of a cost that is 1.5–1.7 times that of complete outputs. Most expand-only turns ask for fields of
+calls of other tools, or of later calls. No protocol is proposed on it.
 
 ## What this means
 
 - With `gemini-3.8-flash`, tracetrim lost no fact and no gate, but saved no money: neither on the hard tasks, where the
   agent recovers fields one per turn, nor on the ordinary ones, where the structure of the model's cost leaves little
   to save. With `gpt-5.6-terra`, on the same ordinary tasks, the same projection cost 0.85 times complete outputs
-  (Study 4, protocol v3, `results/v3/quality.json`): there the tool results are text, and output is a small part
-  of the cost.
+  (Study 4, protocol v3, `results/v3/quality.json`): there the model writes less, and the tool results are 40% of the
+  cost, against 20% with Gemini.
 - If you run Gemini through `langchain-google-genai` or `langchain-google-vertexai`, `notice="json"` keeps trimmed
   results in the cheaper format and made `expand` errors rarer in these runs; it is experimental, and the default
   stays the line.

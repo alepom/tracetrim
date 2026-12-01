@@ -18,6 +18,10 @@ results (not `expand`) of arm T in each form:
   notice_grouped   the same, with the hidden fields grouped by their common path: {"data[]": ["balance", ...]}
   full_string      the original output, compact, as {"output": text} (what text-only integrations send)
 
+The free count does not weigh the two forms as billing does: experiments/v5/count_calibration.py found that a counted
+token of results bills about 1.09 tokens sent as an object and 0.97 sent as a string, so the cost of the string form
+is smaller than counted here (docs/measures-v5.md).
+
 A result that was not trimmed is counted the same in every form but the two «string» ones. Results that are not JSON
 objects (lists, errors) cannot hold a key and keep their line: they are counted as the adapter sends them.
 """
