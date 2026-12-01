@@ -64,6 +64,9 @@ grouped two levels deep and largest groups first, and the agent can retrieve any
 tool. This turns a loss into a round trip, provided the agent knows what is missing. Since release 1.5 the line
 also shows the first words of the hidden free-text fields (a description, a memo, a note; a long text by its size),
 so that a field that holds the answer does not look like an empty one; Study~4E measures this (Section~\ref{sec:s4e}).
+Since release 1.6 an option, \texttt{notice="json"}, writes the same notice inside a JSON object, as its last key,
+so that the result stays valid JSON; Study~5 measures it (Section~\ref{sec:s5format}). It is experimental, and the
+line stays the default.
 
 \paragraph{Safeguards (version 0.2, Study 2).} S1 keeps identifying fields (\texttt{id}, \texttt{*\_id},
 \texttt{doi}, \texttt{url}, \texttt{number}, \texttt{title}, \texttt{name} and similar) whatever the usage says.

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean
@@ -60,11 +61,63 @@ def contents_of(turn_calls: list[dict]):
     return model, user
 
 
+FORMS = {"full_object": "R (v5b)", "trimmed_string": "T (v5b)", "notice_object": "J (v5c)"}   # form -> arm that sent it
+SEED = 261203
+
+
+def fit(xs: list[float], ys: list[float]) -> dict:
+    """Least squares of y on x: slope, intercept, R²."""
+    mx, my = mean(xs), mean(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx
+    icpt = my - slope * mx
+    ss = sum((y - my) ** 2 for y in ys)
+    return {"slope": round(slope, 3), "intercept": round(icpt, 1),
+            "r2": round(1 - sum((y - icpt - slope * x) ** 2 for x, y in zip(xs, ys)) / ss, 3)}
+
+
+def factor(turns: list[dict]) -> float:
+    """Billed tokens per counted token of results, once the counted calls and the model's own turn (taken equal to
+    its output, slope 1) are taken off what each turn added."""
+    return sum(t["billed_added"] - t["counted_calls"] - t["output_of_turn"] for t in turns) / sum(t["counted_results"] for t in turns)
+
+
+def summarise(res: dict) -> dict:
+    """The calibration, from the turns already counted: what is left over against the model's output, the factor
+    per arm with a bootstrap over runs, and the format count of v5b weighed by it."""
+    rng = random.Random(SEED)
+    out = {"seed": SEED, "draws": 5000, "arms": {}}
+    for name, s in res["arms"].items():
+        turns = s["per_turn"]
+        runs = defaultdict(list)
+        for t in turns:
+            runs[t["run"]].append(t)
+        keys = sorted(runs)
+        boots = sorted(factor([t for k in (rng.choice(keys) for _ in keys) for t in runs[k]]) for _ in range(5000))
+        out["arms"][name] = {
+            "left_over_on_output": fit([t["output_of_turn"] for t in turns],
+                                       [t["billed_added"] - t["counted_calls"] - t["counted_results"] for t in turns]),
+            "billed_per_counted_result_token": round(factor(turns), 3), "ci95": [round(boots[125], 3), round(boots[4874], 3)]}
+    fc = json.loads((ROOT / "results/v5b/format_count.json").read_text())["totals"]
+    billed = {f: fc[f] * out["arms"][arm]["billed_per_counted_result_token"] for f, arm in FORMS.items()}
+    out["format_v5b"] = {f: {"counted_vs_full_object": round(fc[f] / fc["full_object"] - 1, 4),
+                             "billed_estimate_vs_full_object": round(billed[f] / billed["full_object"] - 1, 4)}
+                         for f in FORMS}
+    return out
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--runs", type=int, default=0, help="only the first N runs of each arm (0: all)")
     p.add_argument("--out", type=Path, default=ROOT / "results/v5c/count_calibration.json")
+    p.add_argument("--summarise", action="store_true", help="only recompute the summary from --out (no call)")
     a = p.parse_args(argv)
+    if a.summarise:
+        res = json.loads(a.out.read_text())
+        res["summary"] = summarise(res)
+        a.out.write_text(json.dumps(res, indent=2) + "\n")
+        report(res, a.out)
+        return
     from google.genai import types
     client = vertex_client()
 
@@ -117,15 +170,28 @@ def main(argv=None):
             "first_turn_billed": round(mean(f["billed"] for f in first), 1),
             "first_turn_counted_prompts": round(mean(f["counted_prompts"] for f in first), 1),
             "per_turn": per_turn}
+    res["summary"] = summarise(res)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, indent=2) + "\n")
+    report(res, a.out)
+
+
+def report(res: dict, out: Path) -> None:
     print(f"\n{'braccio':9} {'turni':>6} {'aggiunti fatturati':>19} {'contati':>9} {'contati/fatt.':>14} "
           f"{'resto/turno':>12} {'resto/chiamata':>15} {'turno 0 fatt.':>14} {'prompt contati':>15}")
     for name, s in res["arms"].items():
         print(f"{name:9} {s['turns']:>6} {s['billed_added']:>19,} {s['counted_added']:>9,} {s['counted_over_billed']:>14.3f} "
               f"{s['left_over_per_turn']:>12} {s['left_over_per_call']:>15} {s['first_turn_billed']:>14} "
               f"{s['first_turn_counted_prompts']:>15}")
-    print(f"written {a.out}")
+    sm = res["summary"]
+    print(f"\n{'braccio':9} {'fattore (fatt./contato)':>24} {'IC 95%':>16} {'resto ~ uscita: pendenza':>25} {'R2':>6}")
+    for name, s in sm["arms"].items():
+        f = s["left_over_on_output"]
+        print(f"{name:9} {s['billed_per_counted_result_token']:>24} {str(s['ci95']):>16} {f['slope']:>25} {f['r2']:>6}")
+    print(f"\n{'forma (v5b)':16} {'contato':>9} {'fatturato, stima':>17}")
+    for form, v in sm["format_v5b"].items():
+        print(f"{form:16} {v['counted_vs_full_object']:>+9.1%} {v['billed_estimate_vs_full_object']:>+17.1%}")
+    print(f"written {out}")
 
 
 if __name__ == "__main__":

@@ -51,7 +51,13 @@ reliably, but where a free-text field held the fact it mostly declared the fact 
 (version 2, now its default) recovered part of that loss at no extra cost. Version 4 adds two parts: with an agent of
 another model family the stress test lost nothing; that agent called \texttt{expand} in every run, at the price of
 more turns and cost. And a preview of the hidden free text on the notice after a trimmed result closed most of the
-rest of the gap, at no extra cost (the default from release 1.5).
+rest of the gap, at no extra cost (the default from release 1.5). \textbf{Study~5}, added in version 5, asks why that
+second agent paid more and whether the library can avoid it, under three more frozen protocols scored by scripts
+and analyses at no cost. Neither a text asking it to group its calls, nor the previews, nor a notice written inside
+the JSON object made the projection pay with that model, which recovers hidden fields one turn at a time, even on
+ordinary tasks; there the tool results were a fifth of the cost of a run, against two fifths with the first model,
+because the second writes over three times as much output. Along the way, the provider's free token count, checked
+against billing, overstated the cost of the format in which a trimmed result reached the model.
 
 The contributions are: (i) a method to learn tool-output projections from traces, with a leave-one-out evaluation
 that estimates savings and misses on runs the projection has never seen; (ii) evidence that, in these agents,
@@ -69,4 +75,6 @@ text, with the hypotheses that failed reported as failed; (vii) an offline compa
 pre-registered static filter, which separates what learning adds from what any serialiser or metadata filter
 removes; (viii) a blind, preregistered test of answer quality on held-out tasks, which finds no loss on ordinary tasks, at
 a ceiling, and, in a stress test built around the removed fields, a measurable loss, its mechanism, its dependence on
-the agent model, and two corrections that are measured and shipped as the library's defaults.
+the agent model, and two corrections that are measured and shipped as the library's defaults; (ix) a split of the
+cost of a run that bounds what trimming tool outputs can save with a given agent, computable from its own traces
+before trimming anything, and a check of a free token count against billing.

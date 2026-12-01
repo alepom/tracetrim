@@ -21,7 +21,9 @@ that share in a new campaign from \SfourCHiddenPone{} to \SfourCHiddenPtwo{} (\S
 extra cost; it is the skill's default from tracetrim 1.4. In a further campaign, showing the first words of hidden
 free-text fields on the notice after a trimmed result raised it from \SfourEHiddenPtwo{} to \SfourEHiddenPtwoT{}
 (\SfourEPoint{}, \SfourECI{}), at no extra cost, the default from tracetrim 1.5. With an agent of another model
-family nothing was lost, but the projection cost \SfourDCostPone{} times complete outputs per run, in more turns. The method helps most where outputs carry much the task
+family nothing was lost, but the projection cost \SfourDCostPone{} times complete outputs per run, in more turns; a
+further study found no change that made it pay with that model, whose tool results were \SfiveShareResultsR{} of the
+cost of a run even on ordinary tasks, against \SfiveShareResultsGptR{} with the first. The method helps most where outputs carry much the task
 does not use, least where the agent cites most of what it reads. The library is released for an agent's own
 function-calling loop, around a LangGraph tool node and as an MCP proxy for any server; it keeps learning from the agent's final answers and
 writes a telemetry report useful on its own.

@@ -2392,5 +2392,61 @@
         }
       ]
     }
+  },
+  "summary": {
+    "seed": 261203,
+    "draws": 5000,
+    "arms": {
+      "R (v5b)": {
+        "left_over_on_output": {
+          "slope": 0.777,
+          "intercept": 314.5,
+          "r2": 0.114
+        },
+        "billed_per_counted_result_token": 1.091,
+        "ci95": [
+          1.088,
+          1.094
+        ]
+      },
+      "T (v5b)": {
+        "left_over_on_output": {
+          "slope": 1.102,
+          "intercept": -137.3,
+          "r2": 0.978
+        },
+        "billed_per_counted_result_token": 0.972,
+        "ci95": [
+          0.97,
+          0.973
+        ]
+      },
+      "J (v5c)": {
+        "left_over_on_output": {
+          "slope": 0.945,
+          "intercept": 240.2,
+          "r2": 0.925
+        },
+        "billed_per_counted_result_token": 1.091,
+        "ci95": [
+          1.088,
+          1.093
+        ]
+      }
+    },
+    "format_v5b": {
+      "full_object": {
+        "counted_vs_full_object": 0.0,
+        "billed_estimate_vs_full_object": 0.0
+      },
+      "trimmed_string": {
+        "counted_vs_full_object": 0.3948,
+        "billed_estimate_vs_full_object": 0.2426
+      },
+      "notice_object": {
+        "counted_vs_full_object": -0.0729,
+        "billed_estimate_vs_full_object": -0.0729
+      }
+    }
   }
 }

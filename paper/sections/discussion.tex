@@ -101,7 +101,18 @@ times R per run in Part~B).
 Parts~D and~E qualify this. With an agent of another model family (Part~D) nothing was lost: it expanded hidden
 fields in every run, even with the text of version~1, but it took more turns (\SfourDTurnsPone{} against
 \SfourDTurnsR{} per run), and P cost \SfourDCostPone{} times R per run. These two models suggest that whether
-trimming loses information, and what the safety costs, depend on how readily the agent recovers. Part~E addressed the cause that Part~B showed, a hidden free-text field that gives
+trimming loses information, and what the safety costs, depend on how readily the agent recovers. Study~5 found
+why it cost more, and no way round it: the agent recovered hidden fields one call, often one field, per turn, and
+neither a text asking it to group its calls nor previews changed that (compaction alone, with nothing hidden, cost
+\SfiveACostC{} times R); on ordinary tasks, where almost nothing removed was needed, the projection still cost
+\SfiveBCost{} times R. Part of the extra cost came from the integration: the study's adapter, like two LangChain
+integrations, sent a trimmed result as a string and a complete one as a structured object, which the model bills
+differently; writing the notice inside the object (tracetrim 1.6) cut the cost on the hard tasks to \SfiveCBTwoT{}
+times that of the line, not below complete outputs. The larger reason is the share of the cost that trimming can
+reach. With complete outputs, on the same ordinary tasks, tool results were \SfiveShareResultsGptR{} of the cost of
+a run with the first model and \SfiveShareResultsR{} with the second, which wrote \SfiveOutputTimes{} times as much
+output. That share is a ceiling for any method that trims tool outputs, and it can be read from an agent's own
+traces before trimming; for the second model it leaves less to save than its output varies from run to run. Part~E addressed the cause that Part~B showed, a hidden free-text field that gives
 no sign of what it holds: its first words on the notice raised the hidden facts reported from \SfourEHiddenPtwo{} to
 \SfourEHiddenPtwoT{} (\SfourEPoint{}, interval \SfourECI{}) at no extra cost. It did not replace recovery: \SfourEFromPreviewOnly{}
 facts reached the answer through the preview alone, and the hidden facts reached the agent in tool results more often.

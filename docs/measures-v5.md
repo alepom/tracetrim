@@ -7,12 +7,15 @@ frozen, with its analysis, before its first run. These measures are not yet part
 
 ## Why the runs take more turns (no model called)
 
-`python -m experiments.v5.expand_profile`, `python -m experiments.v5.phase0_replay`, `results/v5/`.
+`python -m experiments.v5.process_profile`, `results/v5/process_profile.json`; `python -m experiments.v5.phase0_replay`,
+`results/v5/phase0.json`.
 
-`gpt-5.6-terra` also called `expand` in most stress-test runs, but alongside its other calls: 5.4 calls per turn,
-0.4 turns per run made only of `expand`. `gemini-3.8-flash` made 1.8 calls per turn and 4.6 expand-only turns per
-run: it recovers one field per turn. Replayed in automatic mode, the same runs never switch a tool off: the agent
-expanded 38% of the trimmed calls, below the rule's threshold of half.
+On the same hard tasks, `gpt-5.6-terra` also called `expand` (2.8 to 4.4 times per run in its projection arms), but
+alongside its other calls: 5.1 to 5.3 calls per turn, 0.3 to 0.5 turns per run made only of `expand`.
+`gemini-3.8-flash` made 1.8 calls per turn and 3.6 (P1) and 4.6 (P2) expand-only turns per run: it recovers one call,
+often one field, per turn. Replayed in automatic mode, the same runs never switch a tool off: at the end of the replay
+the counters held 26 expanded results out of 558 trimmed (4.7%, at most 9.7% for one tool), against the rule's
+threshold of half.
 
 ## Grouping the calls, or compaction alone (protocol v5a)
 
@@ -48,8 +51,10 @@ not affected.
 
 The free count does not weigh the two forms as billing does. Rebuilding what each turn added to the conversation (the
 function calls and their results) and comparing it with the billed input, on the 60 ordinary runs of R, T and J, a
-counted token of results bills 1.09 tokens sent as an object and 0.97 sent as a string; what is left over follows the
-model's own output of that turn (slope 1.0–1.1). On the 309 ordinary calls of v5b's trimmed arm, tool-result tokens
+counted token of results bills 1.09 tokens sent as an object and 0.97 sent as a string. The estimate takes what is left
+over, the model's own turn sent back (its thought signatures and any text, not in the traces), as equal to that turn's
+output: in T and J it follows it closely (slope 1.10 and 0.95, R² 0.98 and 0.93), in R less (0.78, R² 0.11).
+On the 309 ordinary calls of v5b's trimmed arm, tool-result tokens
 against complete results sent as objects:
 
 | How the results reach Gemini | Counted | Billed, estimated |
@@ -60,8 +65,8 @@ against complete results sent as objects:
 | trimmed, with no notice at all | −19.6% | — |
 | complete, as strings (integrations that send text) | +51.9% | — |
 
-The direction holds; the size of the format's cost was overstated by the free count. The estimate assumes the model's
-own turn bills as much input as it billed output, the slope the calibration found.
+The direction holds; the size of the format's cost was overstated by the free count. The billed figures are
+estimates that rest on the assumption above.
 
 ## The notice inside the object (protocol v5c)
 
@@ -115,9 +120,9 @@ everything else the same, and the larger answers are not added to later turns.
 
 | Arm (hard tasks) | Expand-only turns per run | Turns gone, whole call | Turns gone, whole tool | Input gone, whole tool |
 |---|---:|---:|---:|---:|
-| P2 (v3d) | 4.64 | 1.36 | 2.39 | 15.3% |
-| T (v5a) | 4.83 | 0.58 | 2.00 | 16.5% |
-| J (v5c) | 5.08 | 0.17 | 1.50 | 11.1% |
+| P2 (v3d) | 4.6 | 1.4 | 2.4 | 15.3% |
+| T (v5a) | 4.8 | 0.6 | 2.0 | 16.5% |
+| J (v5c) | 5.1 | 0.2 | 1.5 | 11.1% |
 
 Input is about half of the cost on these tasks (`results/v5c/cost_structure.json`), so even the wider rule would cut
 less than a tenth of a cost that is 1.5–1.7 times that of complete outputs. Most expand-only turns ask for fields of
