@@ -56,6 +56,16 @@ A complete graph that runs with no model and no key: [examples/langgraph_agent.p
   `tracetrim_done` again; a failure while trimming gives the model the whole result. A user's tool named `expand`
   or `tracetrim_done` is refused with an error: rename it.
 
+## Gemini through LangChain
+
+`langchain-google-genai` and `langchain-google-vertexai` send a tool result that parses as a JSON object to Gemini as a
+structured function response, and any other text as an escaped string, which Gemini counts as more tokens. A trimmed
+result with its `[trimmed]` line is not valid JSON, so it goes the expensive way. `TraceTrim(..., notice="json")`
+(experimental, since 1.6) puts the notice inside the object as its last key, so that the result stays JSON, and gives
+the model the texts that describe that form. In a preregistered test with `gemini-3.8-flash` it cut the input tokens
+by 13–15% against the line and made `expand` errors rarer, but did not make the runs cheaper than complete outputs:
+most of that model's cost is output. Measures: [measures-v5.md](measures-v5.md).
+
 ## Closing from code
 
 If your graph ends without the model calling `tracetrim_done`, close the run yourself:

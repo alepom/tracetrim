@@ -66,7 +66,10 @@ hold arguments, results, headers, tokens or the values of what a client declares
   constants.
 
 **Provisional**: `tracetrim.engine.Engine`, the core the adapters share. It may change in a minor
-release, with a note in the CHANGELOG.
+release, with a note in the CHANGELOG. Also provisional, being experimental: `notice="json"` (since 1.6, in
+`AutoTrim`, and so `TraceTrim`, in `Engine` and as `"notice"` in a config), which puts the notice of a trimmed JSON
+object inside it as its last key, `"[trimmed]": {"call_id": ..., "hidden": [...]}`, and the texts that describe it
+(`tracetrim.engine.for_notice`). The default, `"line"`, is the stable line above.
 
 **Internal**: every other module and name, and every name that starts with `_`.
 

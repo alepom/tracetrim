@@ -4,10 +4,15 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
-## Unreleased (1.6)
+## 1.6.0
 
-Nothing the model receives changes by default.
+LangGraph with MCP tools, and what was measured with `gemini-3.8-flash`. **Nothing the model receives changes by
+default.** Not archived on Zenodo: the next archive comes with the paper, version 5.
 
+- **What was measured** after the paper, version 4 (not yet part of it): three preregistered protocols (v5a, v5b, v5c)
+  and three analyses at no cost on `gemini-3.8-flash`, in `docs/measures-v5.md`. With that model tracetrim lost no
+  fact and no gate, but saved no money: 1.11 times complete outputs per run on the ordinary tasks, where on the same
+  tasks `gpt-5.6-terra` cost 0.85 times. On those tasks most of that model's cost is output, which trimming does not touch.
 - **LangGraph with MCP tools.** `langchain-mcp-adapters` gives the result of an MCP tool as a list of text blocks
   (`[{"type": "text", "text": ...}]`); until 1.5 `TraceTrim` trimmed only text written as a plain string, so these
   results passed whole and were not recorded. A list made only of text blocks now counts as text (joined, as the MCP
@@ -25,8 +30,8 @@ Nothing the model receives changes by default.
   (the skill's expand part, the description of `expand`, the error for an unknown call_id) describe that form
   (`engine.for_notice`; the skill's files and `skill.py` are unchanged). **Experimental, not recommended**
   (protocol v5c, rule 4): with `gemini-3.8-flash` it cut the input tokens by 13–15% against the line, but runs on
-  ordinary tasks still cost more than complete outputs (1.11 [1.01; 1.24]): about 70% of that model's cost is output,
-  which trimming does not touch. On the hard tasks it reported every hidden fact, as the line did, and `expand`
+  ordinary tasks still cost more than complete outputs (1.11 [1.01; 1.24]): on those tasks about 70% of that model's cost is
+  output, which trimming does not touch. On the hard tasks it reported every hidden fact, as the line did, and `expand`
   calls with a wrong call_id fell from 0.92 to 0.08 per run.
 
 ## 1.5.0

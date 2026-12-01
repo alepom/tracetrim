@@ -124,6 +124,7 @@ tools_node = ToolNode(tools, wrap_tool_call=tt.wrap_tool_call, awrap_tool_call=t
 ```
 
 Each conversation (`thread_id`) has its own run and recovers only its own results; the learned policy is shared.
+MCP tools loaded with `langchain-mcp-adapters` are trimmed too (since 1.6).
 Details and a complete graph that runs with no model and no key: [docs/langgraph.md](https://github.com/alepom/tracetrim/blob/master/docs/langgraph.md),
 [examples/langgraph_agent.py](https://github.com/alepom/tracetrim/blob/master/examples/langgraph_agent.py).
 
@@ -423,6 +424,7 @@ where this works, where it fails, and what it does to the quality of the answers
 | The fix, skill version 2 (the default from 1.4) | hidden facts reported: 85.1% → 92.3% (+0.072, 95% interval +0.003 to +0.144), at no extra cost |
 | The same stress test with an agent of another model family (`gemini-3.8-flash`) | nothing lost: 100% of the hidden facts in every arm, with `expand` called in every run; the price is more turns (1.67 times the cost of complete outputs per run) |
 | Text previews, the first words of hidden free text on the `[trimmed]` line (the default from 1.5) | hidden facts reported: 91.3% → 99.5% (+0.083, 95% interval +0.046 to +0.123), better in 9 of 12 tasks and worse in none, at no extra cost |
+| After the paper: `gemini-3.8-flash` on the ordinary tasks, where almost nothing removed is needed ([docs/measures-v5.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v5.md)) | no gate lost, but no saving: 1.11 times the cost of complete outputs (95% interval 1.02 to 1.20), where `gpt-5.6-terra` cost 0.85 times; most of that model's cost is output, which trimming does not touch |
 
 Version 0.2 keeps identifying fields and recognises transformed values by default; 0.3 adds the
 automatic mode; 1.4 makes skill version 2 the default; 1.5 turns the text previews on. Read the
@@ -430,7 +432,8 @@ automatic mode; 1.4 makes skill version 2 the default; 1.5 turns the text previe
 trimming anything that matters. Measures made after the paper, on the functions of 0.4 and later, are in
 [docs/measures-v04.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v04.md),
 [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md) and, for 1.1,
-[docs/measures-v1.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v1.md).
+[docs/measures-v1.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v1.md); for 1.6, with
+`gemini-3.8-flash`, in [docs/measures-v5.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v5.md).
 
 ## Documentation
 

@@ -1,0 +1,162 @@
+{
+  "model": "gemini-3.8-flash",
+  "prices": "experiments/prices-e3.json",
+  "ordinary": {
+    "arms": {
+      "R (v5b)": {
+        "runs": 20,
+        "input": 25847,
+        "cached": 8070,
+        "output": 10238,
+        "output_share_of_cost": 0.731
+      },
+      "T (v5b)": {
+        "runs": 20,
+        "input": 36081,
+        "cached": 12326,
+        "output": 10548,
+        "output_share_of_cost": 0.678
+      },
+      "J (v5c)": {
+        "runs": 20,
+        "input": 30536,
+        "cached": 10536,
+        "output": 11336,
+        "output_share_of_cost": 0.726
+      }
+    },
+    "ratios": {
+      "J (v5c) / R (v5b)": {
+        "input": {
+          "tasks": 10,
+          "point": 1.181,
+          "ci95": [
+            0.993,
+            1.415
+          ],
+          "verdict": "no difference shown"
+        },
+        "output": {
+          "tasks": 10,
+          "point": 1.107,
+          "ci95": [
+            0.98,
+            1.253
+          ],
+          "verdict": "no difference shown"
+        }
+      },
+      "J (v5c) / T (v5b)": {
+        "input": {
+          "tasks": 10,
+          "point": 0.846,
+          "ci95": [
+            0.7,
+            1.006
+          ],
+          "verdict": "no difference shown"
+        },
+        "output": {
+          "tasks": 10,
+          "point": 1.075,
+          "ci95": [
+            0.954,
+            1.21
+          ],
+          "verdict": "no difference shown"
+        }
+      },
+      "T (v5b) / R (v5b)": {
+        "input": {
+          "tasks": 10,
+          "point": 1.396,
+          "ci95": [
+            1.188,
+            1.667
+          ],
+          "verdict": "J costs more"
+        },
+        "output": {
+          "tasks": 10,
+          "point": 1.03,
+          "ci95": [
+            0.917,
+            1.145
+          ],
+          "verdict": "no difference shown"
+        }
+      }
+    }
+  },
+  "hard": {
+    "arms": {
+      "R (v3d)": {
+        "runs": 36,
+        "input": 70475,
+        "cached": 44075,
+        "output": 10313,
+        "output_share_of_cost": 0.629
+      },
+      "T (v5a)": {
+        "runs": 12,
+        "input": 173113,
+        "cached": 113074,
+        "output": 12145,
+        "output_share_of_cost": 0.462
+      },
+      "J (v5c)": {
+        "runs": 12,
+        "input": 151198,
+        "cached": 102812,
+        "output": 12832,
+        "output_share_of_cost": 0.521
+      }
+    },
+    "ratios": {
+      "J (v5c) / T (v5a)": {
+        "input": {
+          "tasks": 12,
+          "point": 0.873,
+          "ci95": [
+            0.788,
+            0.974
+          ],
+          "verdict": "J costs less"
+        },
+        "output": {
+          "tasks": 12,
+          "point": 1.057,
+          "ci95": [
+            0.959,
+            1.164
+          ],
+          "verdict": "no difference shown"
+        }
+      },
+      "J (v5c) / R (v3d)": {
+        "input": {
+          "tasks": 12,
+          "point": 2.145,
+          "ci95": [
+            1.884,
+            2.441
+          ],
+          "verdict": "J costs more"
+        },
+        "output": {
+          "tasks": 12,
+          "point": 1.244,
+          "ci95": [
+            1.163,
+            1.331
+          ],
+          "verdict": "J costs more"
+        }
+      }
+    }
+  },
+  "added_per_turn_gemini_tokens": {
+    "skill_text": 215,
+    "expand_declaration": 125
+  }
+}

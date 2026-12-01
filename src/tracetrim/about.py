@@ -5,7 +5,7 @@ Identifiers stay None until they exist, and None is never shown. The DOIs
 below are published on Zenodo and resolve.
 """
 NAME = "tracetrim"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 DESCRIPTION = "Learn which fields of tool outputs an agent visibly reuses, from its traces, and trim the rest."
 
 AUTHOR = "Alessio Pomaro"
@@ -15,7 +15,7 @@ WEBSITE = "https://www.alessiopomaro.it/"
 
 REPOSITORY = "https://github.com/alepom/tracetrim"
 PAPER_DOI = "10.5281/zenodo.24516537"            # version 4; version 3: 10.5281/zenodo.24446740; version 2: 10.5281/zenodo.24189959; version 1: 10.5281/zenodo.23953934
-SOFTWARE_DOI = "10.5281/zenodo.24516562"         # 1.5.0; 1.4.0: 10.5281/zenodo.24446750; 1.3.1: 10.5281/zenodo.24406362 (1.1.1 to 1.3.0 are not archived); 1.1.0: 10.5281/zenodo.24263018; 1.0.0: 10.5281/zenodo.24190053; 0.3.4: 10.5281/zenodo.23954125
+SOFTWARE_DOI = "10.5281/zenodo.24516562"         # 1.5.0 (1.6.0 is not archived); 1.4.0: 10.5281/zenodo.24446750; 1.3.1: 10.5281/zenodo.24406362 (1.1.1 to 1.3.0 are not archived); 1.1.0: 10.5281/zenodo.24263018; 1.0.0: 10.5281/zenodo.24190053; 0.3.4: 10.5281/zenodo.23954125
 LICENSE = "MIT"
 
 
