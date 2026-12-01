@@ -19,7 +19,7 @@ results (not `expand`) of arm T in each form:
   full_string      the original output, compact, as {"output": text} (what text-only integrations send)
 
 The free count does not weigh the two forms as billing does: experiments/v5/count_calibration.py found that it weighs
-strings as billed and undercounts objects by 13% to 24%, so the cost of the string form is smaller than counted here
+strings as billed, while objects bill 13% to 24% more than it counts, so the cost of the string form is smaller than counted here
 (docs/measures-v5.md).
 
 A result that was not trimmed is counted the same in every form but the two «string» ones. Results that are not JSON

@@ -57,6 +57,11 @@ def per_task(runs: dict[str, list[dict]], key: str) -> dict[str, float]:
     return {t: mean(u[key] for u in us) for t, us in runs.items()}
 
 
+def labelled(r: dict, arm: str) -> dict:
+    """The verdict of v5c's `ratio` names arm J: here it names the arm of the numerator."""
+    return {**r, "verdict": r["verdict"].replace("J ", arm.split(" (")[0] + " ")}
+
+
 def added_texts() -> dict:
     """The Gemini tokens of what arm J adds to every turn: the skill's text and the `expand` declaration (free)."""
     from google.genai import types
@@ -85,7 +90,7 @@ def main(argv=None):
     for (tasks, arms), pairs in zip(ARMS.items(), PAIRS):
         runs = {name: usages(*spec) for name, spec in arms.items()}
         res[tasks] = {"arms": {name: summary(r) for name, r in runs.items()},
-                      "ratios": {f"{x} / {y}": {k: ratio(per_task(runs[x], k), per_task(runs[y], k))
+                      "ratios": {f"{x} / {y}": {k: labelled(ratio(per_task(runs[x], k), per_task(runs[y], k)), x)
                                                for k in ("input", "output")} for x, y in pairs}}
     if a.count:
         res["added_per_turn_gemini_tokens"] = added_texts()

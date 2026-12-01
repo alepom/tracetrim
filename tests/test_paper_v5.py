@@ -58,7 +58,7 @@ def test_the_format_and_its_calibration(M):
     assert (f"bills {M['SfiveCalFactorR']} tokens sent as an object and {M['SfiveCalFactorT']} sent as a string; a joint "
             f"fit without that assumption gives {M['SfiveCalJointR']} and {M['SfiveCalJointJ']} for objects and "
             f"{M['SfiveCalJointT']} for strings") in DOC
-    assert f"undercounts objects by {M['SfiveUndercountMin']} to {M['SfiveUndercountMax']}" in DOC
+    assert f"objects bill {M['SfiveUndercountMin']} to {M['SfiveUndercountMax']} more than it counts" in DOC
     assert (f"({M['SfiveSensInsideAtZero']} to {M['SfiveSensInsideAtMax']} as the model's turn goes from 0 to "
             f"{M['SfiveSensBetaMax']} times its output); the line's does not ({M['SfiveSensLineMin']} to "
             f"{M['SfiveSensLineMax']})") in DOC
@@ -93,8 +93,8 @@ def test_the_process_and_the_replays(M):
             f"against {M['SfiveGemExpandedPone']} (P1) and {M['SfiveGemExpandedPtwo']} (P2), with "
             f"{M['SfiveGPTFieldsMin']} to {M['SfiveGPTFieldsMax']} fields") in DOC
     assert f"({M['SfiveGemOneCall']} in P2)" in DOC and f"(at most {M['SfiveGemExpandedMaxTool']})" in DOC
-    assert (f"counted {M['SfivePhaseExpanded']} of the {M['SfivePhaseRequests']} recorded requests, on "
-            f"{M['SfivePhaseTrimmed']} trimmed results ({M['SfivePhaseShare']}). Protocol v5a cites "
+    assert (f"the {M['SfivePhaseRequests']} recorded requests, replayed, made it count {M['SfivePhaseExpanded']} of the "
+            f"{M['SfivePhaseTrimmed']} trimmed results as expanded ({M['SfivePhaseShare']}). Protocol v5a cites "
             f"{M['SfivePhaseRequestShare']}") in DOC
     for tag in ("Ptwo", "T", "J"):
         assert (f"| {M[f'SfiveGenExpandOnly{tag}']} | {M[f'SfiveGenGoneCall{tag}']} | {M[f'SfiveGenGoneTool{tag}']} | "

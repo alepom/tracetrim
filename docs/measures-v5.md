@@ -19,9 +19,9 @@ turn, 0.3 to 0.5 turns per run made only of `expand`; `gemini-3.8-flash` made 1.
 every turn sends the whole conversation again.
 
 The automatic mode switches a tool off when the agent expands at least half of its trimmed results. In the recorded
-P2 runs no tool came near it (at most 44%). Replayed in that mode, the runs never switch a tool off; the replay's
-counter counts a result only when `expand` returns a field that the projection learned in the replay had hidden, and
-counted 26 of the 213 recorded requests, on 558 trimmed results (4.7%). Protocol v5a cites 38%: the requests over the
+P2 runs no tool reached it (at most 44%). Replayed in that mode, the runs never switch a tool off; the replay's
+counter counts a result once, and only when `expand` returns a field that the projection learned in the replay had
+hidden: the 213 recorded requests, replayed, made it count 26 of the 558 trimmed results as expanded (4.7%). Protocol v5a cites 38%: the requests over the
 trimmed results.
 
 ## Grouping the calls, or compaction only (protocol v5a)
@@ -58,13 +58,13 @@ as a JSON object as a structured function response, and anything else as a strin
 `langchain-google-genai` does the same (its converter run offline, version 4.5.2), and so does
 `langchain-google-vertexai` 3.3.0 by its code. Gemini CLI 0.31.0 and Google's ADK 2.15.1, by their code, send every
 MCP result as text: with them complete and trimmed results both go as strings, a comparison that was not run. The rest
-of the extra input came from the texts tracetrim adds to every turn and a few more turns.
+of the extra input came from the texts tracetrim adds to every turn, its `expand` replies and a few more turns.
 
 The free count does not weigh the two forms as billing does. Rebuilding what each turn added to the conversation and
 comparing it with the billed input, on the 60 ordinary runs of R, T and J: taking the model's own turn (calls, thought
 signatures, any text, which the traces do not keep) as billed as many tokens as its output, a counted token of
 results bills 1.13 tokens sent as an object and 1.00 sent as a string; a joint fit without that assumption gives 1.22
-and 1.24 for objects and 1.00 for strings. The count weighs strings as billed and undercounts objects by 13% to 24%.
+and 1.24 for objects and 1.00 for strings. The count weighs strings as billed; objects bill 13% to 24% more than it counts.
 On the 309 ordinary calls of v5b's trimmed arm, tool-result tokens against complete results sent as objects:
 
 | How the results reach Gemini | Counted | Billed, estimated |
@@ -118,8 +118,8 @@ trimming left output, turns and fixed prompt unchanged, that share would bound w
 ratios and the model's default thinking level; for `gpt-5.6-terra` the assumption about the model's own turns is not
 checked.
 
-What J saved was much smaller: its trimmed results weighed about 7% less than complete ones, about 1.4% of the cost of
-a run, while the output of a run differed between the two repetitions of a task by 12% (about 9% of its cost). J's
+What the lighter form saves per result is much smaller: with the notice inside, trimmed results weighed an estimated
+7% less than complete ones, about 1.4% of the cost of a run, while the output of a run differed between the two repetitions of a task by 12% (about 9% of its cost). J's
 input was 1.181 [0.993; 1.415] times that of complete outputs, no difference shown; per run it added 1,922 tokens of
 fixed prompt (the texts it adds to every turn: 1,424 billed tokens on the first turn against 1,059), 1,354 of its own
 turns sent back and 1,413 of tool results, sent more times over 4.4 turns per run against 4.1.
@@ -147,7 +147,7 @@ on it.
 - With `gemini-3.8-flash`, through the study's adapter, tracetrim lost no hidden fact and no gate, but none of the
   three changes tested made it save: on the hard tasks the agent recovers fields one result per turn; on the ordinary
   ones the tool results are a fifth of the cost and the output most of the rest. With `gpt-5.6-terra`, on the same
-  ordinary tasks, the same projection cost 0.85 times complete outputs (Study 4, protocol v3,
+  ordinary tasks, the projection of Study 4 cost 0.85 times complete outputs (Study 4, protocol v3,
   `results/v3/quality.json`): there the tool results are 40% of the cost.
 - If you run Gemini through `langchain-google-genai` or `langchain-google-vertexai`, `notice="json"` keeps trimmed
   results in the form billed less and made `expand` errors rarer in these runs; it is experimental, and the default

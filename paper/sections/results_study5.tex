@@ -43,8 +43,8 @@ them, eight days from Part~D to v5c, and any change of the model behind the same
 (Section~\ref{sec:limitations}). Costs are LLM API costs per run at list prices, reported only as ratios: per run of an
 arm over a reference, the repetitions of a task averaged first, with a 95\% bootstrap interval over tasks
 (10{,}000 draws, a seed per protocol); an arm ``costs more'' if the lower bound is above 1, ``costs less'' if the
-upper bound is below 1, and otherwise ``no difference shown''. Ratios are given with the three decimals the analyses
-store. On the hard tasks the hidden facts reported are compared with the estimator of Part~C: an arm is not worse if
+upper bound is below 1, and otherwise ``no difference shown''. The ratios of Study~5's frozen analyses are given with the three
+decimals they store. On the hard tasks the hidden facts reported are compared with the estimator of Part~C: an arm is not worse if
 the lower bound of its difference is above $-0.10$.
 
 \subsection{How the runs spend their turns}
@@ -62,13 +62,13 @@ single call (\SfiveGemOneCall{} in P2): it recovered one result per turn, and ea
 again.
 
 The automatic mode of the library switches a tool off when the agent expands at least half of its trimmed results.
-In the recorded runs of P2 no tool came near it (at most \SfiveGemExpandedMaxTool{} for one tool). Replayed in that
+In the recorded runs of P2 no tool reached it (at most \SfiveGemExpandedMaxTool{} for one tool). Replayed in that
 mode, after \SfivePhaseLearn{} runs with complete outputs to learn from, the \SfivePhaseRuns{} P2 runs never switched
 a tool off. The replay's counter counts a result once, and only when an \texttt{expand} returns a field that the
-projection learned in the replay had hidden: of the \SfivePhaseRequests{} recorded requests, replayed on
-\SfivePhaseTrimmed{} trimmed results, it counted \SfivePhaseExpanded{} (\SfivePhaseShare{}). Most requests asked for
-fields that projection did not hide, so the replay says that the rule would not have fired, not how often the agent
-would have expanded under a learned projection; the model saw the frozen one. (Protocol v5a cites \SfivePhaseRequestShare{}, the requests
+projection learned in the replay had hidden: the \SfivePhaseRequests{} recorded requests, replayed, made it count
+\SfivePhaseExpanded{} of the \SfivePhaseTrimmed{} trimmed results as expanded (\SfivePhaseShare{}), far fewer than the
+recorded expansions. So the replay says that the rule would not have fired, not how often the agent would have
+expanded under a learned projection; the model saw the frozen one. (Protocol v5a cites \SfivePhaseRequestShare{}, the requests
 over the trimmed results.)
 
 \subsection{Grouping the calls, or compaction only}
@@ -127,7 +127,7 @@ objects and the result with its line as a string; \texttt{langchain-google-verte
 code. Gemini CLI~0.31.0 and Google's Agent Development Kit~2.15.1, by their code, send every MCP result as text; with
 them complete and trimmed results both go as strings, a comparison that was not run. With the model of Parts~A--C the
 function output is text in every form. The rest of T's extra input came from the texts the skill and \texttt{expand}
-add to every turn, and from its few more turns.
+add to every turn, from its \texttt{expand} replies, and from its few more turns.
 
 \paragraph{Counted, before v5c.} Vertex AI's free token count (\texttt{count\_tokens}), on the \SfiveFormatCalls{}
 tool results of the \SfiveFormatRuns{} T runs of v5b, weighed each form against the complete results sent as objects
@@ -179,7 +179,7 @@ as a string (T); a bootstrap over runs puts each within $\pm0.01$, but holds onl
 assumption, a joint fit of what each turn added on its output and on its counted results gives \SfiveCalJointR{},
 \SfiveCalJointJ{} and \SfiveCalJointT{}, with \SfiveCalJointOutputT{} and \SfiveCalJointOutputJ{} tokens per output
 token in T and J (\SfiveCalJointOutputR{} in R, where the fit is poorer). Both say the same thing about strings, which
-the count weighs as billed, and differ on objects, which it undercounts by \SfiveUndercountMin{} to \SfiveUndercountMax{}. Billed, the line cost
+the count weighs as billed, and differ on objects, which bill \SfiveUndercountMin{} to \SfiveUndercountMax{} more than the count gives. Billed, the line cost
 \SfiveBilledJointLine{} to \SfiveBilledLine{} in tool-result tokens, not the \SfiveCountedLine{} that the free count
 gives: the direction holds, the size was overstated. The notice inside the object cost \SfiveBilledJointInside{} to
 \SfiveBilledInside{}, and that figure depends on the assumption: taking the model's turn as billed 0 to
@@ -228,9 +228,9 @@ with the two models (\SfiveResultTokensR{} and \SfiveResultTokensGptR{} sent per
 \texttt{\SfiveModel}. If trimming left the output, the turns and the fixed prompt unchanged, that share would bound
 what any trimming of tool results can save, at these price ratios and this thinking level: at most a fifth with the
 second model. Estimating it needs per-turn billed usage, which an agent's traces can keep, and, where they do not
-keep the model's own turns, an assumption about them. What J saved was much smaller. Its trimmed results
-differed by \SfiveBilledInside{} from complete ones (Table~\ref{tab:s5format}), about \SfiveSavingInside{} of the cost
-of a run, while the output of a run differed between the two repetitions of a task by \SfiveOutputRepDiffR{} in R,
+keep the model's own turns, an assumption about them. What the lighter form saves per result is much smaller:
+with the notice inside, trimmed results weighed an estimated \SfiveBilledInside{} against complete ones
+(Table~\ref{tab:s5format}), about \SfiveSavingInside{} of the cost of a run, while the output of a run differed between the two repetitions of a task by \SfiveOutputRepDiffR{} in R,
 about \SfiveOutputRepDiffCostR{} of its cost. J's input was \SfiveCAInputR{} times R's \SfiveCAInputRCI{},
 \emph{\SfiveCAInputRVerdict}; against R, per run, it added \SfiveJMinusRFixed{} tokens of fixed prompt (the texts it
 adds to every turn: \SfiveFirstTurnJ{} billed tokens on the first turn against \SfiveFirstTurnR{}),

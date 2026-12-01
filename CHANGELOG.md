@@ -8,7 +8,7 @@ later versions add ways to use the library, and were checked end to end, not eva
 
 - **Corrected: the size of the format's cost with Gemini.** The +39.5% of 1.6.0 (a trimmed result with its line,
   sent as a string, against complete results sent as objects) came from Vertex AI's free token count, which weighs
-  strings as billed but undercounts objects by 13% to 24%: checked against the billed input of every turn of the 60
+  strings as billed, while objects bill 13% to 24% more than it counts: checked against the billed input of every turn of the 60
   ordinary runs of protocols v5b and v5c (`experiments/v5/count_calibration.py`). Billed, the line costs +14% to +24%,
   and the notice inside the object -6% to -7%. The preregistered results of protocols v5a-v5c are billed costs and
   do not change.
