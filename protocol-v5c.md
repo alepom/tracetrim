@@ -1,7 +1,7 @@
 # Protocol v5c · With the notice inside the JSON object, does tracetrim stop costing more with `gemini-3.8-flash`?
 
-**Preregistered on 1 December 2026, before any run. Approved by the author on: (to be filled in at approval, before
-the freeze).** The schedule, the scripts and the library under test are frozen in `protocol-v5c.lock` before the first
+**Preregistered on 1 December 2026, before any run. Approved by the author on 1 December 2026, with
+the caps of the private report.** The schedule, the scripts and the library under test are frozen in `protocol-v5c.lock` before the first
 paid run. Protocols v3–v5b are unchanged; v5c has its own files (`experiments/v5c/`, `out/v5c/`) and its own private
 spend caps (`v5c`).
 
