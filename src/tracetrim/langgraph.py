@@ -54,6 +54,26 @@ def _warn(message: str) -> None:
         _log.warning("tracetrim: %s", message)
 
 
+def _text_of(content: Any) -> str | None:
+    """The text of a tool result, or None when it is not only text. A string is text; so is a list made only of
+    text blocks, as `langchain-mcp-adapters` writes an MCP result (`[{"type": "text", "text": ...}]`): joined with
+    nothing in between, as the MCP proxy joins the text parts of a result. An image, a file or any other block
+    leaves the whole result untouched."""
+    if isinstance(content, str):
+        return content
+    if not isinstance(content, list) or not content:
+        return None
+    parts = []
+    for block in content:
+        if isinstance(block, str):
+            parts.append(block)
+        elif isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
+            parts.append(block["text"])
+        else:
+            return None
+    return "".join(parts)
+
+
 async def _shielded(work):
     """Await `work` (a thread doing disk work) so that cancelling the caller does not abandon it half done: the
     work finishes, and only then the cancellation is raised."""
@@ -419,7 +439,8 @@ class TraceTrim:
 
     def _trim(self, call: dict, result: Any, key: Any, run: Run, turn: int) -> Any:
         """The result of a user's tool, as the model should receive it."""
-        if not isinstance(result, ToolMessage) or not isinstance(result.content, str):
+        text = _text_of(result.content) if isinstance(result, ToolMessage) else None
+        if text is None:
             return result                        # a Command, or content that is not text: untouched, not recorded
         args = call.get("args") or {}
         # An error goes back exactly as the tool sent it, recorded and never trimmed, as in the proxy.
@@ -427,14 +448,19 @@ class TraceTrim:
         try:
             with self._engine, self.auto.learner.use_run(run):
                 obs = self.auto.engine.observe(ToolCall(call["name"], args if isinstance(args, dict) else {}, turn),
-                                               ToolResult(result.content, verbatim=verbatim))
+                                               ToolResult(text, verbatim=verbatim))
                 if obs.call_id:
                     with self._cond:
                         self._owners[obs.call_id] = (key, run)
         except Exception as e:                    # noqa: BLE001  (tracetrim failed: the model gets the whole result)
             _warn(f"a result could not be trimmed ({type(e).__name__}); the model receives it whole")
             return result
-        return result if verbatim else result.model_copy(update={"content": obs.text})
+        if verbatim or obs.text == text:
+            return result
+        # In the form it came in: a list of text blocks (langchain-mcp-adapters) stays a list, which the model
+        # integrations pass on as they would have passed the whole result.
+        content = obs.text if isinstance(result.content, str) else [{"type": "text", "text": obs.text}]
+        return result.model_copy(update={"content": content})
 
     def wrap_tool_call(self, request, execute):
         """For `ToolNode(..., wrap_tool_call=tt.wrap_tool_call)`."""

@@ -24,7 +24,8 @@ A complete graph that runs with no model and no key: [examples/langgraph_agent.p
 - **Your tools** run as before; their text results go through tracetrim. During the first `min_runs`
   complete runs the model receives them whole, as compact JSON; after that, trimmed, with the
   `[trimmed] call_id=… hidden: …` line. A tool error (with `handle_tool_errors`) goes back as the tool sent it,
-  recorded and never trimmed; results that are not text pass untouched.
+  recorded and never trimmed; results that are not text pass untouched. A list made only of text blocks, as
+  `langchain-mcp-adapters` writes the result of an MCP tool, counts as text (since 1.6) and stays a list.
 - **`expand`** answers from the original held back for that call: the tool is not called again. A `call_id` that
   is not the conversation's own, or has been evicted (the last 256 are kept), gets an error that says so.
 - **`tracetrim_done`** closes the run with the model's final answer; tracetrim learns from it. The skill in
