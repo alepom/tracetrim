@@ -133,6 +133,7 @@ def test_a_list_of_text_blocks_is_trimmed_and_stays_a_list(tmp_path):
 def test_with_notice_json_a_trimmed_result_stays_valid_json(tmp_path):
     # 1.6: what langchain-google-genai and langchain-google-vertexai send to Gemini as an object, not as a string.
     tt = TraceTrim(tmp_path, min_runs=2, notice="json")
+    assert "last key" in tt.instructions and "last key" in tt.tools[0].description
     graph = graph_for(tt)
     learn(graph)
     [out] = step(graph, "t3", [("search_volume", {"keyword": "thermal baths"})])

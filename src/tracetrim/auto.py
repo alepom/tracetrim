@@ -56,7 +56,7 @@ from pathlib import Path
 
 from . import definitions, evidence, grounding, store, turns
 from .contract import FULL, FULL_CHEAPER, KINDS, Observation, ToolCall, ToolResult
-from .engine import EXPAND, Engine, expand_tool, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
+from .engine import EXPAND, Engine, expand_tool, for_notice, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
 from .evidence import Adaptive
 from .runtime import TEXT_PREVIEW, Policy, check_keep_fields, kept_by_hand
 from .traces import load as load_trace
@@ -1282,7 +1282,8 @@ class AutoTrim:
         self.strategy = strategy
         from . import skill
         self.skill_version = skill_version or skill.VERSION
-        tool = expand_tool(self.skill_version)
+        self.notice = notice
+        tool = expand_tool(self.skill_version, notice)
         self.expand_tool = {"name": tool["name"], "description": tool["description"],
                             "parameters": tool["inputSchema"]}
 
@@ -1318,7 +1319,7 @@ class AutoTrim:
         """Text for the system prompt: the tracetrim skill without the part on
         `tracetrim_done`, which a function-calling loop does not need."""
         from .skill import text
-        return text(strategy=self.strategy, done=False, version=self.skill_version)
+        return for_notice(text(strategy=self.strategy, done=False, version=self.skill_version), self.notice)
 
     def offered(self, tools: list[dict]) -> None:
         """Optional: the tools as you send them to the model, `expand` included, in

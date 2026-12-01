@@ -38,7 +38,7 @@ from langgraph.config import get_config
 
 from .auto import DONE, DONE_REPLY, AutoTrim, Run
 from .contract import ToolCall, ToolResult
-from .engine import expand_tool, requested_fields
+from .engine import expand_tool, for_notice, requested_fields
 
 __all__ = ["TraceTrim"]
 
@@ -137,7 +137,7 @@ class TraceTrim:
         trimmer = self.auto.engine.trimmer
         trimmer.shared = True                    # an error never names the call_ids of other conversations
         trimmer.on_forget = lambda cid: self._owners.pop(cid, None)
-        self.tools = [_schema_tool(expand_tool(self.auto.skill_version)), _schema_tool(DONE)]
+        self.tools = [_schema_tool(expand_tool(self.auto.skill_version, self.auto.notice)), _schema_tool(DONE)]
         self._names = {t.name for t in self.tools}
 
     # -- what the model is given -------------------------------------------------------------------------------
@@ -145,7 +145,8 @@ class TraceTrim:
     def instructions(self) -> str:
         """The tracetrim skill, with the part on `tracetrim_done`: add it to the system prompt."""
         from .skill import text
-        return text(strategy=self.auto.strategy, done=True, version=self.auto.skill_version)
+        return for_notice(text(strategy=self.auto.strategy, done=True, version=self.auto.skill_version),
+                          self.auto.notice)
 
     @property
     def report(self) -> Path:

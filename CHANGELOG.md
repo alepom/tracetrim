@@ -21,8 +21,9 @@ Nothing the model receives changes by default.
   `langchain-google-vertexai`, the adapter of the study) sent a trimmed result the expensive way. On the 20 runs of
   arm T of protocol v5b, Gemini counted the trimmed results at +39.5% over the complete ones with the line, -7.3%
   with the notice inside (`experiments/v5/format_count.py`, Vertex AI's free token count). Gemini CLI and Google's
-  ADK send MCP results as text and are not affected. Not yet measured with a model: the skill still describes the
-  line.
+  ADK send MCP results as text and are not affected. With the option on, the texts the model reads about the notice
+  (the skill's expand part, the description of `expand`, the error for an unknown call_id) describe that form
+  (`engine.for_notice`; the skill's files and `skill.py` are unchanged). Being measured with a model: protocol v5c.
 
 ## 1.5.0
 

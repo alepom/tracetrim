@@ -31,6 +31,12 @@ _EXPAND_V1 = ("Some tool results are trimmed to save context: the fields removed
 # Since 1.4 (skill version 2, protocol-v3c.md): the check before declaring information absent.
 _EXPAND_V2 = _EXPAND_V1 + (" Before you state that information is missing or unknown, check whether a hidden field "
                            "could hold it (a description, note, memo or reason) and expand it first.")
+# With notice="json" (1.6): where the fields removed are listed, for a JSON object and for anything else.
+_EXPAND_WHERE_LINE = "the fields removed are listed in the line '[trimmed] call_id=... hidden: ...' after the result."
+_EXPAND_WHERE_JSON = ("the fields removed from one are listed in its '[trimmed]' notice: the last key of a JSON object "
+                      "('\"[trimmed]\": {\"call_id\": ..., \"hidden\": [...]}'), or a line "
+                      "'[trimmed] call_id=... hidden: ...' after any other result.")
+assert _EXPAND_WHERE_LINE in _EXPAND_V1
 EXPAND = {
     "name": "expand",
     "description": _EXPAND_V2,
@@ -40,13 +46,45 @@ EXPAND = {
 }
 
 
-def expand_tool(version: str | None = None) -> dict:
-    """The `expand` tool as listed with skill version `version` (default: the current one): "1" is 1.3's text."""
+# With notice="json" (1.6) a trimmed JSON object carries its notice as its last key, not on a line after it: the
+# sentences of the skill (skills/tracetrim/expand.md) that describe the line say so. The skill's files and skill.py
+# stay as they are (frozen since protocol v3c), and so does the text of every version with the default, "line".
+_NOTICE_JSON = (
+    ("A trimmed result ends with a line `[trimmed] call_id=... hidden: ...` that names the fields removed from it.",
+     "A trimmed result says so at its end: a JSON object has a last key "
+     "`\"[trimmed]\": {\"call_id\": ..., \"hidden\": [...]}`, any other result a line "
+     "`[trimmed] call_id=... hidden: ...`; both name the fields removed from it."),
+    ("check the `[trimmed]` lines of the results you used", "check the `[trimmed]` notices of the results you used"),
+)
+# What no text for notice="json" may still say: that a trimmed result always ends with a line.
+_LINE_ONLY = ("ends with a line `[trimmed]", "`[trimmed]` lines")
+
+
+def for_notice(skill_text: str, notice: str = "line") -> str:
+    """The skill's text (tracetrim.skill.text) for a notice form ("line" or "json", tracetrim.runtime.NOTICES). With
+    "json", no sentence may be left that describes only the line: a change to expand.md that the replacements no
+    longer match is an error, not a text describing the wrong form."""
+    if check_notice(notice) == "line":
+        return skill_text
+    for old, new in _NOTICE_JSON:
+        skill_text = skill_text.replace(old, new)
+    left = [w for w in _LINE_ONLY if w in skill_text]
+    if left:
+        raise ValueError(f"the skill text still describes only the line ({left[0]!r}): update engine._NOTICE_JSON")
+    return skill_text
+
+
+def expand_tool(version: str | None = None, notice: str = "line") -> dict:
+    """The `expand` tool as listed with skill version `version` (default: the current one): "1" is 1.3's text.
+    `notice="json"` says where the notice of a trimmed JSON object is (1.6)."""
     from . import skill
     version = version or skill.VERSION
     if version not in skill.VERSIONS:
         raise ValueError(f"skill version {version!r}: one of {', '.join(skill.VERSIONS)}")
-    return dict(EXPAND, description=_EXPAND_V1 if version == "1" else _EXPAND_V2)
+    description = _EXPAND_V1 if version == "1" else _EXPAND_V2
+    if check_notice(notice) == "json":
+        description = description.replace(_EXPAND_WHERE_LINE, _EXPAND_WHERE_JSON)
+    return dict(EXPAND, description=description)
 MAX_GROUPS = 25
 MAX_ORIGINALS = 256          # originals kept for expand; the oldest go first
 MARK = "\n[trimmed] "        # starts the line that follows a filtered result
@@ -480,6 +518,11 @@ class Trimmer:
             valid = "Most recent valid call_ids: " + ", ".join(f"{c} ({self.tool_of.get(c, '?')})" for c in recent) + "."
         else:
             valid = "No result has been trimmed so far."
+        if getattr(self.policy, "notice", "line") == "json":
+            return (f"Error: unknown call_id {str(call_id)[:40]!r}. expand only works on a trimmed result, with the "
+                    f"call_id its '[trimmed]' notice gives (the last key of a JSON object, or a line "
+                    f"'[trimmed] call_id=...' after any other result); a result without that notice is complete as "
+                    f"it is, and expand cannot give more rows of it. {valid}")
         return (f"Error: unknown call_id {str(call_id)[:40]!r}. expand only works on a result that ends with a line "
                 f"'[trimmed] call_id=...', with the call_id written there; a result without that line is complete "
                 f"as it is, and expand cannot give more rows of it. {valid}")

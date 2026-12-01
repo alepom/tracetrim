@@ -9,8 +9,8 @@ import re
 
 import pytest
 
-from tracetrim.engine import (FULL_CHEAPER, MARK, MAX_GROUPS, NOTICE_KEY, TEXT_LABEL, Engine, Trimmer, notice,
-                              split_notice)
+from tracetrim.engine import (FULL_CHEAPER, MARK, MAX_GROUPS, NOTICE_KEY, TEXT_LABEL, Engine, Trimmer, for_notice,
+                              notice, split_notice)
 from tracetrim.grounding import _body
 from tracetrim.projection import Projection
 from tracetrim.runtime import Policy
@@ -148,3 +148,33 @@ def test_compare_swaps_the_id_inside_the_object():
     size, hidden, cheaper = _served(t, type("C", (), {"tool": "t", "output": output()})(), "c99999999", count)
     assert hidden and not cheaper
     assert size == len(re.sub(r"c[0-9a-f]{8}", "c99999999", trimmer("json", compact=True).observe("t", output()).text))
+
+
+def test_the_texts_the_model_reads_describe_the_form_in_use():
+    from tracetrim import skill
+    from tracetrim.engine import expand_tool
+    for version in skill.VERSIONS:
+        assert for_notice(skill.text(version=version), "line") == skill.text(version=version)   # 1.5 unchanged
+        assert expand_tool(version) == expand_tool(version, "line")
+        inside = for_notice(skill.text(version=version), "json")
+        assert '`"[trimmed]": {"call_id": ..., "hidden": [...]}`' in inside and "ends with a line" not in inside
+        assert "the last key of a JSON object" in expand_tool(version, "json")["description"]
+    assert "`[trimmed]` notices" in for_notice(skill.text(), "json")
+
+
+def test_autotrim_gives_the_texts_of_its_form(tmp_path):
+    from tracetrim.auto import AutoTrim
+    on = AutoTrim(tmp_path / "a", notice="json")
+    assert "last key" in on.instructions and "last key" in on.expand_tool["description"]
+    off = AutoTrim(tmp_path / "b")
+    assert "last key" not in off.instructions and "last key" not in off.expand_tool["description"]
+
+
+def test_the_error_for_an_unknown_call_id_names_the_notice_of_its_form():
+    assert "last key of a JSON object" in trimmer("json").expand("cdeadbeef", ["x"])
+    assert "ends with a line" in trimmer("line").expand("cdeadbeef", ["x"])
+
+
+def test_a_changed_skill_file_cannot_leave_a_sentence_on_the_line_only():
+    with pytest.raises(ValueError, match="only the line"):
+        for_notice("A trimmed result always ends with a line `[trimmed] call_id=...`.", "json")
