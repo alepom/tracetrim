@@ -1,0 +1,37 @@
+{
+  "protocol": "protocol-v5b.md",
+  "model": "gemini-3.8-flash",
+  "tasks": 10,
+  "runs": {
+    "R": 20,
+    "T": 20
+  },
+  "primary_cost_T_over_R": {
+    "point": 1.114,
+    "ci95": [
+      1.023,
+      1.204
+    ],
+    "verdict": "T costs more"
+  },
+  "gates_passed": {
+    "R": 20,
+    "T": 20
+  },
+  "T_not_worse_on_gates": true,
+  "process": {
+    "R": {
+      "turns": 4.1,
+      "expand_only_turns": 0,
+      "calls_per_turn": 4.938,
+      "expand_calls": 0
+    },
+    "T": {
+      "turns": 4.3,
+      "expand_only_turns": 0.1,
+      "calls_per_turn": 4.9,
+      "expand_calls": 0.3
+    }
+  },
+  "T_runs_with_the_v5a_pattern": 0
+}
