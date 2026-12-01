@@ -1,0 +1,181 @@
+{
+  "protocol": "protocol-v5c.md",
+  "model": "gemini-3.8-flash",
+  "runs": {
+    "A": "20/20",
+    "B": "12/12"
+  },
+  "missing_over_10_percent": false,
+  "mechanism": {
+    "trimmed_objects": 477,
+    "notice_inside": 477,
+    "passed": true
+  },
+  "A": {
+    "A1_cost_J_over_R_v5b": {
+      "tasks": 10,
+      "point": 1.114,
+      "ci95": [
+        1.014,
+        1.235
+      ],
+      "verdict": "J costs more"
+    },
+    "A2_cost_J_over_T_v5b": {
+      "tasks": 10,
+      "point": 1.0,
+      "ci95": [
+        0.909,
+        1.113
+      ],
+      "verdict": "no difference shown"
+    },
+    "A3_gates_passed": {
+      "J": 20,
+      "R (v5b)": 20,
+      "T (v5b)": 20
+    },
+    "A3_J_not_worse": true,
+    "input_tokens_J_over_R_v5b": {
+      "tasks": 10,
+      "point": 1.181,
+      "ci95": [
+        0.993,
+        1.415
+      ],
+      "verdict": "no difference shown"
+    },
+    "input_tokens_J_over_T_v5b": {
+      "tasks": 10,
+      "point": 0.846,
+      "ci95": [
+        0.7,
+        1.006
+      ],
+      "verdict": "no difference shown"
+    },
+    "J_runs_with_the_v5a_pattern": 0,
+    "process": {
+      "J": {
+        "runs": 20,
+        "turns": 4.4,
+        "expand_only_turns": 0.2,
+        "calls_per_turn": 4.667,
+        "expand_calls": 0.35,
+        "expand_errors": 0,
+        "input_tokens": 30536.3
+      },
+      "R (v5b)": {
+        "runs": 20,
+        "turns": 4.1,
+        "expand_only_turns": 0,
+        "calls_per_turn": 4.938,
+        "expand_calls": 0,
+        "expand_errors": 0,
+        "input_tokens": 25846.7
+      },
+      "T (v5b)": {
+        "runs": 20,
+        "turns": 4.3,
+        "expand_only_turns": 0.1,
+        "calls_per_turn": 4.9,
+        "expand_calls": 0.3,
+        "expand_errors": 0,
+        "input_tokens": 36080.55
+      }
+    }
+  },
+  "B": {
+    "B1_hidden_J_minus_T_v5a": {
+      "point": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "tasks": 12,
+      "verdict": "no improvement shown",
+      "per_task": {
+        "C4b-01": 0.0,
+        "C4b-02": 0.0,
+        "C4b-03": 0.0,
+        "C4b-04": 0.0,
+        "C4b-05": 0.0,
+        "C4b-06": 0.0,
+        "C4b-07": 0.0,
+        "C4b-08": 0.0,
+        "C4b-09": 0.0,
+        "C4b-10": 0.0,
+        "C4b-11": 0.0,
+        "C4b-12": 0.0
+      },
+      "not_worse_than_T": true
+    },
+    "B2_cost_J_over_T_v5a": {
+      "tasks": 12,
+      "point": 0.93,
+      "ci95": [
+        0.886,
+        0.977
+      ],
+      "verdict": "J costs less"
+    },
+    "B2_cost_J_over_R_v3d": {
+      "tasks": 12,
+      "point": 1.491,
+      "ci95": [
+        1.395,
+        1.592
+      ],
+      "verdict": "J costs more"
+    },
+    "input_tokens_J_over_T_v5a": {
+      "tasks": 12,
+      "point": 0.873,
+      "ci95": [
+        0.788,
+        0.974
+      ],
+      "verdict": "J costs less"
+    },
+    "hidden_reported": {
+      "J": 1.0,
+      "T (v5a)": 1.0,
+      "R (v3d)": 1.0,
+      "P2 (v3d)": 1.0
+    },
+    "process": {
+      "J": {
+        "runs": 12,
+        "turns": 14.75,
+        "expand_only_turns": 5.083,
+        "calls_per_turn": 1.683,
+        "expand_errors": 0.083,
+        "input_tokens": 151197.75
+      },
+      "T (v5a)": {
+        "runs": 12,
+        "turns": 13.75,
+        "expand_only_turns": 4.833,
+        "calls_per_turn": 1.845,
+        "expand_errors": 0.917,
+        "input_tokens": 173113.25
+      },
+      "R (v3d)": {
+        "runs": 36,
+        "turns": 7.917,
+        "expand_only_turns": 0,
+        "calls_per_turn": 2.317,
+        "expand_errors": 0,
+        "input_tokens": 70474.944
+      },
+      "P2 (v3d)": {
+        "runs": 36,
+        "turns": 15.278,
+        "expand_only_turns": 4.639,
+        "calls_per_turn": 1.76,
+        "expand_errors": 0.667,
+        "input_tokens": 200617.194
+      }
+    }
+  }
+}
