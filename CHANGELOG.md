@@ -4,6 +4,28 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## 1.7.0
+
+How much trimming can save at most, in the report. **Nothing the model receives changes.**
+
+- **The report's new section, *How much trimming can save at most*.** Trimming only touches tool results, so what
+  it can save depends on how much they weigh in the cost of a run (in the paper, version 5, an estimated 40% with
+  `gpt-5.6-terra` and 20% with `gemini-3.8-flash` on the same tasks). From the tokens the model billed at each turn,
+  the report splits each run into fixed prompt, tool results, the model's own turns and output, with the method of
+  Study 5, and gives the share of tool results: on runs with nothing hidden, the most trimming can save; on trimmed
+  runs, what is left; with the conditions under which it holds, and a table per run. Shares of the cost with prices,
+  of the input without. On the traces of Study 5 the library gives exactly the paper's shares
+  (`experiments/v17/ceiling_check.py`). In the five languages of the report. [docs/costs.md](docs/costs.md).
+- **`AutoTrim.usage(...)`** takes one model response's usage, as OpenAI (Responses and Chat Completions), Anthropic,
+  Gemini or LangChain return it, or the numbers; call it for every response, the last one included, before `done`.
+  **`AutoTrim(..., prices={"input", "cached", "output"})`**, optional, in any unit.
+- **LangGraph** reads the billed tokens from the `usage_metadata` of the AI messages by itself. A run ends with the
+  turn that calls `tracetrim_done`; `close`/`aclose` take `messages=` for a run closed from code. A run without its
+  last turn saves none: the report never splits part of a run.
+- **Files.** `savings.json` gives each run a `"usage"` key, and `report.json` a `costs` key: both added to their
+  formats, which earlier readers ignore. The MCP proxy does not see the model's calls: there the section says that
+  the estimate is not available.
+
 ## 1.6.1
 
 Documentation, measures and the paper, version 5; **the library behaves as in 1.6.0** (only its version and DOIs

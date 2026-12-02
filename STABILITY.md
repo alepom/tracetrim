@@ -52,14 +52,19 @@ hold arguments, results, headers, tokens or the values of what a client declares
     rules of 1.0: see the CHANGELOG's *Changed behaviour* for 1.1), and, since 1.5, `text_preview` (characters
     of hidden free text shown on the `[trimmed]` line; 40 by default, 0 is off) and `keep_fields` (fields never
     hidden, `{tool: [field, ...]}`; none by default);
-  - `output`, `expand`, `done`, `offered`, `instructions`, `report`, `expand_tool`, `trimming`.
+  - since 1.7, `prices` (`{"input", "output"}` and optionally `"cached"`, in any unit; none by default);
+  - `output`, `expand`, `done`, `offered`, `instructions`, `report`, `expand_tool`, `trimming`, and, since 1.7,
+    `usage` (one model response's billed tokens: the provider's usage object or dict, or `input_tokens`,
+    `output_tokens`, `cached_tokens`).
 
   Pass every argument after `min_runs` by keyword.
 - `learn(..., protect_ids=...)`: `True` and `False` keep their meaning; since 1.1 it also takes `"all"`
   (the same as `True`), `"record"` and `"none"` (the same as `False`).
 - `tracetrim.langgraph.TraceTrim` (since 1.5, with the `langgraph` extra): the constructor (`workdir`, then by
   keyword `idle_seconds`, `messages_key` and the keyword arguments of `AutoTrim`), `tools`, `instructions`,
-  `report`, `wrap_tool_call`, `awrap_tool_call`, `close`, `flush`, `aclose`, `aflush`.
+  `report`, `wrap_tool_call`, `awrap_tool_call`, `close`, `flush`, `aclose`, `aflush`; since 1.7, `close` and
+  `aclose` take `messages` by keyword.
+- `tracetrim.costs` (since 1.7): `usage_of`, `Usage`, `split`, `shares`, `summary`, `PARTS`.
 - `tracetrim.evidence.Adaptive` and its fields.
 - `tracetrim.runtime.Policy`: `Policy.load`, `apply`.
 - `tracetrim.contract`: `ToolCall`, `ToolResult`, `Observation`, `Sizes`, `Evidence` and the exposure
@@ -87,7 +92,7 @@ and later, and goes on learning from them.
 | `report.json` | `tracetrim/report@1` |
 | `state.json` | `tracetrim/state@1` (since 0.7; earlier files have no `format` and load the same) |
 | `evidence.json` | `tracetrim/evidence@1` |
-| `savings.json` | `tracetrim/savings@1` |
+| `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn) |
 | `tools.json` | `tracetrim/tools@1` |
 | backup note written by `init` | `tracetrim/init-backup@1` |
 | `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"`, then `{"kind": "message", "text"}` |

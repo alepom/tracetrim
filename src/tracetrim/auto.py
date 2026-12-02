@@ -32,7 +32,8 @@ Everything lives in the work directory, so learning survives restarts:
   workdir/state.json              runs, expand counts, tools switched off
   workdir/evidence.json           evidence per field, promotions and their reasons
   workdir/evidence/run-0001.jsonl how results were exposed and what expand was asked, per run
-  workdir/savings.json            per run and tool: tokens sent by the tools, re-written whole, received
+  workdir/savings.json            per run and tool: tokens sent by the tools, re-written whole, received;
+                                  per run, with AutoTrim.usage (1.7), the billed tokens of each model response
   workdir/tools.json              the tool list as published (proxy), or as passed to AutoTrim.offered
 
 Every file is replaced whole (written aside, then renamed): a process killed
@@ -1288,6 +1289,10 @@ class AutoTrim:
     `breakdown=False` stops counting, call by call, what re-serialising saves
     and what removing fields saves (the report's section on where the saving
     comes from). The count changes nothing the model receives.
+
+    `prices={"input": 2.5, "cached": 0.25, "output": 15}` (any unit: only the ratios count; "cached" defaults to
+    the input price) lets the report give the share of the cost that goes to tool results, the most trimming can
+    save, rather than the share of the input. It needs `usage` for every model response (tracetrim.costs). Since 1.7.
     """
 
     def __init__(self, workdir: str | Path, min_runs: int = 5, structural: str | None = None,

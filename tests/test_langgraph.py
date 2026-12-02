@@ -678,3 +678,10 @@ def test_the_report_splits_the_cost_of_langgraph_runs(tmp_path):
                      config={"configurable": {"thread_id": thread}})
     c = json.loads((tmp_path / "report.json").read_text())["costs"]
     assert c["measure"] == "cost_share" and c["observed"]["runs"] == 2
+
+
+def test_close_takes_the_messages_by_keyword():
+    """STABILITY.md: since 1.7 close and aclose take `messages`."""
+    import inspect
+    for f in (TraceTrim.close, TraceTrim.aclose):
+        assert list(inspect.signature(f).parameters)[1:4] == ["thread_id", "answer", "messages"]

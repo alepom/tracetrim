@@ -118,8 +118,13 @@ def test_the_python_api_keeps_its_names():
     params = inspect.signature(AutoTrim.__init__).parameters
     assert list(params)[1:3] == ["workdir", "min_runs"]
     assert set(params) >= {"structural", "strategy", "adaptive", "compact", "breakdown"}
-    for name in ("output", "expand", "done", "offered", "instructions", "report", "expand_tool", "trimming"):
+    for name in ("output", "expand", "done", "offered", "instructions", "report", "expand_tool", "trimming", "usage"):
         assert hasattr(AutoTrim, name) or name == "expand_tool", name
+    assert "prices" in params                                            # 1.7
+    usage = inspect.signature(AutoTrim.usage).parameters
+    assert set(usage) >= {"input_tokens", "output_tokens", "cached_tokens"}
+    from tracetrim import costs
+    assert all(hasattr(costs, n) for n in ("usage_of", "Usage", "split", "shares", "summary", "PARTS"))
     assert set(inspect.signature(Adaptive).parameters) >= {
         "promote", "promote_requested_runs", "promote_reused_runs", "sample_rate", "sample_max_share",
         "sample_seed", "switch_off_runs"}

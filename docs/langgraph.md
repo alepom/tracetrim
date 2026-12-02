@@ -66,12 +66,22 @@ the model the texts that describe that form. In a preregistered test with `gemin
 by 13–15% against the line and made `expand` errors rarer, but did not make the runs cheaper than complete outputs:
 most of that model's cost is output. Measures: [measures-v5.md](measures-v5.md).
 
+## How much trimming can save at most
+
+Since 1.7 the report estimates the share of a run's cost that goes to tool results, the most trimming can save, from
+the `usage_metadata` of the AI messages in the graph's state: nothing to add. A run ends with the turn that calls
+`tracetrim_done`; the turn after `Recorded.`, which shows the same answer again, is the closing's own. A run closed
+without its last turn (the pause, `flush`, `close` without the messages) saves no billed tokens, so the report never
+splits part of a run. Pass `prices={"input": ..., "cached": ..., "output": ...}` for a share of the cost rather than
+of the input. Details: [costs.md](costs.md).
+
 ## Closing from code
 
 If your graph ends without the model calling `tracetrim_done`, close the run yourself:
 
 ```python
 tt.close(thread_id, final_answer)   # or None: kept for telemetry only, not learned from
+tt.close(thread_id, final_answer, messages=out["messages"])   # since 1.7: with the final turn's billed tokens
 tt.flush()                          # on shutdown: every open run kept for telemetry, then one relearning
 await tt.aclose(thread_id, answer)  # the same, off the event loop, in async apps
 await tt.aflush()

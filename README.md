@@ -123,7 +123,8 @@ tools_node = ToolNode(tools, wrap_tool_call=tt.wrap_tool_call, awrap_tool_call=t
 ```
 
 Each conversation (`thread_id`) has its own run and recovers only its own results; the learned policy is shared.
-MCP tools loaded with `langchain-mcp-adapters` are trimmed too (since 1.6).
+MCP tools loaded with `langchain-mcp-adapters` are trimmed too (since 1.6). Since 1.7 the tokens the model billed at
+each turn are read from the messages, for the report's estimate of how much trimming can save at most.
 Details and a complete graph that runs with no model and no key: [docs/langgraph.md](https://github.com/alepom/tracetrim/blob/master/docs/langgraph.md),
 [examples/langgraph_agent.py](https://github.com/alepom/tracetrim/blob/master/examples/langgraph_agent.py).
 
@@ -139,7 +140,9 @@ from tracetrim.auto import AutoTrim
 tt = AutoTrim("tracetrim-data/", min_runs=5)
 tools = my_tools + [{"type": "function", **tt.expand_tool}]      # 1. offer expand
 
-# 2. in the loop, for every tool call the model makes
+# 2. in the loop, for every model response (optional, since 1.7: how much trimming can save at most)
+tt.usage(response.usage)
+#    and for every tool call the model makes
 if call.name == "expand":
     result = tt.expand(call.arguments)
 else:
@@ -163,6 +166,9 @@ organise tool calls (off by default; what was measured on it: [docs/skill.md](ht
 tool definitions weigh per turn and which tools were never called (the proxy records its own list; for
 `tracetrim report`, `--tools FILE`). Nothing the model receives changes, and tracetrim hides no tool:
 [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md) says why.
+`tt.usage(...)`, optional (since 1.7), takes the usage of every model response, the last one included, as OpenAI,
+Anthropic, Gemini or LangChain return it: the report then estimates how much trimming can save at most (below);
+with `AutoTrim(..., prices={"input": ..., "cached": ..., "output": ...})` as a share of the cost.
 
 Checked with a real agent on the billing case, function calling, 5 runs with 3 to learn: after learning,
 tool outputs went from 33,862 to 18,947 tokens (−44%, fields asked back included), the agent asked for a
@@ -241,6 +247,13 @@ tool outputs of the two runs after learning went from 33,492 to 18,725 tokens (�
 included), the agent asked for a hidden field once in each, and all five tickets passed the keyword test in every
 run: a check, not a measurement (`results/checks/auto_check_mcp.json`) — the measurements are in the
 paper.
+
+**How much it can save, at most** (since 1.7). Trimming only touches tool results, so what it can save depends on
+how much they weigh in the cost of a run: in the paper, on the same tasks, an estimated 40% with `gpt-5.6-terra` and
+20% with `gemini-3.8-flash`, whose output was most of its cost. Given the tokens the model billed at each turn
+(`tt.usage` with `AutoTrim`, read by itself with LangGraph; the MCP proxy does not see them), the report estimates
+that share for your agent, before trimming and on trimmed runs, with the conditions under which it holds:
+[docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md).
 
 **Mind the work directory.** To learn, tracetrim keeps the full tool outputs of every run in
 `tracetrim-data/traces/`. If your servers return confidential data, treat that directory as you
@@ -446,6 +459,8 @@ trimming anything that matters. Measures made outside the paper, on the function
   mode corrects itself (`expand` evidence, promotion, sampling, switch-off).
 - [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md): what tool
   definitions weigh, and why tracetrim hides no tool.
+- [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md): how much trimming can save at
+  most with your agent, from the tokens the model billed (since 1.7).
 - [STABILITY.md](https://github.com/alepom/tracetrim/blob/master/STABILITY.md): what is promised not to
   break. [CHANGELOG.md](https://github.com/alepom/tracetrim/blob/master/CHANGELOG.md): what changed, version
   by version.
