@@ -2,7 +2,7 @@
 
 In Part D of the paper (version 4), an agent on `gemini-3.8-flash` lost nothing behind tracetrim, but cost 1.67 (P1)
 and 1.66 (P2) times complete outputs per run, in more turns. Three preregistered protocols and analyses at no cost
-looked for why, and for a way out. They are Study 5 of the paper, from version 5. Every number below comes from a
+looked for why, and for a way out. They are Study 5 of the paper, from version 5 ([10.5281/zenodo.24741467](https://doi.org/10.5281/zenodo.24741467)). Every number below comes from a
 script in `experiments/` and a file in `results/`; each protocol was frozen, with its analysis, before its first run.
 The analyses at no cost are descriptive.
 

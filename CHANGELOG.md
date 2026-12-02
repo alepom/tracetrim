@@ -4,7 +4,10 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
-## Unreleased (1.6.1)
+## 1.6.1
+
+Documentation, measures and the paper, version 5; **the library behaves as in 1.6.0** (only its version and DOIs
+change). Archived on Zenodo with the paper, version 5: DOI 10.5281/zenodo.24741509 (paper: 10.5281/zenodo.24741467).
 
 - **Corrected: the size of the format's cost with Gemini.** The +39.5% of 1.6.0 (a trimmed result with its line,
   sent as a string, against complete results sent as objects) came from Vertex AI's free token count, which weighs
