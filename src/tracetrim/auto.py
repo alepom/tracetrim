@@ -54,7 +54,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import definitions, evidence, grounding, store, turns
+from . import costs, definitions, evidence, grounding, store, turns
 from .contract import FULL, FULL_CHEAPER, KINDS, Observation, ToolCall, ToolResult
 from .engine import EXPAND, Engine, expand_tool, for_notice, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
 from .evidence import Adaptive
@@ -162,6 +162,8 @@ class Run:
     sessions: set[str] = field(default_factory=set)
     sizes: dict[str, list[int]] = field(default_factory=dict)
     expand_sizes: list[int] = field(default_factory=lambda: [0, 0])
+    # The billed tokens of each model response of the run, in order, as [input, cached, output] (1.7, `AutoTrim.usage`).
+    usage: list[list[int]] = field(default_factory=list)
     last_number: int = 0
     answered_at: float | None = None
     # Closed with an answer, and the reply not given yet (the proxy, 1.4): the pause after the answer starts at the
@@ -300,7 +302,8 @@ class Learner:
         self._corrections = 0
         self._restarted_at: dict[str, int] = {}
         # Counts a failed write of savings.json could not save, with the run they belong to: saved with the next ones.
-        self._unsaved: list[tuple[str, dict, list[int]]] = []
+        self._unsaved: list[tuple[str, dict, list[int], list[list[int]]]] = []
+        self.prices: dict | None = None          # 1.7: the prices of AutoTrim(prices=...), for the report
         self._origins: dict[str, dict] = {}          # tool -> {"server", "tool"}, when the integration knows
         self.idle_seconds = idle_seconds
         self._count = None
@@ -414,6 +417,11 @@ class Learner:
             for i, v in enumerate((1, sizes.raw, sizes.whole, sizes.sent)):
                 t[i] += v
 
+    def used(self, usage: "costs.Usage") -> None:
+        """The billed tokens of one model response of the open run (1.7): kept in order, saved with its counts."""
+        with self.lock:
+            self.run.usage.append(usage.as_list())
+
     def expand_measured(self, size: int) -> None:
         """What a reply of `expand` weighs: kept apart from the results' counts.
         A reply that arrives after a closing, before the next call, is about the
@@ -425,15 +433,19 @@ class Learner:
             self.run.expand_sizes[1] += size
             if not self.events and self.run.last_number:
                 self.finish_pending()            # an interrupted publication first: its replay would undo this write
-                self._save_sizes(f"run-{self.run.last_number:04d}")
+                self._save_sizes(f"run-{self.run.last_number:04d}", with_usage=False)
 
-    def _save_sizes(self, run: str) -> None:
+    def _save_sizes(self, run: str, with_usage: bool = True) -> None:
         """Add the counts gathered since the last save to savings.json, under `run`,
         and start again. Counts a failed save could not write go with the next save, under their own run
         (REVISIONE-14b-quater: they went to the next run)."""
-        current = (run, self.run.sizes, self.run.expand_sizes)
+        # A save for a run already closed (a late `expand`) leaves the usage where it is: the responses gathered since
+        # the closing belong to the open run (1.7).
+        current = (run, self.run.sizes, self.run.expand_sizes, self.run.usage if with_usage else [])
         self.run.sizes, self.run.expand_sizes = {}, [0, 0]
-        pending = [*self._unsaved] + ([current] if current[1] or current[2][0] else [])
+        if with_usage:
+            self.run.usage = []
+        pending = [*self._unsaved] + ([current] if current[1] or current[2][0] or current[3] else [])
         # Counts with no run to belong to (an expand before any call) are dropped, as before.
         pending = [p for p in pending if p[0] != "run-0000"]
         if not pending:
@@ -454,12 +466,12 @@ class Learner:
                         and all(isinstance(v, dict) for v in old["runs"].values())):
                     data.update(old)
             try:
-                for name, sizes, expand in pending:
-                    self._add_sizes(data, name, sizes, expand)
+                for name, sizes, expand, usage in pending:
+                    self._add_sizes(data, name, sizes, expand, usage)
             except (KeyError, TypeError, ValueError, AttributeError):
                 data["runs"] = {}                # an entry of another shape: start again
-                for name, sizes, expand in pending:
-                    self._add_sizes(data, name, sizes, expand)
+                for name, sizes, expand, usage in pending:
+                    self._add_sizes(data, name, sizes, expand, usage)
             store.write_json(self.savings_path, data)
         except BaseException:
             self._unsaved = pending
@@ -467,8 +479,12 @@ class Learner:
         self._unsaved = []
         self._generation += 1
 
-    def _add_sizes(self, data: dict, run: str, sizes: dict, expand: list[int]) -> None:
+    def _add_sizes(self, data: dict, run: str, sizes: dict, expand: list[int], usage: list[list[int]] = ()) -> None:
         entry = data["runs"].setdefault(run, {"tools": {}, "expand": {"calls": 0, "tokens": 0}})
+        if usage:
+            # 1.7: the billed tokens of each response, in order. A key added to savings@1 (STABILITY.md): earlier
+            # readers ignore it.
+            entry.setdefault("usage", []).extend([list(u) for u in usage])
         for tool, (n, raw, whole, sent) in sorted(sizes.items()):
             t = entry["tools"].setdefault(tool, {"calls": 0, "raw": 0, "whole": 0, "sent": 0})
             for k, v in (("calls", n), ("raw", raw), ("whole", whole), ("sent", sent)):
@@ -578,7 +594,7 @@ class Learner:
                     if notes:
                         self._absorb(run, [], notes, None)
                     if sizes:
-                        self._save_sizes(run)
+                        self._save_sizes(run, with_usage=False)
                     self._count_followed()
                     self._save()
                 store.write_json(self.dir / store.JOURNAL,
@@ -1273,13 +1289,14 @@ class AutoTrim:
                  strategy: bool = False, adaptive: Adaptive | None = None, compact: bool = True,
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
-                 keep_fields: dict[str, list[str]] | None = None, notice: str = "line"):
+                 keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
                              text_preview=text_preview, keep_fields=keep_fields, notice=notice)
         self.strategy = strategy
+        self.learner.prices = costs.check_prices(prices)
         from . import skill
         self.skill_version = skill_version or skill.VERSION
         self.notice = notice
@@ -1340,6 +1357,16 @@ class AutoTrim:
         if isinstance(raw, (bytes, bytearray)):
             raw = bytes(raw).decode("utf-8", errors="replace")   # traces and counts are text
         return self.engine.observe(ToolCall(tool, arguments or {}, turn), ToolResult(raw)).text
+
+    def usage(self, response_usage=None, *, input_tokens: int | None = None, output_tokens: int | None = None,
+              cached_tokens: int = 0) -> None:
+        """Optional (1.7): the tokens the model's API billed for one response, so that the report can say how much of
+        the cost of a run goes to tool results, the most trimming can save. Call it once per model response, in
+        order, the last one (with the final answer) included, before `done`. Pass the provider's usage (OpenAI,
+        Anthropic, Gemini, LangChain's `usage_metadata`; the response itself works too) or the numbers. Changes
+        nothing the model receives."""
+        self.learner.used(costs.usage_of(response_usage, input_tokens=input_tokens, output_tokens=output_tokens,
+                                         cached_tokens=cached_tokens))
 
     def expand(self, arguments: dict | str | None) -> str:
         """Answer an `expand` call: the hidden fields the model asked for."""
