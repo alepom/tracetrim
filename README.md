@@ -5,10 +5,9 @@ fields of each tool output the agent reuses in what it writes, and helps you rem
 telemetry report you can read, a configuration you can review, and an MCP proxy that applies it
 in front of any server without changing your agent.
 
-**tracetrim in two minutes** (video, no sound):
+**tracetrim 1.6 in a minute** (video, no sound):
 
-https://github.com/user-attachments/assets/2845b394-e414-4c5f-bea0-57f747bf0aa6
-
+https://github.com/user-attachments/assets/784eb5b7-7658-433c-9b6f-7d5d5b8d47d1
 
 In short: the first runs are only observed; from then on each tool's output reaches the model without
 the fields the agent never reused, and a hidden field is one `expand` away. JSON is also written
