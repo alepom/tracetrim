@@ -132,7 +132,7 @@ def test_the_same_flow_with_and_without_the_breakdown_gives_the_same_traces_and_
     assert (tmp_path / "on" / "savings.json").exists() and not (tmp_path / "off" / "savings.json").exists()
     on, off = (json.loads((tmp_path / d / "report.json").read_text()) for d in ("on", "off"))
     assert "savings" not in off and "Where the saving comes from" not in without.report.read_text()
-    for volatile in ("generated", "savings"):
+    for volatile in ("generated", "savings", "costs"):
         on.pop(volatile, None), off.pop(volatile, None)
     for d in (on, off):
         d["config"].pop("generated"), d["config"]["auto"].pop("updated"), d["auto"].pop("updated", None)

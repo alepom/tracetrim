@@ -178,3 +178,94 @@ def test_prices_are_checked_at_construction(tmp_path):
     assert AutoTrim(tmp_path, prices={"input": 2, "output": 12}).learner.prices["cached"] == 2.0
     with pytest.raises(ValueError):
         AutoTrim(tmp_path, prices={"output": 12})
+
+
+# ---------------------------------------------------------------- the report's section (summary, HTML)
+
+def entry(usage, hidden=False):
+    """A run of savings.json: one tool whose result was sent whole, or with something hidden."""
+    return {"tools": {"t": {"calls": 1, "raw": 120, "whole": 100, "sent": 60 if hidden else 100}},
+            "expand": {"calls": 0, "tokens": 0}, "usage": usage}
+
+
+def test_trimmed_means_something_was_hidden():
+    from tracetrim.costs import trimmed
+    assert not trimmed(entry(TURNS)) and trimmed(entry(TURNS, hidden=True))
+    assert not trimmed({"tools": {}})
+
+
+def test_summary_splits_observed_and_trimmed_runs():
+    from tracetrim.costs import summary
+    other = [[1000, 0, 50], [1250, 0, 200]]
+    runs = {"run-0001": entry(TURNS), "run-0002": entry(other), "run-0003": entry(TURNS, hidden=True),
+            "run-0004": entry([[500, 0, 10]]), "run-0005": {"tools": {}, "expand": {"calls": 0, "tokens": 0}}}
+    s = summary(runs)
+    assert s["measure"] == "input_share" and s["parts"] == ["fixed_prompt", "tool_results", "model_turns"]
+    assert (s["runs_total"], s["runs_with_usage"], s["runs_too_short"]) == (5, 4, 1)
+    assert [(r["run"], r["trimmed"]) for r in s["runs"]] == [("run-0001", False), ("run-0002", False),
+                                                            ("run-0003", True)]
+    a, b = shares(TURNS)["input_share"]["tool_results"], shares(other)["input_share"]["tool_results"]
+    assert s["observed"]["runs"] == 2 and s["observed"]["share"]["tool_results"] == pytest.approx((a + b) / 2)
+    assert s["observed"]["output_tokens"] == pytest.approx((280 + 250) / 2)
+    assert s["trimmed"]["runs"] == 1 and s["trimmed"]["share"]["tool_results"] == pytest.approx(a)
+    priced = summary(runs, {"input": 1.0, "cached": 0.1, "output": 5.0})
+    assert priced["measure"] == "cost_share" and priced["parts"] == list(PARTS)
+    assert sum(priced["observed"]["share"].values()) == pytest.approx(1.0)
+
+
+def test_summary_without_usage():
+    from tracetrim.costs import summary
+    s = summary({"run-0001": entry([])})
+    assert s["runs"] == [] and s["observed"] is None and s["trimmed"] is None and s["runs_with_usage"] == 0
+
+
+def flow(tmp_path, runs=4, prices=None, with_usage=True, min_runs=3):
+    """Runs of the billing agent (tests/fixtures/billing.py), whose tool returns fields it never uses: learning, then
+    trimming. The billed tokens are invented, with the tool result as large as what the model received."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "fixtures"))
+    import billing
+    tt = AutoTrim(tmp_path, min_runs=min_runs, prices=prices)
+    for i in range(runs):
+        if with_usage:
+            tt.usage(input_tokens=1000, output_tokens=40)
+        out = tt.output(billing.TOOL, billing.arguments(i % 4), billing.output(i % 4))
+        if with_usage:
+            tt.usage(input_tokens=1040 + tt.learner.count(out), output_tokens=60, cached_tokens=1000)
+        tt.done(billing.answer(i % 4))
+    return tt, json.loads((tmp_path / "report.json").read_text()), (tmp_path / "report.html").read_text()
+
+
+def test_the_report_gives_the_split_before_and_after_trimming(tmp_path):
+    tt, report, page = flow(tmp_path, runs=5)
+    c = report["costs"]
+    kinds = [r["trimmed"] for r in c["runs"]]
+    # the first runs only observe; once the projection applies, `note` is hidden
+    assert kinds[0] is False and kinds[-1] is True, kinds
+    assert c["observed"]["runs"] + c["trimmed"]["runs"] == 5
+    assert c["trimmed"]["share"]["tool_results"] < c["observed"]["share"]["tool_results"]
+    assert c["measure"] == "input_share"
+    assert 'id="cost"' in page and "How much trimming can save at most" in page
+    assert "Quanto può far risparmiare il taglio, al massimo" in page and "裁剪最多能节省多少" in page
+    assert "No prices given" in page and "An estimate, not a measured saving" in page
+
+
+def test_the_report_with_prices_gives_the_share_of_the_cost(tmp_path):
+    _, report, page = flow(tmp_path, runs=2, prices={"input": 2, "cached": 0.2, "output": 12})
+    c = report["costs"]
+    assert c["measure"] == "cost_share" and c["prices"] == {"input": 2.0, "cached": 0.2, "output": 12.0}
+    assert set(c["observed"]["share"]) == set(PARTS) and c["trimmed"] is None
+    assert "share of the cost" in page and "No prices given" not in page and "input 2 · cached 0.2 · output 12" in page
+
+
+def test_without_usage_the_section_says_how_to_get_it(tmp_path):
+    _, report, page = flow(tmp_path, runs=2, with_usage=False)
+    assert report["costs"]["runs"] == []
+    assert 'id="cost"' in page and "No billed tokens recorded yet" in page and "MCP proxy" in page
+
+
+@pytest.mark.parametrize("lang", ["es", "fr", "zh"])
+def test_every_part_has_a_name_in_every_language(lang):
+    from tracetrim import i18n
+    assert all(i18n.label("part", lang, p) for p in PARTS)

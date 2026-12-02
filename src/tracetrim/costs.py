@@ -157,3 +157,42 @@ def check_prices(prices) -> dict | None:
     if out["input"] == 0 and out["output"] == 0:
         raise ValueError("prices: input and output cannot both be zero")
     return out
+
+
+def trimmed(entry: dict) -> bool:
+    """Whether a run of savings.json had something hidden from the model: a result it received differs from the same
+    result written whole (fields removed, a preview, the notice line). Runs while learning, and runs whose projection
+    hid nothing, send the tool results whole: their split is the one before trimming."""
+    return any(t.get("whole", 0) != t.get("sent", 0) for t in entry.get("tools", {}).values())
+
+
+def summary(runs: dict, prices: dict | None = None) -> dict:
+    """The report's section, from the runs of savings.json (`{"run-0001": {"tools": …, "usage": [[…], …]}, …}`):
+    the split of every run with billed tokens, and the mean of the shares over the runs with nothing hidden (the most
+    trimming can save) and over the trimmed ones (what is left). The mean of the runs' shares, as in the paper.
+    Measure: the cost with `prices`, the input without them."""
+    measure = "cost_share" if prices else "input_share"
+    parts = PARTS if prices else PARTS[:3]
+    rows, short = [], 0
+    for run, entry in sorted(runs.items()):
+        usage = entry.get("usage") or []
+        if not usage:
+            continue
+        s = shares(usage, prices)
+        if s is None or s.get(measure) is None:
+            short += 1                    # one turn, or nothing billed: nothing to split
+            continue
+        rows.append({"run": run, "trimmed": trimmed(entry), "turns": s["turns"], "tokens": s["tokens"],
+                     "billed_input": s["billed_input"], "output_tokens": s["tokens"]["output"], "share": s[measure]})
+
+    def mean(group):
+        if not group:
+            return None
+        return {"runs": len(group), "share": {p: sum(r["share"][p] for r in group) / len(group) for p in parts},
+                "turns": sum(r["turns"] for r in group) / len(group),
+                "output_tokens": sum(r["output_tokens"] for r in group) / len(group)}
+
+    return {"measure": measure, "parts": list(parts), "prices": prices,
+            "runs_with_usage": len(rows) + short, "runs_too_short": short, "runs_total": len(runs),
+            "observed": mean([r for r in rows if not r["trimmed"]]), "trimmed": mean([r for r in rows if r["trimmed"]]),
+            "runs": rows}

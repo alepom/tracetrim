@@ -490,6 +490,75 @@ L = {
     "expand_back": ("given back by expand (calls, size)", "restituiti da expand (chiamate, dimensione)"),
     "all_runs": ("all runs", "tutte le esecuzioni"),
     "savings_per_tool": ("Per tool, all runs", "Per tool, tutte le esecuzioni"),
+    # 1.7: where the cost of a run goes (tracetrim.costs).
+    "nav_costs": ("Cost", "Costo"),
+    "costs": ("How much trimming can save at most", "Quanto può far risparmiare il taglio, al massimo"),
+    "costs_ceiling": ("of the cost of a run goes to tool results, on runs with nothing hidden: the most trimming can "
+                      "save with this agent",
+                      "del costo di un'esecuzione va ai risultati dei tool, sulle esecuzioni senza nulla di nascosto: il "
+                      "massimo che il taglio può far risparmiare con questo agente"),
+    "costs_ceiling_input": ("of the input of a run is tool results, on runs with nothing hidden: the most trimming can "
+                            "remove from the input with this agent",
+                            "dell'ingresso di un'esecuzione sono risultati dei tool, sulle esecuzioni senza nulla di "
+                            "nascosto: il massimo che il taglio può togliere dall'ingresso con questo agente"),
+    "costs_left": ("of the cost of a run still goes to tool results, on the trimmed runs",
+                   "del costo di un'esecuzione va ancora ai risultati dei tool, sulle esecuzioni ridotte"),
+    "costs_left_input": ("of the input of a run is still tool results, on the trimmed runs",
+                         "dell'ingresso di un'esecuzione sono ancora risultati dei tool, sulle esecuzioni ridotte"),
+    "costs_on_trimmed": ("on the trimmed runs, tool results", "sulle esecuzioni ridotte, risultati dei tool"),
+    "costs_sub": (
+        "Estimated from the tokens the model billed at each turn (`AutoTrim.usage`). The loop sends the whole "
+        "conversation again at every turn, so what a turn adds is paid again at every later turn. The input of a run "
+        "splits into the fixed prompt (the first turn's input, at every turn), the model's own turns (taken as equal to "
+        "their output) and the tool results (the rest of what each turn added). Trimming only touches the tool results: "
+        "their share bounds what it can save. Each figure is the mean of the runs' shares.",
+        "Stimato dai token che il modello ha fatturato a ogni turno (`AutoTrim.usage`). Il ciclo rimanda tutta la "
+        "conversazione a ogni turno, quindi ciò che un turno aggiunge si paga di nuovo a ogni turno successivo. "
+        "L'ingresso di un'esecuzione si divide nel prompt fisso (l'ingresso del primo turno, a ogni turno), nei turni "
+        "del modello (presi uguali alla loro uscita) e nei risultati dei tool (il resto di ciò che ogni turno ha "
+        "aggiunto). Il taglio tocca solo i risultati dei tool: la loro quota limita ciò che può far risparmiare. Ogni "
+        "cifra è la media delle quote delle esecuzioni."),
+    "costs_conditions": (
+        "An estimate, not a measured saving. The most trimming can save holds if trimming leaves the output, the "
+        "number of turns and the fixed prompt as they are; it takes the model's own turns as equal to their output "
+        "(checked against billing for one model in Study 5 of the paper, not for others); it holds at the reasoning "
+        "level used and, for the share of the cost, at the prices given. The cached share of each run is applied evenly to its input. On runs with "
+        "nothing hidden the tool results are already as tracetrim sends them (compact JSON, if on).",
+        "Una stima, non un risparmio misurato. Il massimo che il taglio può far risparmiare vale se il taglio lascia "
+        "come sono l'uscita, il numero di turni e il prompt fisso; prende i turni del modello uguali alla loro uscita "
+        "(verificato sulla fattura per un modello nello Studio 5 del paper, non per altri); vale al livello di "
+        "ragionamento usato e, per la quota del costo, ai prezzi indicati. La quota in cache di ogni esecuzione si applica in modo uniforme al suo "
+        "ingresso. Sulle esecuzioni senza nulla di nascosto i risultati dei tool sono già come li invia tracetrim "
+        "(JSON compatto, se attivo)."),
+    "costs_no_prices": (
+        "No prices given: the shares are of the input, and the output is shown apart in tokens. With "
+        "`AutoTrim(prices={\"input\": …, \"cached\": …, \"output\": …})`, in any unit, the report gives the share of "
+        "the cost.",
+        "Nessun prezzo indicato: le quote sono dell'ingresso, e l'uscita è mostrata a parte in token. Con "
+        "`AutoTrim(prices={\"input\": …, \"cached\": …, \"output\": …})`, in qualunque unità, il report dà la quota "
+        "del costo."),
+    "costs_prices": ("prices given (only their ratios count)", "prezzi indicati (contano solo i rapporti)"),
+    "costs_none": (
+        "No billed tokens recorded yet. With `AutoTrim`, call `usage()` once per model response, the last one "
+        "included; with LangGraph they are read from the messages. The MCP proxy does not see the model's calls, so "
+        "this estimate is not available there.",
+        "Nessun token fatturato registrato finora. Con `AutoTrim`, chiama `usage()` una volta per ogni risposta del "
+        "modello, compresa l'ultima; con LangGraph si leggono dai messaggi. Il proxy MCP non vede le chiamate al "
+        "modello, quindi lì questa stima non è disponibile."),
+    "costs_short": ("runs with fewer than two turns (nothing to split)",
+                    "esecuzioni con meno di due turni (niente da dividere)"),
+    "costs_runs": ("runs", "esecuzioni"),
+    "costs_observed": ("nothing hidden", "nulla di nascosto"),
+    "costs_trimmed": ("trimmed", "ridotta"),
+    "costs_per_run": ("Per run", "Per esecuzione"),
+    "costs_kind": ("trimming", "taglio"),
+    "costs_output_tokens": ("output tokens", "token di uscita"),
+    "costs_output_mean": ("output tokens, mean per run", "token di uscita, media per esecuzione"),
+    "costs_turns_mean": ("turns, mean per run", "turni, media per esecuzione"),
+    "costs_measure_cost": ("share of the cost", "quota del costo"),
+    "costs_measure_input": ("share of the input", "quota dell'ingresso"),
+    "part": {"fixed_prompt": ("fixed prompt", "prompt fisso"), "tool_results": ("tool results", "risultati dei tool"),
+             "model_turns": ("model's turns", "turni del modello"), "output": ("output", "uscita")},
     "project": ("Project and author", "Progetto e autore"),
     "hero": ("of tool-output tokens removed by the prudent projection, on runs it never saw",
              "dei token restituiti dai tool tolti dalla proiezione prudente, su esecuzioni mai viste"),
@@ -768,6 +837,58 @@ def _savings_html(d: dict) -> str:
             + _table([_t("run")] + head + [_t("expand_back")], runs)
             + f'<details><summary>{_t("savings_per_tool")} · {len(tools)}</summary>'
             + _table([_t("tool")] + head, tools) + "</details>")
+
+
+def _costs_html(d: dict) -> str:
+    """How much trimming can save at most (1.7): the split of a run's cost from the billed tokens (tracetrim.costs)."""
+    c = d.get("costs")
+    if c is None:
+        return ""
+    head = f'<h2>{_t("costs")}</h2>'
+    if not c["runs"]:
+        note = f'<p class="method">{_tmd("costs_none")}</p>'
+        if c["runs_too_short"]:
+            note += f'<p class="method">{_t("costs_short")}: {c["runs_too_short"]}</p>'
+        return head + note
+    cost = c["measure"] == "cost_share"
+    parts = c["parts"]
+    pc = lambda x: _langs(lambda lg: i18n.pct(x, lg))          # noqa: E731
+    obs, trm = c["observed"], c["trimmed"]
+    main = obs or trm
+    key = ("costs_ceiling" if obs else "costs_left") + ("" if cost else "_input")
+    share = main["share"]
+    # The tall bar carries the proportion; its legend carries names and shares (a negative part draws nothing).
+    bar = "".join(f'<span class="p-{p}" style="flex:{share[p]:.4f} 1 0"></span>' for p in parts if share[p] > 0)
+    legend = "".join(f'<span><i class="sw p-{p}"></i>{_t("part", p)} · <b>{pc(share[p])}</b></span>' for p in parts)
+    turns = _langs(lambda lg: i18n.decimal(f"{main['turns']:.1f}", lg))
+    lines = [f'{_t("costs_observed") if obs else _t("costs_trimmed")}: {main["runs"]} {_t("costs_runs")} · '
+             f'{_t("costs_turns_mean")}: {turns}']
+    if not cost:
+        lines.append(f'{_t("costs_output_mean")}: {_num(main["output_tokens"])}')
+    if obs and trm:
+        lines.append(f'{_t("costs_on_trimmed")}: <b>{pc(trm["share"]["tool_results"])}</b> '
+                     f'({trm["runs"]} {_t("costs_runs")})')
+    if c["runs_too_short"]:
+        lines.append(f'{_t("costs_short")}: {c["runs_too_short"]}')
+    aria = html.escape(", ".join(f"{L['part'][p][0]} {share[p]:.0%}" for p in parts), quote=True)
+    hero = (f'<div class="card hero"><div class="label">{_t("costs_measure_cost" if cost else "costs_measure_input")}'
+            f'</div><div class="hv">{pc(share["tool_results"])}</div><div class="hk">{_t(key)}</div>'
+            f'<div class="tall" role="img" aria-label="{aria}">{bar}</div><div class="legend">{legend}</div>'
+            + "".join(f'<div class="hs">{x}</div>' for x in lines) + "</div>")
+    text = f'<p class="method" style="margin-top:14px">{_tmd("costs_sub")}</p>'
+    if cost:
+        pr = c["prices"]
+        text += (f'<p class="method">{_t("costs_prices")}: input {pr["input"]:g} · cached {pr["cached"]:g} · '
+                 f'output {pr["output"]:g}</p>')
+    else:
+        text += f'<p class="method">{_tmd("costs_no_prices")}</p>'
+    text += f'<p class="method">{_t("costs_conditions")}</p>'
+    rows = [[f'<code>{html.escape(r["run"])}</code>', _t("costs_trimmed") if r["trimmed"] else _t("costs_observed"),
+             str(r["turns"])] + [pc(r["share"][p]) for p in parts] + [_num(r["output_tokens"])] for r in c["runs"]]
+    table = (f'<details><summary>{_t("costs_per_run")} · {len(rows)}</summary>'
+             + _table([_t("run"), _t("costs_kind"), _t("turns_n")] + [_t("part", p) for p in parts]
+                      + [_t("costs_output_tokens")], rows) + "</details>")
+    return head + hero + text + table
 
 
 def _followed_note(auto: dict) -> str:
@@ -1078,6 +1199,8 @@ main { padding-top:28px; padding-bottom:72px; overflow-wrap:break-word; }
 .fill.key, .sw.key { background:var(--d-key); } .fill.unjudged, .sw.unjudged { background:var(--d-unjudged); }
 .fill.removed, .fill.dropped, .sw.removed, .sw.dropped { background:var(--d-removed); }
 .fill.promoted, .sw.promoted { background:var(--d-promoted); }
+.p-tool_results { background:var(--d-used); } .p-fixed_prompt { background:var(--d-key); }
+.p-model_turns { background:var(--d-unjudged); } .p-output { background:var(--d-promoted); }
 .hit:hover .fill, .hit:focus-visible .fill { filter:brightness(1.1); box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--ink-2); }
 /* suggestions */
 .counts { display:flex; gap:6px; flex-wrap:wrap; }
@@ -1475,6 +1598,7 @@ def render_html(d: dict, sugg: list[dict]) -> str:
         ("overview", "nav_overview", overview),
         ("tokens", "nav_tokens", f'<div class="card">{chart}</div>' if chart else ""),
         ("saving", "nav_saving", _savings_html(d)),
+        ("cost", "nav_costs", _costs_html(d)),
         ("suggestions", "nav_sugg", _suggestions_html(d, sugg)),
         ("tools", "nav_tools", tools),
         ("fields", "nav_fields", fields),

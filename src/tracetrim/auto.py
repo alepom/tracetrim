@@ -965,6 +965,11 @@ class Learner:
                 d["savings"] = rp.savings(inputs["savings"])
             except Exception:                # noqa: BLE001 - a measure: the report goes without the section
                 pass
+            try:
+                # 1.7: where the cost of a run goes, from the billed tokens of AutoTrim.usage. A measure, as above.
+                d["costs"] = costs.summary(inputs["savings"]["runs"], self.prices)
+            except Exception:                # noqa: BLE001
+                pass
         a = self.adaptive
         data = inputs["evidence"]
         # The targeted correction comes first: fields are promoted before a

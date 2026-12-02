@@ -166,6 +166,46 @@ LABELS: dict[str, dict] = {
                        "un campo que la ejecución usó después. El uso es un límite inferior: un campo leído solo al "
                        "razonar no se ve. Los tokens de un campo son los de su fragmento, sumados en las llamadas. Las "
                        "sugerencias vienen de reglas fijas; los números están en report.json.",
+        # 1.7: where the cost of a run goes.
+        "nav_costs": "Coste", "costs": "Cuánto puede ahorrar el recorte, como máximo",
+        "costs_ceiling": "del coste de una ejecución va a los resultados de las herramientas, en las ejecuciones sin "
+                         "nada oculto: lo máximo que el recorte puede ahorrar con este agente",
+        "costs_ceiling_input": "de la entrada de una ejecución son resultados de las herramientas, en las ejecuciones "
+                               "sin nada oculto: lo máximo que el recorte puede quitar de la entrada con este agente",
+        "costs_left": "del coste de una ejecución sigue yendo a los resultados de las herramientas, en las ejecuciones "
+                      "recortadas",
+        "costs_left_input": "de la entrada de una ejecución siguen siendo resultados de las herramientas, en las "
+                            "ejecuciones recortadas",
+        "costs_on_trimmed": "en las ejecuciones recortadas, resultados de las herramientas",
+        "costs_sub": "Estimado a partir de los tokens que el modelo facturó en cada turno (`AutoTrim.usage`). El bucle "
+                     "reenvía toda la conversación en cada turno, así que lo que añade un turno se paga de nuevo en cada "
+                     "turno posterior. La entrada de una ejecución se divide en el prompt fijo (la entrada del primer "
+                     "turno, en cada turno), los turnos del modelo (tomados iguales a su salida) y los resultados de las "
+                     "herramientas (el resto de lo que añadió cada turno). El recorte solo toca los resultados de las "
+                     "herramientas: su cuota limita lo que puede ahorrar. Cada cifra es la media de las cuotas de las "
+                     "ejecuciones.",
+        "costs_conditions": "Una estimación, no un ahorro medido. Lo máximo que el recorte puede ahorrar vale si el "
+                            "recorte deja como están la salida, el número de turnos y el prompt fijo; toma los turnos del "
+                            "modelo iguales a su salida (comprobado con la facturación para un modelo en el Estudio 5 del "
+                            "artículo, no para otros); vale al nivel de razonamiento usado y, para la cuota del coste, a "
+                            "los precios indicados. La "
+                            "cuota en caché de cada ejecución se aplica de forma uniforme a su entrada. En las ejecuciones "
+                            "sin nada oculto los resultados de las herramientas ya están como los envía tracetrim (JSON "
+                            "compacto, si está activo).",
+        "costs_no_prices": "Sin precios indicados: las cuotas son de la entrada, y la salida se muestra aparte en "
+                           "tokens. Con `AutoTrim(prices={\"input\": …, \"cached\": …, \"output\": …})`, en "
+                           "cualquier unidad, el informe da la cuota del coste.",
+        "costs_prices": "precios indicados (solo cuentan sus proporciones)",
+        "costs_none": "Aún no hay tokens facturados registrados. Con `AutoTrim`, llama a `usage()` una vez por cada "
+                      "respuesta del modelo, la última incluida; con LangGraph se leen de los mensajes. El proxy MCP no "
+                      "ve las llamadas al modelo, así que allí esta estimación no está disponible.",
+        "costs_short": "ejecuciones con menos de dos turnos (nada que dividir)", "costs_runs": "ejecuciones",
+        "costs_observed": "nada oculto", "costs_trimmed": "recortada", "costs_per_run": "Por ejecución",
+        "costs_kind": "recorte", "costs_output_tokens": "tokens de salida",
+        "costs_output_mean": "tokens de salida, media por ejecución", "costs_turns_mean": "turnos, media por ejecución",
+        "costs_measure_cost": "cuota del coste", "costs_measure_input": "cuota de la entrada",
+        "part": {"fixed_prompt": "prompt fijo", "tool_results": "resultados de las herramientas",
+                 "model_turns": "turnos del modelo", "output": "salida"},
         "level": {"warning": "atención", "risk": "riesgo", "saving": "ahorro", "quick-win": "mejora rápida",
                   "review": "por revisar", "limit": "límite"},
     },
@@ -293,6 +333,43 @@ LABELS: dict[str, dict] = {
                        "un champ lu seulement pendant le raisonnement est invisible. Les jetons d'un champ sont ceux de "
                        "son fragment, additionnés sur les appels. Les suggestions viennent de règles fixes ; les nombres "
                        "sont dans report.json.",
+        # 1.7: where the cost of a run goes.
+        "nav_costs": "Coût", "costs": "Combien la réduction peut faire économiser, au plus",
+        "costs_ceiling": "du coût d'une exécution va aux résultats des outils, sur les exécutions où rien n'est caché : "
+                         "le maximum que la réduction peut faire économiser avec cet agent",
+        "costs_ceiling_input": "de l'entrée d'une exécution sont des résultats des outils, sur les exécutions où rien "
+                               "n'est caché : le maximum que la réduction peut retirer de l'entrée avec cet agent",
+        "costs_left": "du coût d'une exécution va encore aux résultats des outils, sur les exécutions réduites",
+        "costs_left_input": "de l'entrée d'une exécution sont encore des résultats des outils, sur les exécutions "
+                            "réduites",
+        "costs_on_trimmed": "sur les exécutions réduites, résultats des outils",
+        "costs_sub": "Estimé à partir des jetons que le modèle a facturés à chaque tour (`AutoTrim.usage`). La boucle "
+                     "renvoie toute la conversation à chaque tour, donc ce qu'un tour ajoute est payé de nouveau à chaque "
+                     "tour suivant. L'entrée d'une exécution se divise en prompt fixe (l'entrée du premier tour, à chaque "
+                     "tour), tours du modèle (pris égaux à leur sortie) et résultats des outils (le reste de ce que chaque "
+                     "tour a ajouté). La réduction ne touche que les résultats des outils : leur part borne ce qu'elle "
+                     "peut faire économiser. Chaque chiffre est la moyenne des parts des exécutions.",
+        "costs_conditions": "Une estimation, pas une économie mesurée. Le maximum que la réduction peut faire "
+                            "économiser vaut si la réduction laisse inchangés la sortie, le nombre de tours et le prompt "
+                            "fixe ; il prend les tours du modèle égaux à leur sortie (vérifié sur la facturation pour un "
+                            "modèle dans l'Étude 5 de l'article, pas pour d'autres) ; il vaut au niveau de raisonnement "
+                            "utilisé et, pour la part du coût, aux prix indiqués. La part en cache de chaque exécution s'applique "
+                            "uniformément à son entrée. Sur les exécutions où rien n'est caché, les résultats des outils "
+                            "sont déjà tels que tracetrim les envoie (JSON compact, s'il est actif).",
+        "costs_no_prices": "Aucun prix indiqué : les parts sont de l'entrée, et la sortie est montrée à part en jetons. "
+                           "Avec `AutoTrim(prices={\"input\": …, \"cached\": …, \"output\": …})`, dans "
+                           "n'importe quelle unité, le rapport donne la part du coût.",
+        "costs_prices": "prix indiqués (seuls leurs rapports comptent)",
+        "costs_none": "Aucun jeton facturé enregistré pour l'instant. Avec `AutoTrim`, appelez `usage()` une fois par "
+                      "réponse du modèle, la dernière comprise ; avec LangGraph ils sont lus dans les messages. Le proxy "
+                      "MCP ne voit pas les appels au modèle, donc cette estimation n'y est pas disponible.",
+        "costs_short": "exécutions de moins de deux tours (rien à diviser)", "costs_runs": "exécutions",
+        "costs_observed": "rien de caché", "costs_trimmed": "réduite", "costs_per_run": "Par exécution",
+        "costs_kind": "réduction", "costs_output_tokens": "jetons de sortie",
+        "costs_output_mean": "jetons de sortie, moyenne par exécution", "costs_turns_mean": "tours, moyenne par exécution",
+        "costs_measure_cost": "part du coût", "costs_measure_input": "part de l'entrée",
+        "part": {"fixed_prompt": "prompt fixe", "tool_results": "résultats des outils",
+                 "model_turns": "tours du modèle", "output": "sortie"},
         "level": {"warning": "attention", "risk": "risque", "saving": "économie", "quick-win": "gain rapide",
                   "review": "à revoir", "limit": "limite"},
     },
@@ -389,6 +466,32 @@ LABELS: dict[str, dict] = {
         "method_text": "节省和遗漏采用留一法测量：每次运行都用从其他运行学到的投影来裁剪。遗漏是指激进投影删除了该运行后来"
                        "用到的字段的调用。使用情况是一个下界：只在推理中读取的字段是看不见的。字段令牌是每个字段片段的令牌，"
                        "按调用累加。建议来自固定规则；数字见 report.json。",
+        # 1.7: where the cost of a run goes.
+        "nav_costs": "成本", "costs": "裁剪最多能节省多少",
+        "costs_ceiling": "是一次运行的成本中花在工具结果上的部分（在没有隐藏任何内容的运行上）：即裁剪对这个代理最多能节省的部分",
+        "costs_ceiling_input": "是一次运行的输入中工具结果所占的部分（在没有隐藏任何内容的运行上）：即裁剪对这个代理最多能从输入中删除的部分",
+        "costs_left": "是在已裁剪的运行上，一次运行的成本中仍花在工具结果上的部分",
+        "costs_left_input": "是在已裁剪的运行上，一次运行的输入中仍为工具结果的部分",
+        "costs_on_trimmed": "在已裁剪的运行上，工具结果",
+        "costs_sub": "根据模型在每一轮计费的令牌估算（`AutoTrim.usage`）。循环在每一轮都会重新发送整个对话，因此一轮新增的内容"
+                     "会在之后的每一轮再次计费。一次运行的输入分为固定提示（第一轮的输入，每轮都有）、模型自身的轮次（取其输出）"
+                     "和工具结果（每轮新增内容的其余部分）。裁剪只作用于工具结果：它们的占比限定了裁剪能节省的上限。"
+                     "每个数字都是各次运行占比的平均值。",
+        "costs_conditions": "这是估算，不是实测的节省。裁剪最多能节省的部分成立的前提是：裁剪不改变输出、轮数和固定提示；"
+                            "它把模型自身的轮次取为其输出（在论文研究 5 中针对一个模型用账单核对过，其他模型未核对）；"
+                            "它在所用的推理级别下成立，成本占比还取决于给定的价格。每次运行的缓存占比均匀地应用于其输入。"
+                            "在没有隐藏任何内容的运行上，工具结果已经是 tracetrim 发送的形式（如开启则为紧凑 JSON）。",
+        "costs_no_prices": "未给出价格：占比是输入的占比，输出以令牌单独显示。使用 "
+                           "`AutoTrim(prices={\"input\": …, \"cached\": …, \"output\": …})`（任意单位），报告会给出成本占比。",
+        "costs_prices": "给定的价格（只有比例有意义）",
+        "costs_none": "尚未记录计费令牌。使用 `AutoTrim` 时，对模型的每次响应（包括最后一次）调用一次 `usage()`；"
+                      "使用 LangGraph 时会从消息中读取。MCP 代理看不到对模型的调用，因此那里无法给出这个估算。",
+        "costs_short": "少于两轮的运行（无可拆分）", "costs_runs": "次运行",
+        "costs_observed": "无隐藏", "costs_trimmed": "已裁剪", "costs_per_run": "按运行",
+        "costs_kind": "裁剪", "costs_output_tokens": "输出令牌",
+        "costs_output_mean": "输出令牌，每次运行平均", "costs_turns_mean": "轮数，每次运行平均",
+        "costs_measure_cost": "成本占比", "costs_measure_input": "输入占比",
+        "part": {"fixed_prompt": "固定提示", "tool_results": "工具结果", "model_turns": "模型轮次", "output": "输出"},
         "level": {"warning": "注意", "risk": "风险", "saving": "节省", "quick-win": "快速改进", "review": "待复查",
                   "limit": "限制"},
     },
