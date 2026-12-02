@@ -19,6 +19,12 @@ conversation already running, and later calls wait for the closing; after a clos
 run, and a late `expand` is evidence of the run its result came from. Engine work (trimming, recovering, closing
 and relearning) is serialised, so no result is trimmed half with the old policy and half with the new.
 
+The billed tokens of each model response (1.7) are read from the `usage_metadata` of the AI messages in the
+graph's state, for the report's split of the cost (tracetrim.costs). A run ends with the turn that calls
+`tracetrim_done`, where the model writes its answer; the turn after "Recorded.", which shows the same answer again,
+is the closing's own and belongs to no run. A run closed from code gets its last turn from `close(..., messages=)`;
+one closed with no last turn (the pause, `flush`, `close` without the messages) saves no billed tokens.
+
 Needs `pip install "tracetrim[langgraph]"`; nothing else in tracetrim imports LangGraph.
 """
 from __future__ import annotations
@@ -36,6 +42,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import StructuredTool
 from langgraph.config import get_config
 
+from . import costs
 from .auto import DONE, DONE_REPLY, AutoTrim, Run
 from .contract import ToolCall, ToolResult
 from .engine import expand_tool, for_notice, requested_fields
@@ -110,6 +117,13 @@ class _Thread:
     closing: bool = False
     turns: dict[Any, int] = field(default_factory=dict)   # AI message -> turn, within the open run
     activity: float = field(default_factory=time.monotonic)
+    # 1.7: the AI messages whose billed tokens are recorded (in the run they belong to), and whether every response
+    # of the open run had them: a run with a response without `usage_metadata` saves none.
+    usage_seen: set = field(default_factory=set)
+    usage_ok: bool = True
+    # False until this process reads the conversation's messages, and again after a closing with no boundary in
+    # them (the pause, telemetry): the next read cannot tell earlier responses of the run from those of the old one.
+    usage_started: bool = False
 
 
 class TraceTrim:
@@ -204,17 +218,27 @@ class TraceTrim:
             if closed.last_number != before:
                 t.run = Run(last_number=closed.last_number, answered_at=closed.answered_at)
                 t.turns = {}
+                t.usage_ok = True
             t.closing = False
             self._cond.notify_all()
 
-    def _close_work(self, t: _Thread, kind: str, answer: str | None = None, relearn: bool = True) -> bool:
+    def _close_work(self, t: _Thread, kind: str, answer: str | None = None, relearn: bool = True,
+                    usage_complete: bool = False) -> bool:
         """The closing itself, once started: the run recorded under the engine lock, then the relearning outside it
         (other conversations go on being trimmed meanwhile), then the new policy installed under the lock. One
         relearning at a time. `kind`: "answer", "telemetry" (no answer) or "idle" (the pause; never raises: if the
         run cannot be recorded, its calls go on in it and the pause starts again, as in the proxy). `relearn=False`
-        leaves the relearning to the caller (the sweep: one for all the runs it closes). True if the run was
-        recorded."""
+        leaves the relearning to the caller (the sweep: one for all the runs it closes). `usage_complete`: the billed
+        tokens recorded reach the run's last turn (1.7); otherwise none is saved, so that the report never splits
+        part of a run. True if the run was recorded."""
         closed, before = t.run, t.run.last_number
+        if not (usage_complete and t.usage_ok):
+            closed.usage.clear()
+            t.usage_ok = False                   # if the run is not recorded and goes on, it stays incomplete
+        if not usage_complete:
+            # Closed with no boundary in the conversation (no tracetrim_done, no messages): responses of this run
+            # may still be unread, and the next run cannot tell them from its own (_record_usage).
+            t.usage_started = False
         try:
             with self._engine, self.auto.learner.use_run(closed):
                 if kind == "answer":
@@ -260,6 +284,7 @@ class TraceTrim:
                 self._cond.wait_for(lambda: not t.closing)
                 state_ = self._try_enter(key, t)
                 if state_ == "in":
+                    self._record_usage(t, state, call_id)
                     return t, t.run, self._turn(t, state, call_id)
             if state_ == "stale":
                 t = self._thread(key)
@@ -275,6 +300,7 @@ class TraceTrim:
             with self._cond:
                 state_ = self._try_enter(key, t)
                 if state_ == "in":
+                    self._record_usage(t, state, call_id)
                     return t, t.run, self._turn(t, state, call_id)
             if state_ == "stale":
                 t = self._thread(key)
@@ -332,30 +358,76 @@ class TraceTrim:
             except Exception as e:                    # noqa: BLE001
                 _warn(f"learning after closing idle runs failed ({type(e).__name__}); the next closing tries again")
 
-    def _closing(self, t: _Thread, kind: str, answer: str | None = None) -> None:
+    def _closing(self, t: _Thread, kind: str, answer: str | None = None, messages: Any = None,
+                 holder: str | None = None) -> None:
         """Sync: wait for the calls running, then close. A run past the pause is closed for telemetry first, as a
-        call would find it, whether or not the sweep got there before: an answer after the pause records nothing."""
+        call would find it, whether or not the sweep got there before: an answer after the pause records nothing.
+        `messages`: the conversation up to the run's last turn, whose billed tokens complete the run's (1.7)."""
         while True:
             with self._cond:
                 self._cond.wait_for(lambda: self._try_close(t))
                 idle = self._idle(t)
+                if not idle and messages is not None:
+                    self._record_usage(t, messages, holder)
             if not idle:
                 break
             self._close_work(t, "idle")
-        self._close_work(t, kind, answer)
+        self._close_work(t, kind, answer, usage_complete=messages is not None)
 
-    async def _aclosing(self, t: _Thread, kind: str, answer: str | None = None) -> None:
+    async def _aclosing(self, t: _Thread, kind: str, answer: str | None = None, messages: Any = None,
+                        holder: str | None = None) -> None:
         while True:
             with self._cond:
                 started = self._try_close(t)
                 idle = started and self._idle(t)
+                if started and not idle and messages is not None:
+                    self._record_usage(t, messages, holder)
             if started and not idle:
                 break
             if idle:
                 await _shielded(asyncio.to_thread(self._close_work, t, "idle"))
             else:
                 await asyncio.sleep(_POLL)
-        await _shielded(asyncio.to_thread(self._close_work, t, kind, answer))
+        await _shielded(asyncio.to_thread(self._close_work, t, kind, answer, True, messages is not None))
+
+    # -- billed tokens (1.7) ------------------------------------------------------------------------------------
+    def _messages(self, state: Any) -> list:
+        messages = state if isinstance(state, list) else (
+            state.get(self.messages_key) if isinstance(state, dict) else getattr(state, self.messages_key, None))
+        return messages if isinstance(messages, list) else []
+
+    def _record_usage(self, t: _Thread, state: Any, holder: str | None = None) -> None:
+        """Under `_cond`: the billed tokens (`usage_metadata`) of the AI messages of the open run not recorded yet,
+        in order. The run starts after the last closing by tracetrim_done in the conversation, and ends with the turn
+        that calls tracetrim_done, where the model writes its answer: the responses right after "Recorded." that make
+        no call show the same answer again, the closing's own turn, and belong to no run. `holder`: the call whose
+        message is being handled. When the conversation holds responses this process cannot place (met for the
+        first time, after a restart or the sweep; or after a closing with no boundary, by the pause or for telemetry),
+        earlier responses before the call's own may belong to another run: the run saves no billed tokens rather
+        than wrong ones."""
+        messages = self._messages(state)
+        start = 0
+        for i in range(len(messages) - 1, -1, -1):
+            m = messages[i]
+            if isinstance(m, ToolMessage) and m.name == DONE["name"] and m.content == DONE_REPLY:
+                start = i + 1
+                while (start < len(messages) and isinstance(messages[start], AIMessage)
+                       and not messages[start].tool_calls):
+                    start += 1
+                break
+        new = [(i, m) for i, m in enumerate(messages[start:], start)
+               if isinstance(m, AIMessage) and (m.id or ("position", i)) not in t.usage_seen]
+        if not t.usage_started:
+            t.usage_started = True
+            earlier = [m for _, m in new if not any(c.get("id") == holder for c in m.tool_calls)]
+            if holder is not None and earlier:
+                t.usage_ok = False
+        for i, m in new:
+            t.usage_seen.add(m.id or ("position", i))
+            try:
+                t.run.usage.append(costs.usage_of(m).as_list())
+            except ValueError:                   # a response without billed tokens: the run's split would be partial
+                t.usage_ok = False
 
     # -- the wrapper --------------------------------------------------------------------------------------------
     def _turn(self, t: _Thread, state: Any, call_id: str) -> int:
@@ -474,7 +546,7 @@ class TraceTrim:
                 self._refused(key)
                 return error
             try:
-                self._closing(self._thread(key), "answer", answer)
+                self._closing(self._thread(key), "answer", answer, request.state, call["id"])
             except Exception as e:                # noqa: BLE001  (a disk error: the model can try again)
                 return self._closing_failed(call, e)
             return ToolMessage(DONE_REPLY, tool_call_id=call["id"], name=call["name"])
@@ -496,7 +568,7 @@ class TraceTrim:
                 await asyncio.to_thread(self._refused, key)
                 return error
             try:
-                await self._aclosing(self._thread(key), "answer", answer)
+                await self._aclosing(self._thread(key), "answer", answer, request.state, call["id"])
             except asyncio.CancelledError:
                 raise
             except Exception as e:                # noqa: BLE001
@@ -510,20 +582,24 @@ class TraceTrim:
             self._leave(t)
 
     # -- closing from code --------------------------------------------------------------------------------------
-    def close(self, thread_id: Any, answer: str | None) -> None:
+    def close(self, thread_id: Any, answer: str | None, messages: list | None = None) -> None:
         """Close a conversation's run from code (the model did not call tracetrim_done): `answer` is its final
-        answer, or None for telemetry only. It waits for the conversation's calls running: never call it from inside
-        a tool of the same conversation."""
+        answer, or None for telemetry only. `messages` (1.7): the conversation's messages up to the final answer,
+        as the graph returns them (`out["messages"]`): their billed tokens complete the run's, for the report's
+        split of the cost; without them the run saves none. It waits for the conversation's calls running: never
+        call it from inside a tool of the same conversation."""
         with self._cond:
             if thread_id not in self._threads:
                 return                           # nothing was ever recorded for it
-        self._closing(self._thread(thread_id), "answer" if answer and answer.strip() else "telemetry", answer)
+        self._closing(self._thread(thread_id), "answer" if answer and answer.strip() else "telemetry", answer,
+                      messages)
 
-    async def aclose(self, thread_id: Any, answer: str | None) -> None:
+    async def aclose(self, thread_id: Any, answer: str | None, messages: list | None = None) -> None:
         with self._cond:
             if thread_id not in self._threads:
                 return
-        await self._aclosing(self._thread(thread_id), "answer" if answer and answer.strip() else "telemetry", answer)
+        await self._aclosing(self._thread(thread_id), "answer" if answer and answer.strip() else "telemetry", answer,
+                             messages)
 
     def flush(self) -> None:
         """On shutdown, with no call running: the open runs of every conversation are kept for telemetry, then one
@@ -536,6 +612,8 @@ class TraceTrim:
                 with self._cond:
                     self._cond.wait_for(lambda: self._try_close(t))
                 closed, before = t.run, t.run.last_number
+                closed.usage.clear()             # 1.7: an open run has not reached its last turn: no partial split
+                t.usage_ok, t.usage_started = False, False
                 try:
                     with self._engine, self.auto.learner.use_run(closed):
                         self.auto.learner.flush(relearn=False)

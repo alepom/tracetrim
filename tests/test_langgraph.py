@@ -552,3 +552,129 @@ def test_a_refused_closing_with_siblings_is_counted(tmp_path):
     graph = graph_with(tt)
     step(graph, "A", [("search_volume", {"keyword": "x"}), ("tracetrim_done", {"answer": "x"})])
     assert tt.auto.learner.state["refused_closings"] == 1
+
+
+# ---------------------------------------------------------------- 1.7: the billed tokens of each turn
+
+def u(i, c, o):
+    return {"input_tokens": i, "output_tokens": o, "total_tokens": i + o, "input_token_details": {"cache_read": c}}
+
+
+def billed(thread, calls, usage, n=[0]):              # noqa: B006 - a counter for unique ids
+    n[0] += 1
+    m = message(f"{thread}{n[0]}", calls)
+    return m.model_copy(update={"usage_metadata": usage, "id": f"ai-{thread}-{n[0]}"})
+
+
+def runs_usage(workdir):
+    return {k: v.get("usage") for k, v in json.loads((workdir / "savings.json").read_text())["runs"].items()}
+
+
+def memory_graph(tt):
+    from langgraph.checkpoint.memory import MemorySaver
+    g = StateGraph(MessagesState)
+    g.add_node("tools", ToolNode([search_volume, *tt.tools], wrap_tool_call=tt.wrap_tool_call,
+                                 awrap_tool_call=tt.awrap_tool_call))
+    g.add_edge(START, "tools")
+    g.add_edge("tools", END)
+    return g.compile(checkpointer=MemorySaver())
+
+
+def send(graph, thread, messages):
+    return graph.invoke({"messages": messages}, config={"configurable": {"thread_id": thread}})["messages"]
+
+
+def test_the_usage_of_each_ai_message_is_saved_with_its_run(tmp_path):
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = graph_for(tt)
+    for g in (graph.invoke,):
+        g({"messages": [billed("A", [("search_volume", {"keyword": "a"})], u(1000, 0, 50))]},
+          config={"configurable": {"thread_id": "A"}})
+        g({"messages": [billed("A", [("tracetrim_done", {"answer": "a has 1600"})], u(1850, 1000, 30))]},
+          config={"configurable": {"thread_id": "A"}})
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1850, 1000, 30]]}
+
+
+def test_in_a_conversation_the_turn_after_recorded_belongs_to_no_run(tmp_path):
+    """With a checkpointer the state holds the whole conversation: each run takes its own responses, and the one
+    that shows the answer again after "Recorded." is the closing's own turn."""
+    from langchain_core.messages import HumanMessage
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = memory_graph(tt)
+    send(graph, "A", [HumanMessage("volume of a?"), billed("A", [("search_volume", {"keyword": "a"})], u(1000, 0, 50))])
+    send(graph, "A", [billed("A", [("tracetrim_done", {"answer": "a has 1600"})], u(1850, 0, 30))])
+    send(graph, "A", [AIMessage("a has 1600", id="shown", usage_metadata=u(1900, 0, 10)), HumanMessage("and b?"),
+                      billed("A", [("search_volume", {"keyword": "b"})], u(2000, 1024, 40))])
+    send(graph, "A", [billed("A", [("tracetrim_done", {"answer": "b has 1600"})], u(2900, 1024, 20))])
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1850, 0, 30]],
+                                    "run-0002": [[2000, 1024, 40], [2900, 1024, 20]]}
+
+
+def test_close_with_the_messages_takes_the_final_answer_too(tmp_path):
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = memory_graph(tt)
+    out = send(graph, "A", [billed("A", [("search_volume", {"keyword": "a"})], u(1000, 0, 50))])
+    final = AIMessage("a has 1600", id="final", usage_metadata=u(1700, 0, 25))
+    tt.close("A", "a has 1600", messages=out + [final])
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1700, 0, 25]]}
+
+
+def test_a_run_without_its_last_turn_saves_no_usage(tmp_path):
+    """close without the messages, flush, a response without usage_metadata: no partial split."""
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = graph_for(tt)
+    for thread in ("A", "B"):
+        graph.invoke({"messages": [billed(thread, [("search_volume", {"keyword": "a"})], u(1000, 0, 50))]},
+                     config={"configurable": {"thread_id": thread}})
+    tt.close("A", "a has 1600")
+    tt.flush()
+    graph.invoke({"messages": [message("C", [("search_volume", {"keyword": "c"})])]},     # no usage_metadata
+                 config={"configurable": {"thread_id": "C"}})
+    graph.invoke({"messages": [billed("C", [("tracetrim_done", {"answer": "c has 1600"})], u(1500, 0, 20))]},
+                 config={"configurable": {"thread_id": "C"}})
+    assert set(runs_usage(tmp_path).values()) == {None}
+
+
+def test_after_a_closing_with_no_boundary_unplaced_responses_drop_the_runs_usage(tmp_path):
+    """A run closed for telemetry leaves its last responses unread: the next run cannot tell them from its own."""
+    from langchain_core.messages import HumanMessage
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = memory_graph(tt)
+    send(graph, "A", [billed("A", [("search_volume", {"keyword": "a"})], u(1000, 0, 50))])
+    tt.close("A", None)
+    send(graph, "A", [AIMessage("a has 1600", id="unread", usage_metadata=u(1900, 0, 10)), HumanMessage("and b?"),
+                      billed("A", [("search_volume", {"keyword": "b"})], u(2000, 0, 40))])
+    send(graph, "A", [billed("A", [("tracetrim_done", {"answer": "b has 1600"})], u(2900, 0, 20))])
+    # and the run after it, closed by tracetrim_done, is placed again
+    send(graph, "A", [HumanMessage("and c?"), billed("A", [("search_volume", {"keyword": "c"})], u(3000, 0, 40))])
+    send(graph, "A", [billed("A", [("tracetrim_done", {"answer": "c has 1600"})], u(3900, 0, 20))])
+    got = runs_usage(tmp_path)
+    assert list(got.values()) == [None, None, [[3000, 0, 40], [3900, 0, 20]]]
+
+
+def test_the_async_path_saves_the_usage_too(tmp_path):
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = graph_for(tt)
+
+    async def go():
+        for calls, usage in (([("search_volume", {"keyword": "a"})], u(1000, 0, 50)),
+                             ([("tracetrim_done", {"answer": "a has 1600"})], u(1850, 0, 30))):
+            await graph.ainvoke({"messages": [billed("A", calls, usage)]}, config={"configurable": {"thread_id": "A"}})
+        msgs = [billed("B", [("search_volume", {"keyword": "b"})], u(900, 0, 10))]
+        out = await graph.ainvoke({"messages": msgs}, config={"configurable": {"thread_id": "B"}})
+        await tt.aclose("B", "b", messages=out["messages"] + [AIMessage("b", id="fb", usage_metadata=u(990, 0, 5))])
+
+    asyncio.run(go())
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1850, 0, 30]], "run-0002": [[900, 0, 10], [990, 0, 5]]}
+
+
+def test_the_report_splits_the_cost_of_langgraph_runs(tmp_path):
+    tt = TraceTrim(tmp_path, min_runs=3, prices={"input": 1, "cached": 0.1, "output": 8})
+    graph = graph_for(tt)
+    for i, thread in enumerate(("A", "B")):
+        graph.invoke({"messages": [billed(thread, [("search_volume", {"keyword": "a"})], u(1000, 0, 50))]},
+                     config={"configurable": {"thread_id": thread}})
+        graph.invoke({"messages": [billed(thread, [("tracetrim_done", {"answer": "a has 1600"})], u(1600 + i, 0, 30))]},
+                     config={"configurable": {"thread_id": thread}})
+    c = json.loads((tmp_path / "report.json").read_text())["costs"]
+    assert c["measure"] == "cost_share" and c["observed"]["runs"] == 2

@@ -83,9 +83,13 @@ def usage_of(response_usage=None, *, input_tokens=None, output_tokens=None, cach
             u = inner
             break
     if _get(u, "prompt_token_count") is not None:                         # Gemini
+        # As langchain-google-genai reads it: the prompt of server-side tools is input too; a cached count above
+        # the prompt (it happens with grounding) cannot be trusted and is dropped.
+        prompt = _int(_get(u, "prompt_token_count"))
         out = _int(_get(u, "candidates_token_count")) + _int(_get(u, "thoughts_token_count"))
-        return usage_of(input_tokens=_get(u, "prompt_token_count"), output_tokens=out,
-                        cached_tokens=_get(u, "cached_content_token_count", default=0))
+        cached = _int(_get(u, "cached_content_token_count"))
+        return usage_of(input_tokens=prompt + _int(_get(u, "tool_use_prompt_token_count")), output_tokens=out,
+                        cached_tokens=0 if cached > prompt else cached)
     if _get(u, "cache_read_input_tokens") is not None or _get(u, "cache_creation_input_tokens") is not None:
         read = _int(_get(u, "cache_read_input_tokens"))                    # Anthropic
         created = _int(_get(u, "cache_creation_input_tokens"))

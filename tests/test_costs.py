@@ -39,6 +39,11 @@ def test_gemini_output_includes_the_thoughts():
     u = NS(prompt_token_count=3000, cached_content_token_count=None, candidates_token_count=90, thoughts_token_count=400)
     assert usage_of(u) == Usage(3000, 0, 490)
     assert usage_of(NS(usage_metadata=u)) == Usage(3000, 0, 490)
+    # as langchain-google-genai: server-side tools' prompt is input; a cached count above the prompt is dropped
+    assert usage_of({"prompt_token_count": 3000, "tool_use_prompt_token_count": 200, "candidates_token_count": 10,
+                     "cached_content_token_count": 2048}) == Usage(3200, 2048, 10)
+    assert usage_of({"prompt_token_count": 100, "candidates_token_count": 10,
+                     "cached_content_token_count": 900}) == Usage(100, 0, 10)
 
 
 def test_langchain_usage_metadata():
