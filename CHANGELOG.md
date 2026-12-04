@@ -6,7 +6,8 @@ later versions add ways to use the library, and were checked end to end, not eva
 
 ## 1.7.0
 
-How much trimming can save at most, in the report. **Nothing the model receives changes.**
+How much trimming can save at most, in the report. **Nothing the model receives changes.** Not archived on
+Zenodo: no new study; the archive of the paper, version 5, is 1.6.1.
 
 - **The report's new section, *How much trimming can save at most*.** Trimming only touches tool results, so what
   it can save depends on how much they weigh in the cost of a run (in the paper, version 5, an estimated 40% with
