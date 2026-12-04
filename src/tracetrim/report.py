@@ -545,6 +545,11 @@ L = {
         "Nessun token fatturato registrato finora. Con `AutoTrim`, chiama `usage()` una volta per ogni risposta del "
         "modello, compresa l'ultima; con LangGraph si leggono dai messaggi. Il proxy MCP non vede le chiamate al "
         "modello, quindi lì questa stima non è disponibile."),
+    "costs_inconsistent": (
+        "runs left out: their model's turns weigh more than what the turns added (reasoning billed but not sent back, "
+        "or a shortened conversation), so the split does not hold for them",
+        "esecuzioni escluse: i turni del modello pesano più di ciò che i turni hanno aggiunto (ragionamento fatturato "
+        "ma non rimandato, o conversazione accorciata), quindi la ripartizione per loro non vale"),
     "costs_short": ("runs with fewer than two turns (nothing to split)",
                     "esecuzioni con meno di due turni (niente da dividere)"),
     "costs_runs": ("runs", "esecuzioni"),
@@ -846,9 +851,12 @@ def _costs_html(d: dict) -> str:
         return ""
     head = f'<h2>{_t("costs")}</h2>'
     if not c["runs"]:
-        note = f'<p class="method">{_tmd("costs_none")}</p>'
+        # No run to split: say why, and only say that no tokens were recorded when none were (REVISIONE-17).
+        note = "" if c["runs_with_usage"] else f'<p class="method">{_tmd("costs_none")}</p>'
         if c["runs_too_short"]:
             note += f'<p class="method">{_t("costs_short")}: {c["runs_too_short"]}</p>'
+        if c.get("runs_inconsistent"):
+            note += f'<p class="method">{_t("costs_inconsistent")}: {c["runs_inconsistent"]}</p>'
         return head + note
     cost = c["measure"] == "cost_share"
     parts = c["parts"]
@@ -870,6 +878,8 @@ def _costs_html(d: dict) -> str:
                      f'({trm["runs"]} {_t("costs_runs")})')
     if c["runs_too_short"]:
         lines.append(f'{_t("costs_short")}: {c["runs_too_short"]}')
+    if c.get("runs_inconsistent"):
+        lines.append(f'{_t("costs_inconsistent")}: {c["runs_inconsistent"]}')
     aria = html.escape(", ".join(f"{L['part'][p][0]} {share[p]:.0%}" for p in parts), quote=True)
     hero = (f'<div class="card hero"><div class="label">{_t("costs_measure_cost" if cost else "costs_measure_input")}'
             f'</div><div class="hv">{pc(share["tool_results"])}</div><div class="hk">{_t(key)}</div>'

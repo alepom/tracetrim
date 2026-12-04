@@ -174,10 +174,11 @@ def summary(runs: dict, prices: dict | None = None) -> dict:
     """The report's section, from the runs of savings.json (`{"run-0001": {"tools": …, "usage": [[…], …]}, …}`):
     the split of every run with billed tokens, and the mean of the shares over the runs with nothing hidden (the most
     trimming can save) and over the trimmed ones (what is left). The mean of the runs' shares, as in the paper.
-    Measure: the cost with `prices`, the input without them."""
+    Measure: the cost with `prices`, the input without them. A run whose tool results come out negative (its model
+    turns weigh more than what its turns added) breaks the split's assumption: it is counted apart, not averaged."""
     measure = "cost_share" if prices else "input_share"
     parts = PARTS if prices else PARTS[:3]
-    rows, short = [], 0
+    rows, short, inconsistent = [], 0, 0
     for run, entry in sorted(runs.items()):
         usage = entry.get("usage") or []
         if not usage:
@@ -185,6 +186,11 @@ def summary(runs: dict, prices: dict | None = None) -> dict:
         s = shares(usage, prices)
         if s is None or s.get(measure) is None:
             short += 1                    # one turn, or nothing billed: nothing to split
+            continue
+        if s["tokens"]["tool_results"] < 0:
+            # The model's turns weigh more than what the turns added: the split's assumption does not hold (reasoning
+            # billed as output but not sent back, or a conversation shortened). Left out of the means (REVISIONE-17).
+            inconsistent += 1
             continue
         rows.append({"run": run, "trimmed": trimmed(entry), "turns": s["turns"], "tokens": s["tokens"],
                      "billed_input": s["billed_input"], "output_tokens": s["tokens"]["output"], "share": s[measure]})
@@ -197,6 +203,7 @@ def summary(runs: dict, prices: dict | None = None) -> dict:
                 "output_tokens": sum(r["output_tokens"] for r in group) / len(group)}
 
     return {"measure": measure, "parts": list(parts), "prices": prices,
-            "runs_with_usage": len(rows) + short, "runs_too_short": short, "runs_total": len(runs),
+            "runs_with_usage": len(rows) + short + inconsistent, "runs_too_short": short,
+            "runs_inconsistent": inconsistent, "runs_total": len(runs),
             "observed": mean([r for r in rows if not r["trimmed"]]), "trimmed": mean([r for r in rows if r["trimmed"]]),
             "runs": rows}

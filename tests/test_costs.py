@@ -274,3 +274,42 @@ def test_without_usage_the_section_says_how_to_get_it(tmp_path):
 def test_every_part_has_a_name_in_every_language(lang):
     from tracetrim import i18n
     assert all(i18n.label("part", lang, p) for p in PARTS)
+
+
+def test_a_run_with_no_tool_call_leaves_no_usage_to_the_next_one(tmp_path):
+    """REVISIONE-17: a run whose model answered without calling a tool is not recorded; its billed tokens stayed in
+    memory and became the first turns of the next run, whose split was then wrong."""
+    tt = AutoTrim(tmp_path, min_runs=3)
+    tt.usage(input_tokens=800, output_tokens=40)                     # answered at once, no tool
+    tt.done("nothing to look up")
+    tt.usage(input_tokens=1000, output_tokens=50)
+    tt.output("search_volume", {"keywords": ["spa weekend"]}, PAYLOAD)
+    tt.usage(input_tokens=1200, output_tokens=20)
+    tt.done("1600")
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1200, 0, 20]]}
+
+
+def test_a_run_whose_model_turns_outweigh_what_was_added_is_left_out():
+    """REVISIONE-17: when the model's turns weigh more than what the turns added (reasoning billed as output but not
+    sent back, or a shortened conversation), the run's tool results come out negative: it entered the means and
+    lowered the ceiling. It is now counted apart."""
+    from tracetrim.costs import summary
+    broken = [[1000, 0, 600], [1100, 0, 10]]                        # added 100, the model's turn 600
+    assert split(broken)["tool_results"] < 0
+    s = summary({"run-0001": entry(TURNS), "run-0002": entry(broken)})
+    assert [r["run"] for r in s["runs"]] == ["run-0001"]
+    assert (s["runs_with_usage"], s["runs_inconsistent"], s["runs_too_short"]) == (2, 1, 0)
+    assert s["observed"]["share"]["tool_results"] == pytest.approx(shares(TURNS)["input_share"]["tool_results"])
+
+
+def test_the_report_says_why_no_run_could_be_split(tmp_path):
+    """REVISIONE-17: with billed tokens recorded but no run to split, the section said none were recorded."""
+    tt = AutoTrim(tmp_path, min_runs=3)
+    tt.usage(input_tokens=1000, output_tokens=600)
+    tt.output("search_volume", {"keywords": ["spa weekend"]}, PAYLOAD)
+    tt.usage(input_tokens=1100, output_tokens=10)
+    tt.done("1600")
+    report = json.loads((tmp_path / "report.json").read_text())
+    page = (tmp_path / "report.html").read_text()
+    assert report["costs"]["runs"] == [] and report["costs"]["runs_inconsistent"] == 1
+    assert "No billed tokens recorded yet" not in page and "runs left out" in page and "esecuzioni escluse" in page

@@ -685,3 +685,17 @@ def test_close_takes_the_messages_by_keyword():
     import inspect
     for f in (TraceTrim.close, TraceTrim.aclose):
         assert list(inspect.signature(f).parameters)[1:4] == ["thread_id", "answer", "messages"]
+
+
+def test_a_run_with_no_tool_call_leaves_no_usage_to_the_next_one(tmp_path):
+    """REVISIONE-17: the model called only tracetrim_done; the run is not recorded, and the response's billed tokens
+    became the first turn of the next run."""
+    tt = TraceTrim(tmp_path, min_runs=3)
+    graph = graph_for(tt)
+    cfg = {"configurable": {"thread_id": "A"}}
+    graph.invoke({"messages": [billed("A", [("tracetrim_done", {"answer": "nothing to look up"})], u(800, 0, 40))]},
+                 config=cfg)
+    graph.invoke({"messages": [billed("A", [("search_volume", {"keyword": "a"})], u(1000, 0, 50))]}, config=cfg)
+    graph.invoke({"messages": [billed("A", [("tracetrim_done", {"answer": "a has 1600"})], u(1850, 0, 30))]},
+                 config=cfg)
+    assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1850, 0, 30]]}

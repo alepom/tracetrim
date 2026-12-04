@@ -75,7 +75,11 @@ It is an estimate, not a measured saving, and the report says so next to it:
 - on runs with nothing hidden, the tool results are already as tracetrim sends them (compact JSON, if on): the share
   is of what removing fields can still touch.
 
-**No partial split.** A run with fewer than two turns has nothing to split and is only counted. With LangGraph, a run
+**No partial split.** A run with fewer than two turns has nothing to split and is only counted. So is a run whose
+tool results come out negative, because its model's turns weigh more than what its turns added: the assumption does
+not hold there (reasoning billed as output but not sent back, or a conversation shortened along the way), and the
+report counts it apart rather than averaging it. A run with no tool call is not recorded, and its billed tokens are
+dropped. With LangGraph, a run
 closed without its last turn (the pause of `idle_seconds`, `flush`, `close` without the messages), one with a
 response that has no `usage_metadata`, and one whose earlier responses cannot be told from another run's (a
 conversation met for the first time by this process, or resumed after a closing with no boundary in it) save no
@@ -87,5 +91,6 @@ billed tokens rather than wrong ones.
   turn, in order. A key added to the format: earlier readers ignore it.
 - `report.json` (`tracetrim/report@1`): the key `costs`, with `measure` (`"cost_share"` or `"input_share"`),
   `parts`, `prices`, `observed` and `trimmed` (each `null` or `{runs, share, turns, output_tokens}`, means over the
-  runs), `runs` (one row per run with billed tokens), `runs_with_usage`, `runs_too_short`, `runs_total`.
+  runs), `runs` (one row per run split), `runs_with_usage`, `runs_too_short`,
+  `runs_inconsistent`, `runs_total`.
 - The report's section *How much trimming can save at most*, in the five languages of the report.

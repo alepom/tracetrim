@@ -199,6 +199,9 @@ LABELS: dict[str, dict] = {
         "costs_none": "Aún no hay tokens facturados registrados. Con `AutoTrim`, llama a `usage()` una vez por cada "
                       "respuesta del modelo, la última incluida; con LangGraph se leen de los mensajes. El proxy MCP no "
                       "ve las llamadas al modelo, así que allí esta estimación no está disponible.",
+        "costs_inconsistent": "ejecuciones excluidas: los turnos del modelo pesan más que lo que añadieron los turnos "
+                              "(razonamiento facturado pero no reenviado, o conversación acortada), así que la división "
+                              "no vale para ellas",
         "costs_short": "ejecuciones con menos de dos turnos (nada que dividir)", "costs_runs": "ejecuciones",
         "costs_observed": "nada oculto", "costs_trimmed": "recortada", "costs_per_run": "Por ejecución",
         "costs_kind": "recorte", "costs_output_tokens": "tokens de salida",
@@ -363,6 +366,9 @@ LABELS: dict[str, dict] = {
         "costs_none": "Aucun jeton facturé enregistré pour l'instant. Avec `AutoTrim`, appelez `usage()` une fois par "
                       "réponse du modèle, la dernière comprise ; avec LangGraph ils sont lus dans les messages. Le proxy "
                       "MCP ne voit pas les appels au modèle, donc cette estimation n'y est pas disponible.",
+        "costs_inconsistent": "exécutions écartées : les tours du modèle pèsent plus que ce que les tours ont ajouté "
+                              "(raisonnement facturé mais non renvoyé, ou conversation raccourcie), donc la répartition "
+                              "ne tient pas pour elles",
         "costs_short": "exécutions de moins de deux tours (rien à diviser)", "costs_runs": "exécutions",
         "costs_observed": "rien de caché", "costs_trimmed": "réduite", "costs_per_run": "Par exécution",
         "costs_kind": "réduction", "costs_output_tokens": "jetons de sortie",
@@ -486,6 +492,7 @@ LABELS: dict[str, dict] = {
         "costs_prices": "给定的价格（只有比例有意义）",
         "costs_none": "尚未记录计费令牌。使用 `AutoTrim` 时，对模型的每次响应（包括最后一次）调用一次 `usage()`；"
                       "使用 LangGraph 时会从消息中读取。MCP 代理看不到对模型的调用，因此那里无法给出这个估算。",
+        "costs_inconsistent": "被排除的运行：模型轮次的令牌多于各轮新增的内容（推理已计费但未回传，或对话被缩短），因此拆分对它们不成立",
         "costs_short": "少于两轮的运行（无可拆分）", "costs_runs": "次运行",
         "costs_observed": "无隐藏", "costs_trimmed": "已裁剪", "costs_per_run": "按运行",
         "costs_kind": "裁剪", "costs_output_tokens": "输出令牌",

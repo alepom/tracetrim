@@ -638,6 +638,9 @@ class Learner:
         self.finish_pending()
         with self.lock:
             if not self.events:
+                # Nothing to record: no tool call since the last closing. A run with no tool call is not recorded, so
+                # the billed tokens given for it are dropped: kept, they would open the next run's split (1.7).
+                self.run.usage = []
                 return None
             if self.durable_closes:
                 return self._durable_done(answer)
