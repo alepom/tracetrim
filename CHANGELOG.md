@@ -14,8 +14,10 @@ How much trimming can save at most, in the report. **Nothing the model receives 
   the report splits each run into fixed prompt, tool results, the model's own turns and output, with the method of
   Study 5, and gives the share of tool results: on runs with nothing hidden, the most trimming can save; on trimmed
   runs, what is left; with the conditions under which it holds, and a table per run. Shares of the cost with prices,
-  of the input without. On the traces of Study 5 the library gives exactly the paper's shares
-  (`experiments/v17/ceiling_check.py`). In the five languages of the report. [docs/costs.md](docs/costs.md).
+  of the input without. A run whose tool results come out negative, where the model's turns weigh more than what
+  the turns added, is counted apart and left out of the means. On the traces of Study 5 the library gives exactly
+  the paper's shares (`experiments/v17/ceiling_check.py`). In the five languages of the report.
+  [docs/costs.md](docs/costs.md).
 - **`AutoTrim.usage(...)`** takes one model response's usage, as OpenAI (Responses and Chat Completions), Anthropic,
   Gemini or LangChain return it, or the numbers; call it for every response, the last one included, before `done`.
   **`AutoTrim(..., prices={"input", "cached", "output"})`**, optional, in any unit.
