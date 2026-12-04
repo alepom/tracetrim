@@ -699,3 +699,50 @@ def test_a_run_with_no_tool_call_leaves_no_usage_to_the_next_one(tmp_path):
     graph.invoke({"messages": [billed("A", [("tracetrim_done", {"answer": "a has 1600"})], u(1850, 0, 30))]},
                  config=cfg)
     assert runs_usage(tmp_path) == {"run-0001": [[1000, 0, 50], [1850, 0, 30]]}
+
+
+def no_id(call, usage, mid=None):
+    """An AI message as a hand-built state may hold it: with no id unless given."""
+    return AIMessage(content="", id=mid, usage_metadata=usage,
+                     tool_calls=[{"name": "search_volume", "args": {"keyword": call}, "id": call}])
+
+
+def result(call):
+    return ToolMessage("{}", tool_call_id=call, name="search_volume")
+
+
+@pytest.mark.parametrize("with_ids", [False, True])
+@pytest.mark.parametrize("reshape", ["shorter", "same length"])
+def test_a_rewritten_history_with_messages_without_id_drops_the_runs_usage(tmp_path, with_ids, reshape):
+    """REVISIONE-17, minor 7: an AI message without an id is known by its position. When a reducer trims the history
+    (shorter, or kept at the same length by dropping the oldest messages), a new response may sit where an old one
+    was and was skipped in silence. The run now saves no billed tokens; with ids nothing changes."""
+    tt = TraceTrim(tmp_path, min_runs=3)
+    t = tt._thread("A")
+    mid = (lambda x: x) if with_ids else (lambda x: None)
+    a1, a2, a3 = (no_id(c, u(i, 0, o), mid(f"m-{c}")) for c, i, o in (("a", 1000, 50), ("b", 1200, 40), ("c", 1400, 30)))
+    later = [a3] if reshape == "shorter" else [a2, result("b"), a3]
+    with tt._cond:
+        tt._record_usage(t, [a1], "a")
+        tt._record_usage(t, [a1, result("a"), a2], "b")
+        tt._record_usage(t, later, "c")
+    if with_ids:
+        assert t.usage_ok and t.run.usage == [[1000, 0, 50], [1200, 0, 40], [1400, 0, 30]]
+    else:
+        assert not t.usage_ok
+
+
+def test_after_a_rewritten_history_positions_count_again_from_the_new_one(tmp_path):
+    """The next run is placed again: a response at a position read before the rewrite is a new one."""
+    from tracetrim.auto import Run
+    tt = TraceTrim(tmp_path, min_runs=3)
+    t = tt._thread("A")
+    a1, a2, a3, a4 = (no_id(c, u(i, 0, 10)) for c, i in (("a", 1000), ("b", 1200), ("c", 1400), ("d", 1600)))
+    with tt._cond:
+        tt._record_usage(t, [a1], "a")
+        tt._record_usage(t, [a1, result("a"), a2], "b")
+        tt._record_usage(t, [a3], "c")                                     # the history was cut
+        assert not t.usage_ok
+        t.run, t.usage_ok = Run(), True                                    # a new run, as after a closing
+        tt._record_usage(t, [a3, result("c"), a4], "d")                    # a4 sits where a2 was
+    assert t.usage_ok and t.run.usage == [[1600, 0, 10]]

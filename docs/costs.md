@@ -67,8 +67,9 @@ It is an estimate, not a measured saving, and the report says so next to it:
 
 - it is the most trimming can save **if trimming leaves the output, the number of turns and the fixed prompt as they
   are**. When the model has to ask for hidden fields back, the turns grow, and the share of tool results on trimmed
-  runs can even be higher than before: in the study, with `gpt-5.6-terra` it went from 40% (complete outputs) to 28%
-  (trimmed), with `gemini-3.8-flash` from 20% to 25% with text previews and 19% with the notice inside the JSON;
+  runs need not fall: in the study, with `gpt-5.6-terra` it went from 40% (complete outputs) to 28% (trimmed), while
+  with `gemini-3.8-flash`, which took more turns, it went from 20% to 25% with text previews and to 19% with the
+  notice inside the JSON;
 - it takes the model's own turns as equal to their output, an assumption checked against billing for one model in
   Study 5, not for others;
 - it holds at the reasoning level used and, for the share of the cost, at the prices given;
@@ -79,11 +80,10 @@ It is an estimate, not a measured saving, and the report says so next to it:
 tool results come out negative, because its model's turns weigh more than what its turns added: the assumption does
 not hold there (reasoning billed as output but not sent back, or a conversation shortened along the way), and the
 report counts it apart rather than averaging it. A run with no tool call is not recorded, and its billed tokens are
-dropped. With LangGraph, a run
-closed without its last turn (the pause of `idle_seconds`, `flush`, `close` without the messages), one with a
-response that has no `usage_metadata`, and one whose earlier responses cannot be told from another run's (a
-conversation met for the first time by this process, or resumed after a closing with no boundary in it) save no
-billed tokens rather than wrong ones.
+dropped. With LangGraph, a run closed without its last turn (the pause of `idle_seconds`, `flush`, `close` without
+the messages), one with a response that has no `usage_metadata`, and one whose responses cannot be told from another
+run's (a conversation met for the first time by this process, resumed after a closing with no boundary in it, or
+whose history was trimmed while its AI messages have no id) save no billed tokens rather than wrong ones.
 
 ## Where it is kept
 

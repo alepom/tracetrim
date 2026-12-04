@@ -67,7 +67,7 @@ def usage_of(response_usage=None, *, input_tokens=None, output_tokens=None, cach
     - Gemini: `prompt_token_count`, `cached_content_token_count`, `candidates_token_count` + `thoughts_token_count`;
     - LangChain `usage_metadata`: `input_tokens`, `output_tokens`, `input_token_details.cache_read`.
 
-    A response object can be passed too: its `usage`, `usage_metadata` or `response_metadata.token_usage` is used."""
+    A response object can be passed too: its `usage` or `usage_metadata` is used."""
     if response_usage is None:
         if input_tokens is None or output_tokens is None:
             raise ValueError("usage: give the provider's usage, or input_tokens and output_tokens")

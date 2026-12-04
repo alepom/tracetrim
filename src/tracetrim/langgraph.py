@@ -121,6 +121,8 @@ class _Thread:
     # of the open run had them: a run with a response without `usage_metadata` saves none.
     usage_seen: set = field(default_factory=set)
     usage_ok: bool = True
+    # An AI message without an id is known by its position: the message read at each such position.
+    usage_positions: dict[int, Any] = field(default_factory=dict)
     # False until this process reads the conversation's messages, and again after a closing with no boundary in
     # them (the pause, telemetry): the next read cannot tell earlier responses of the run from those of the old one.
     usage_started: bool = False
@@ -415,6 +417,14 @@ class TraceTrim:
                        and not messages[start].tool_calls):
                     start += 1
                 break
+        # A position holds only while the conversation only grows. If a message read at a position is no longer
+        # there (a reducer trimmed or rewrote the history), a new response may sit where an old one was and would be
+        # skipped in silence: the run saves no billed tokens, and positions count again from this list. Models
+        # through LangChain always give their messages an id (REVISIONE-17, minor 7).
+        if any(p >= len(messages) or messages[p] != m for p, m in t.usage_positions.items()):
+            t.usage_ok = False
+            t.usage_seen = {k for k in t.usage_seen if not (isinstance(k, tuple) and k[0] == "position")}
+            t.usage_positions.clear()
         new = [(i, m) for i, m in enumerate(messages[start:], start)
                if isinstance(m, AIMessage) and (m.id or ("position", i)) not in t.usage_seen]
         if not t.usage_started:
@@ -424,6 +434,8 @@ class TraceTrim:
                 t.usage_ok = False
         for i, m in new:
             t.usage_seen.add(m.id or ("position", i))
+            if not m.id:
+                t.usage_positions[i] = m
             try:
                 t.run.usage.append(costs.usage_of(m).as_list())
             except ValueError:                   # a response without billed tokens: the run's split would be partial
