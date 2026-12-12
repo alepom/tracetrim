@@ -326,8 +326,16 @@ class Learner:
         # A run on disk that no report covers yet: marked pending in the same write that records the run, replayed
         # from the journal of an interrupted closing, or taken in by `_realign`; or a change of the evidence that
         # `tracetrim promotions` left to the proxy (store.CHANGED).
+        # 1.8 (review): the option turned on over a config learned without it: relearned at start.
+        behind_option = False
+        if self.keep_foreign_text:
+            try:
+                cfg = json.loads(store.read_text(self.dir / "report.config.json") or "{}")
+                behind_option = bool(cfg.get("auto", {}).get("applied")) and cfg.get("keep_foreign_text") is not True
+            except ValueError:
+                behind_option = False
         self.needs_relearn = bool(recovered or behind or self.state.get("report_pending")
-                                  or marked or behind_config)
+                                  or marked or behind_config or behind_option)
         self._owed = int(self.needs_relearn)
         if self.needs_relearn and relearn_at_start:
             self.relearn()

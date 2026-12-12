@@ -127,12 +127,11 @@ def removal(projection, trimmed=None, kept: dict[str, set[str]] | None = None) -
 
 def run(trace, removed: Callable[[str, str], bool], count) -> dict:
     """One run: the answer's language, the language of the tools' free texts, and the free-text fields removed while
-    written in another language than the answer, keyed `tool:path`, with their values and tokens. Paths and counts
-    only, never a value."""
-    text = answer_text(trace)
-    answer = detect(text)
-    field_langs = defaultdict(list)          # tool:path -> languages of its free-text values
-    free_values = defaultdict(list)          # tool:path -> tokens of each of its free-text values
+    written in another language than the answer, keyed `(tool, path)`, with their values and tokens. Paths and counts
+    only, never a value. (A pair, not a string: a tool name or a path may hold any character, `:` included.)"""
+    answer = detect(answer_text(trace))
+    field_langs = defaultdict(list)          # (tool, path) -> languages of its free-text values
+    free_values = defaultdict(list)          # (tool, path) -> tokens of each of its free-text values
     all_langs = []
     removed_fields = set()
     removed_tokens = 0
@@ -143,7 +142,7 @@ def run(trace, removed: Callable[[str, str], bool], count) -> dict:
         if not isinstance(p, (dict, list)):
             continue
         for path, v in leaves(p):
-            key = f"{e.tool}:{path}"
+            key = (e.tool, path)
             if removed(e.tool, path):
                 removed_fields.add(key)
                 removed_tokens += count(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))
@@ -156,7 +155,10 @@ def run(trace, removed: Callable[[str, str], bool], count) -> dict:
     lang_of = {k: _majority(field_langs[k])[0] for k in free_values if k in removed_fields}
     foreign = {k: {"language": lang, "values": len(free_values[k]), "tokens": sum(free_values[k])}
                for k, lang in sorted(lang_of.items()) if answer and lang and lang != answer}
-    return {"answered": bool(text.strip()), "answer_language": answer, "tools_language": tools_lang,
+    # A run with an answer: any final message, even one with no text to judge (a JSON of numbers), as learning counts
+    # it (REVISIONE-18, minor 6); its language is then undetermined.
+    answered = any(e.kind == "message" and (e.text or "").strip() for e in trace.events)
+    return {"answered": answered, "answer_language": answer, "tools_language": tools_lang,
             "tools_language_share": share,
             "removed_tokens": removed_tokens, "foreign_removed_fields": foreign}
 
@@ -168,9 +170,8 @@ def summarise(traces, removed: Callable[[str, str], bool], count) -> dict:
     runs = [r for r in (run(t, removed, count) for t in traces) if r["answered"]]
     fields: dict[str, dict] = {}
     for r in runs:
-        for key, f in r["foreign_removed_fields"].items():
-            tool, path = key.split(":", 1)
-            e = fields.setdefault(key, {"tool": tool, "field": path, "languages": Counter(), "runs": 0,
+        for (tool, path), f in r["foreign_removed_fields"].items():
+            e = fields.setdefault((tool, path), {"tool": tool, "field": path, "languages": Counter(), "runs": 0,
                                         "values": 0, "tokens": 0})
             e["languages"][f["language"]] += 1
             e["runs"] += 1

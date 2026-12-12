@@ -340,12 +340,22 @@ def cmd_promotions(a):
                     saved = (report.get("adaptive") or {}).get("settings") or {}
                     known = {f.name for f in fields(Adaptive)}
                     adaptive = Adaptive(**{k: v for k, v in saved.items() if k in known})
-                    Learner(work, config.get("auto", {}).get("min_runs", 5), adaptive=adaptive,
-                            protect_ids=config.get("auto", {}).get("protect_ids", "all"),
-                            learning=config.get("auto", {}).get("learning", "1.1"),
-                            compact=config.get("compact", True) is not False,
-                            keep_positions=config.get("keep_positions", True) is not False,
-                            relearn_at_start=False).relearn()
+                    learner = Learner(work, config.get("auto", {}).get("min_runs", 5), adaptive=adaptive,
+                                      protect_ids=config.get("auto", {}).get("protect_ids", "all"),
+                                      learning=config.get("auto", {}).get("learning", "1.1"),
+                                      compact=config.get("compact", True) is not False,
+                                      keep_positions=config.get("keep_positions", True) is not False,
+                                      # As learned (REVISIONE-18, rilievo 1 and P1): the fields kept by hand and for their
+                                      # language, and the prices of the cost section, which a relearning from here dropped.
+                                      keep_fields=config.get("keep_fields"),
+                                      keep_foreign_text=config.get("keep_foreign_text") is True,
+                                      relearn_at_start=False)
+                    try:
+                        from .costs import check_prices
+                        learner.prices = check_prices((report.get("costs") or {}).get("prices"))
+                    except ValueError:
+                        learner.prices = None        # a measure: the section goes back to the share of the input
+                    learner.relearn()
                     # Applied only if the config now says what the evidence on disk says (after the relearning's own
                     # promotions) and no mark waits: with no readable run the relearning writes no config
                     # (REVISIONE-14b-decies: the command said it applied it; REVISIONE-14b-undecies: compared with

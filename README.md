@@ -259,8 +259,8 @@ that share for your agent, before trimming and on trimmed runs, with the conditi
 value again. An agent that translates a text writes it in other words: the reason of a declined payment comes in
 English, the agent answers in Italian, and the field looks unused. On the study's runs with complete outputs, a
 free-text field written in another language than the answer was removed in 52 runs of 172: the decline reason of the
-billing case among them. The report names such fields, with the runs and the tokens they weigh (about 1% of what is
-removed there). To keep them, list them with `--keep-field`, or turn on `keep_foreign_text` (`--keep-foreign-text`
+billing case among them. The report names such fields, with the runs and the tokens they weigh (0.13–3.92% of what
+is removed there; 0.9% in the hard billing tasks). To keep them, list them with `--keep-field`, or turn on `keep_foreign_text` (`--keep-foreign-text`
 for the proxy), which keeps every field the report names; it is off by default, since it changes what the model
 receives: [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/docs/languages.md).
 

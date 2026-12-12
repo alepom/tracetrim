@@ -23,8 +23,11 @@ from .projection import FoldTraining, learn as learn  # keep the historical modu
 from .usage import CallUsage
 
 
-def tokenizer(*, ordinary_text=False):
-    """Use ordinary BPE for tool text that may literally quote a special-token marker."""
+def tokenizer(*, ordinary_text=True):
+    """o200k_base, counting every text as ordinary text. A tool output may quote a special-token marker
+    (`<|endoftext|>` in an issue, a page or a search result about language models): `encode` refuses it and failed
+    the call, since 1.0 (REVISIONE-18, P2); `encode_ordinary` counts it as the text it is. Where `encode` worked, both
+    give the same count, so no measure changes. `ordinary_text` is kept for the callers that passed it."""
     try:
         import tiktoken
     except ImportError:
@@ -43,7 +46,7 @@ def counter():
     except ImportError:
         return (lambda s: len(s or "")), "characters"
     enc = tiktoken.get_encoding("o200k_base")
-    return (lambda s: len(enc.encode(s or ""))), "tokens"
+    return (lambda s: len(enc.encode_ordinary(s or ""))), "tokens"        # as `tokenizer`: never refuses a text
 
 
 @dataclass

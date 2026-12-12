@@ -58,6 +58,8 @@ def main():
         assert len(ref) == len(runs) == len(measured[group]), f"{group}: {len(runs)} runs, the measure has {len(ref)}"
         for study, case, name, r in runs:
             m = ref[(study, case, name)]
+            # tracetrim keys a field by (tool, path); v6b wrote "tool:path"
+            r = dict(r, foreign_removed_fields={f"{t}:{p}": v for (t, p), v in r["foreign_removed_fields"].items()})
             diff = [k for k in KEYS if r[k] != m[k]]
             if r["removed_tokens"] != m["removed_tokens_all"]:
                 diff.append("removed_tokens")

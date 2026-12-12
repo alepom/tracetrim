@@ -69,8 +69,8 @@ def test_the_detector_is_the_one_measured_in_protocol_v6b():
 def test_a_removed_field_in_another_language_is_named(tmp_path):
     t = trace(tmp_path, "r1", [output()], ANSWER.format(1))
     r = languages.run(t, languages.removal(PROJ), count)
-    assert r["answer_language"] == "it" and list(r["foreign_removed_fields"]) == ["t:data[].failure_message"]
-    f = r["foreign_removed_fields"]["t:data[].failure_message"]
+    assert r["answer_language"] == "it" and list(r["foreign_removed_fields"]) == [("t", "data[].failure_message")]
+    f = r["foreign_removed_fields"][("t", "data[].failure_message")]
     assert f == {"language": "en", "values": 3, "tokens": 3 * count(REASON)}
     # the Italian note is removed too, but in the answer's language: not named
 

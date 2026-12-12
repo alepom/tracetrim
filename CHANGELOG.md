@@ -28,7 +28,13 @@ Tools in one language, answers in another. **With the default options, nothing t
     removed in 52 runs of 172; keeping such fields costs 0.13–3.92% of what is removed there;
   - *v6a and v6a2:* a wrapper written by hand for the task, compared with the learned projection. Written blind, from
     the documentation, it removes more but misses what the served outputs differ in. Written by a developer who looks
-    at a few outputs, on these two tasks it is enough, and removes more than learning from the same runs.
+    at a few outputs and the agent's answers, on these two tasks it is enough, and removes more than learning from the
+    same runs.
+- **Fixed, found by the review of 1.8.** `tracetrim promotions` relearned without the fields kept by hand (since 1.5)
+  and without the prices of the cost section (since 1.7): the config it rewrote dropped `keep_fields`, and the report
+  fell back to the share of the input. A tool output that quotes a special-token marker (`<|endoftext|>`, in an issue
+  or a page about language models) made the call fail, since 1.0: tokens are now counted as ordinary text, which
+  gives the same counts wherever the old count worked.
 
 ## 1.7.0
 

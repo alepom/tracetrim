@@ -607,8 +607,8 @@ L = {
         "di conseguenza. Le evidenze contano le esecuzioni, non le richieste. Un campo visto intero e non visto "
         "riusato non è dimostrato inutile: nulla viene tolto per questo."),
     "promotions": ("Promoted fields", "Campi promossi"), "no_promotions": ("No field promoted.", "Nessun campo promosso."),
-    "resumed": ("Fields recovered with expand and then kept by ordinary learning (the tool's switch-off count restarted)",
-                "Campi recuperati con expand e poi tenuti dall'apprendimento ordinario (il conteggio di sospensione del tool è ripartito)"),
+    "resumed": ("Fields recovered with expand and then kept, by learning, by hand or for their language (the tool's switch-off count restarted)",
+                "Campi recuperati con expand e poi tenuti, dall'apprendimento, a mano o per la loro lingua (il conteggio di sospensione del tool è ripartito)"),
     "promote_off": ("promotion is off: evidence is recorded, nothing is promoted",
                     "la promozione è spenta: le evidenze sono registrate, nulla viene promosso"),
     "reason": ("reason", "motivo"), "runs": ("runs", "esecuzioni"), "state": ("state", "stato"),
@@ -718,7 +718,10 @@ L = {
         "quella della risposta, e la proiezione li toglierebbe. `keep_foreign_text` è attiva: sono tenuti."),
     "lang_answers": ("Answers", "Risposte"),
     "lang_share": ("They are {share} of the tokens removed in those runs.",
-                   "Valgono il {share} dei token tolti in quelle esecuzioni."),
+                   "Quota sui token tolti in quelle esecuzioni: {share}."),
+    "lang_reverted": ("removed (reverted)", "tolto (revertito)"),
+    "lang_reverted_note": ("A field the operator reverted with `tracetrim promotions --revert` stays removed.",
+                           "Un campo che l'operatore ha revertito con `tracetrim promotions --revert` resta tolto."),
     "lang_how": (
         "To keep them, list them in `keep_fields`, or turn on `keep_foreign_text`, which keeps every field shown here. "
         "With text previews on, the agent already sees the first characters of a hidden text.",
@@ -950,12 +953,17 @@ def _languages_html(d: dict) -> str:
         n=_n(g["runs_with_foreign_removed"], lg), m=_n(g["runs"], lg))))
     answers = _langs(lambda lg: html.escape(", ".join(
         f"{name(k, lg)} {_n(v, lg)}" for k, v in sorted(g["answers"].items(), key=lambda kv: (-kv[1], kv[0])))))
-    rows = [[f'<code>{html.escape(f["tool"])}</code> · <code>{html.escape(f["field"])}</code>',
+    # The first cell wraps: long tool and field names would push the other columns out of sight (REVISIONE-18).
+    rows = [[f'<span style="white-space:normal;overflow-wrap:anywhere">'
+             f'<code>{html.escape(f["tool"])}</code> · <code>{html.escape(f["field"])}</code></span>',
              _langs(lambda lg, c=f["language"]: html.escape(name(c, lg))), _num(f["runs"]), _num(f["values"]),
-             _num(f["tokens"]), _t("lang_kept" if f.get("kept") else "lang_removed")] for f in g["fields"]]
+             _num(f["tokens"]), _t("lang_kept" if f.get("kept") else "lang_reverted" if kept else "lang_removed")]
+            for f in g["fields"]]
     table = _table([_t("lang_field"), _t("lang_language"), _t("lang_runs"), _t("lang_values"), _t("lang_tokens"),
                     _t("lang_now")], rows)
     after = ""
+    if kept and not all(f.get("kept") for f in g["fields"]):
+        after = f'<p class="method">{_tmd("lang_reverted_note")}</p>'
     if not kept:
         share = _langs(lambda lg: html.escape(_text("lang_share", lg).format(share=pct1(g["share"], lg))))
         after = f'<p class="method">{share} {_tmd("lang_how")}</p>'

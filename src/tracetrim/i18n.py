@@ -107,8 +107,8 @@ LABELS: dict[str, dict] = {
                         "campos conservados por ello. La evidencia cuenta ejecuciones, no solicitudes. Un campo visto "
                         "entero y no visto reutilizado no está demostrado inútil: no se quita nada por eso.",
         "promotions": "Campos promovidos", "no_promotions": "Ningún campo promovido.",
-        "resumed": "Campos recuperados con expand y luego conservados por el aprendizaje ordinario (el conteo de "
-                   "desactivación de la herramienta volvió a empezar)",
+        "resumed": "Campos recuperados con expand y luego conservados, por el aprendizaje, a mano o por su idioma (el "
+                   "conteo de desactivación de la herramienta volvió a empezar)",
         "promote_off": "la promoción está desactivada: la evidencia se registra, no se promueve nada",
         "reason": "motivo", "runs": "ejecuciones", "state": "estado",
         "reason_requested": "pedido por nombre", "reason_reused": "reutilizado tras recuperarlo",
@@ -216,6 +216,8 @@ LABELS: dict[str, dict] = {
                            "activada: se mantienen.",
         "lang_answers": "Respuestas",
         "lang_share": "Son el {share} de los tokens quitados en esas ejecuciones.",
+        "lang_reverted": "quitado (revertido)",
+        "lang_reverted_note": "Un campo que el operador revirtió con `tracetrim promotions --revert` sigue quitado.",
         "lang_how": "Para mantenerlos, inclúyelos en `keep_fields` o activa `keep_foreign_text`, que mantiene todos los "
                     "campos mostrados aquí. Con las vistas previas de texto activas, el agente ya ve los primeros "
                     "caracteres de un texto oculto.",
@@ -297,8 +299,8 @@ LABELS: dict[str, dict] = {
                         "et les champs conservés en conséquence. Les preuves comptent des exécutions, pas des demandes. "
                         "Un champ vu en entier et non réutilisé n'est pas prouvé inutile : rien n'est retiré pour cela.",
         "promotions": "Champs promus", "no_promotions": "Aucun champ promu.",
-        "resumed": "Champs récupérés avec expand puis conservés par l'apprentissage ordinaire (le compte de désactivation "
-                   "de l'outil est reparti de zéro)",
+        "resumed": "Champs récupérés avec expand puis conservés, par l'apprentissage, à la main ou pour leur langue (le "
+                   "compte de désactivation de l'outil est reparti de zéro)",
         "promote_off": "la promotion est désactivée : les preuves sont enregistrées, rien n'est promu",
         "reason": "motif", "runs": "exécutions", "state": "état",
         "reason_requested": "demandé par son nom", "reason_reused": "réutilisé après récupération",
@@ -404,6 +406,8 @@ LABELS: dict[str, dict] = {
                            "est activée : ils sont conservés.",
         "lang_answers": "Réponses",
         "lang_share": "Ils représentent {share} des jetons retirés dans ces exécutions.",
+        "lang_reverted": "retiré (annulé)",
+        "lang_reverted_note": "Un champ que l'opérateur a annulé avec `tracetrim promotions --revert` reste retiré.",
         "lang_how": "Pour les conserver, listez-les dans `keep_fields`, ou activez `keep_foreign_text`, qui conserve tous "
                     "les champs affichés ici. Avec les aperçus de texte activés, l'agent voit déjà les premiers "
                     "caractères d'un texte caché.",
@@ -470,7 +474,7 @@ LABELS: dict[str, dict] = {
         "adaptive_sub": "代理用 expand 要回了什么、结果整体传递时它用了什么，以及因此保留的字段。证据按运行计数，不按请求计数。"
                         "一个被整体看到却未被复用的字段并不能证明无用：不会因此删除任何内容。",
         "promotions": "已提升的字段", "no_promotions": "没有字段被提升。",
-        "resumed": "用 expand 找回、随后被常规学习保留的字段（该工具的关闭计数已重新开始）",
+        "resumed": "用 expand 找回、随后被保留（由学习、手动或因其语言）的字段（该工具的关闭计数已重新开始）",
         "promote_off": "提升已关闭：证据会被记录，但不会提升任何字段",
         "reason": "原因", "runs": "运行", "state": "状态",
         "reason_requested": "按名称请求", "reason_reused": "找回后复用", "reason_used_in_full": "在未过滤的结果中使用",
@@ -546,6 +550,8 @@ LABELS: dict[str, dict] = {
                            "`keep_foreign_text` 已开启：它们被保留。",
         "lang_answers": "回答",
         "lang_share": "它们占这些运行中被移除令牌的 {share}。",
+        "lang_reverted": "已移除（已撤销）",
+        "lang_reverted_note": "操作员用 `tracetrim promotions --revert` 撤销的字段保持移除。",
         "lang_how": "要保留它们，请在 `keep_fields` 中列出，或开启 `keep_foreign_text`，它会保留这里显示的所有字段。开启文本"
                     "预览时，智能体已能看到被隐藏文本的前几个字符。",
         "lang_note": "文本至少有四个词才有语言；标题、标签、代码和 URL 没有语言。依据英语、意大利语、西班牙语、法语和德语的虚词，"

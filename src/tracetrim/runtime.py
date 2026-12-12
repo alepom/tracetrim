@@ -48,14 +48,15 @@ def check_preview(value) -> int:
     return value
 
 
-def check_keep_fields(value) -> dict[str, list[str]]:
-    """`{tool: [field, ...]}`, the fields a person wants never hidden (1.5), the same check wherever it is set."""
+def check_keep_fields(value, name: str = "keep_fields") -> dict[str, list[str]]:
+    """`{tool: [field, ...]}`, the fields a person wants never hidden (1.5), the same check wherever it is set;
+    `name`: the key the value came from, for the message (1.8: `keep_foreign` too)."""
     if value is None:
         return {}
     if not isinstance(value, dict) or any(
             not isinstance(tool, str) or not tool or not isinstance(fields, (list, tuple))
             or not all(isinstance(f, str) and f for f in fields) for tool, fields in value.items()):
-        raise ValueError(f"keep_fields is {{tool: [field, ...]}} with non-empty names, not {value!r}")
+        raise ValueError(f"{name} is {{tool: [field, ...]}} with non-empty names, not {value!r}")
     # A field written with an index (data[0].memo) means the same field in every element, as in `expand`.
     return {tool: list(dict.fromkeys(re.sub(r"\[\d+\]", "[]", f) for f in fields)) for tool, fields in value.items()}
 
@@ -91,7 +92,7 @@ class Policy:
         # 1.8, `keep_foreign_text`: the free-text fields learning found written in another language than the answers
         # (tracetrim.languages), kept as fields kept by hand are. Read only when the option that wrote them is on, so
         # that turning it off in a config is enough; a config without the keys serves what it served.
-        self.keep_foreign: dict[str, list[str]] = (check_keep_fields(config.get("keep_foreign"))
+        self.keep_foreign: dict[str, list[str]] = (check_keep_fields(config.get("keep_foreign"), "keep_foreign")
                                                    if config.get("keep_foreign_text") else {})
         self.keep(check_keep_fields(config.get("keep_fields")))
         self.tools = config.get("tools", {})

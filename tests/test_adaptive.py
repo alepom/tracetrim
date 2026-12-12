@@ -252,7 +252,7 @@ def test_a_field_that_came_back_by_itself_does_not_get_the_tool_switched_off(tmp
     assert state(tmp_path)["off"] == [] and tt.trimming and state(tmp_path)["trimmed"] == {TOOL: 6}
     report = json.loads((tmp_path / "report.json").read_text())["adaptive"]
     assert [r["field"] for r in report["resumed"]] == [CARRIER]
-    assert "kept by ordinary learning" in (tmp_path / "report.html").read_text()
+    assert "and then kept, by learning, by hand or for their language" in (tmp_path / "report.html").read_text()
 
 
 def test_a_tool_that_goes_on_asking_for_other_fields_is_still_switched_off(tmp_path):

@@ -11,8 +11,8 @@ sufficienti». Usage detection sees no use, the field looks unused, and the proj
 paper). For a company whose APIs speak English and whose agents answer in another language, this is the ordinary
 case.
 
-Text previews (1.5, on by default) soften it: the `[trimmed]` line shows the first characters of every hidden free
-text, so a reason that holds the answer does not look empty. 1.8 adds two things:
+Text previews (1.5, on by default) soften it: the `[trimmed]` line shows the first characters of the hidden free
+texts (up to five fields), so a reason that holds the answer does not look empty. 1.8 adds two things:
 - a **warning in the report**, on by default;
 - an **option**, off by default.
 
@@ -60,8 +60,10 @@ There are two ways:
   The learned projection stays as learning found it. The config records the option and the fields it keeps
   (`"keep_foreign_text": true`, `"keep_foreign": {tool: [field, ...]}`), so `proxy --config` and `tracetrim apply`
   serve the same.
-  - *Turning it off:* in automatic mode, without the option, nothing is kept for its language, even before the next
-    relearning rewrites the config. In a config, set `"keep_foreign_text": false`.
+  - *Turning it on or off:* in automatic mode the option decides from the start. Turned on over a work directory
+    learned without it, the directory is relearned when the process starts; turned off, nothing is kept for its
+    language, even before the next relearning rewrites the config. In a config, set `"keep_foreign_text": false`.
+  - *`tracetrim promotions`* relearns with the option the config records, so a revert keeps it.
   - *Older versions:* they ignore both keys, and remove those fields.
   - *Promotion and `keep_fields`:* a field kept for its language settles the `expand` requests made for it, as a field
     kept by hand does. A field the operator reverted (`tracetrim promotions --revert`) is never kept for its
@@ -69,7 +71,8 @@ There are two ways:
 
 **Why it is off by default.** It changes what the model receives. STABILITY.md says such a function arrives off, and
 is turned on only after a preregistered measure shows that the answers improve without the cost rising. Keeping
-those fields costs little, about 1% of what the projection removes in the study's runs. Whether they improve the
+those fields costs little: 0.13–3.92% of what the projection removes in the study's runs (0.9% in the hard billing
+tasks). Whether they improve the
 answers has not been measured.
 
 ## How a language is told
