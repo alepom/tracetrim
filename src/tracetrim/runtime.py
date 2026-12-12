@@ -88,6 +88,11 @@ class Policy:
         self.projection = projection
         self.keep_fields: dict[str, list[str]] = {}
         self.keep_unmatched: list[str] = []      # entries of keep_fields that match nothing here, as messages
+        # 1.8, `keep_foreign_text`: the free-text fields learning found written in another language than the answers
+        # (tracetrim.languages), kept as fields kept by hand are. Read only when the option that wrote them is on, so
+        # that turning it off in a config is enough; a config without the keys serves what it served.
+        self.keep_foreign: dict[str, list[str]] = (check_keep_fields(config.get("keep_foreign"))
+                                                   if config.get("keep_foreign_text") else {})
         self.keep(check_keep_fields(config.get("keep_fields")))
         self.tools = config.get("tools", {})
         self.unescape = bool(config.get("unescape", True))
@@ -143,11 +148,13 @@ class Policy:
             have = self.keep_fields.setdefault(tool, [])
             have.extend(f for f in wanted if f not in have)
         p = self.learned_projection
-        if p is None or not self.keep_fields:
+        if p is None or not (self.keep_fields or self.keep_foreign):
             self.projection, self.keep_unmatched = p, []
             return
         covered, self.keep_unmatched = kept_by_hand(p, self.keep_fields)
-        keep = {tool: set(paths) | covered.get(tool, set()) for tool, paths in p.keep.items()}
+        # Learned from these runs, they match what learning saw: nothing to warn about.
+        foreign, _ = kept_by_hand(p, self.keep_foreign)
+        keep = {tool: set(paths) | covered.get(tool, set()) | foreign.get(tool, set()) for tool, paths in p.keep.items()}
         self.projection = replace(p, keep=keep)
 
     def expand_enabled(self, tool: str) -> bool:

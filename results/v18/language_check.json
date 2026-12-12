@@ -1,0 +1,56 @@
+{
+  "what": "tracetrim.languages against the measure of protocol v6b, run by run",
+  "measure": "results/v6b/language_mismatch.json",
+  "runs": 172,
+  "differences": [],
+  "per_case": [
+    {
+      "group": "Studies 1-3",
+      "case": "C1",
+      "runs": 8,
+      "with_foreign_removed": 3
+    },
+    {
+      "group": "Studies 1-3",
+      "case": "C2",
+      "runs": 8,
+      "with_foreign_removed": 5
+    },
+    {
+      "group": "Studies 1-3",
+      "case": "C3",
+      "runs": 8,
+      "with_foreign_removed": 0
+    },
+    {
+      "group": "Studies 1-3",
+      "case": "C4",
+      "runs": 8,
+      "with_foreign_removed": 2
+    },
+    {
+      "group": "Studies 1-3",
+      "case": "C5",
+      "runs": 8,
+      "with_foreign_removed": 0
+    },
+    {
+      "group": "Studies 4-5",
+      "case": "C4",
+      "runs": 40,
+      "with_foreign_removed": 0
+    },
+    {
+      "group": "Studies 4-5",
+      "case": "C5",
+      "runs": 20,
+      "with_foreign_removed": 0
+    },
+    {
+      "group": "Studies 4-5",
+      "case": "C4b",
+      "runs": 72,
+      "with_foreign_removed": 42
+    }
+  ]
+}

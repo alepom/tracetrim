@@ -701,6 +701,42 @@ L = {
         "Un mancato è una chiamata in cui la proiezione aggressiva ha tolto un campo che l'esecuzione ha usato più avanti. L'uso è un limite inferiore: "
         "un campo letto solo nel ragionamento non si vede. I token di un campo sono quelli del suo frammento, sommati sulle chiamate. "
         "I suggerimenti vengono da regole fisse; i numeri sono in report.json."),
+    # 1.8: free-text fields removed while written in another language than the answers (tracetrim.languages).
+    "nav_languages": ("Languages", "Lingue"),
+    "languages": ("Fields removed in another language", "Campi tolti in un'altra lingua"),
+    "lang_intro": (
+        "In {n} of {m} runs with an answer, the projection removes free-text fields written in a language other than "
+        "the answer's. An agent that translates a text writes it in other words, and usage detection cannot see that "
+        "it used it: these fields may be needed even when they look unused.",
+        "In {n} esecuzioni su {m} con una risposta, la proiezione toglie campi di testo libero scritti in una lingua "
+        "diversa da quella della risposta. Un agente che traduce un testo lo scrive con altre parole, e il rilevamento "
+        "dell'uso non può vedere che lo ha usato: questi campi possono servire anche quando sembrano inutili."),
+    "lang_intro_kept": (
+        "In {n} of {m} runs with an answer, these free-text fields are written in a language other than the answer's, "
+        "and the projection would remove them. `keep_foreign_text` is on: they are kept.",
+        "In {n} esecuzioni su {m} con una risposta, questi campi di testo libero sono scritti in una lingua diversa da "
+        "quella della risposta, e la proiezione li toglierebbe. `keep_foreign_text` è attiva: sono tenuti."),
+    "lang_answers": ("Answers", "Risposte"),
+    "lang_share": ("They are {share} of the tokens removed in those runs.",
+                   "Valgono il {share} dei token tolti in quelle esecuzioni."),
+    "lang_how": (
+        "To keep them, list them in `keep_fields`, or turn on `keep_foreign_text`, which keeps every field shown here. "
+        "With text previews on, the agent already sees the first characters of a hidden text.",
+        "Per tenerli, elencali in `keep_fields`, oppure attiva `keep_foreign_text`, che tiene tutti i campi mostrati "
+        "qui. Con le anteprime del testo attive, l'agente vede già i primi caratteri di un testo nascosto."),
+    "lang_note": (
+        "A text has a language when it has at least four words; titles, labels, codes and URLs have none. Function "
+        "words of English, Italian, Spanish, French and German, and the script for Chinese; other languages are not "
+        "recognised.",
+        "Un testo ha una lingua quando ha almeno quattro parole; titoli, etichette, codici e URL non ne hanno. Parole "
+        "funzionali di inglese, italiano, spagnolo, francese e tedesco, e la scrittura per il cinese; le altre lingue "
+        "non sono riconosciute."),
+    "lang_field": ("Field", "Campo"), "lang_language": ("Language", "Lingua"), "lang_runs": ("Runs", "Esecuzioni"),
+    "lang_values": ("Values", "Valori"), "lang_tokens": ("Tokens", "Token"), "lang_now": ("Now", "Ora"),
+    "lang_removed": ("removed", "tolto"), "lang_kept": ("kept", "tenuto"),
+    "lang_name": {"en": ("English", "inglese"), "it": ("Italian", "italiano"), "es": ("Spanish", "spagnolo"),
+                  "fr": ("French", "francese"), "de": ("German", "tedesco"), "zh": ("Chinese", "cinese"),
+                  "undetermined": ("undetermined", "non determinata")},
     "level": {"warning": ("warning", "attenzione"), "risk": ("risk", "rischio"), "saving": ("saving", "risparmio"),
               "quick-win": ("quick win", "intervento rapido"), "review": ("review", "da rivedere"),
               "limit": ("limit", "limite")},
@@ -899,6 +935,33 @@ def _costs_html(d: dict) -> str:
              + _table([_t("run"), _t("costs_kind"), _t("turns_n")] + [_t("part", p) for p in parts]
                       + [_t("costs_output_tokens")], rows) + "</details>")
     return head + hero + text + table
+
+
+def _languages_html(d: dict) -> str:
+    """Free-text fields the projection removes while written in another language than the answers (1.8): only when
+    there is one (tracetrim.languages)."""
+    g = d.get("languages")
+    if not g or not g.get("fields"):
+        return ""
+    kept = bool(g.get("kept"))
+    name = lambda code, lg: _text("lang_name", lg, code if code in L["lang_name"] else "undetermined")  # noqa: E731
+    pct1 = lambda x, lg: i18n.decimal(f"{100 * x:.1f}", lg) + (i18n.NBSP + "%" if lg == "fr" else "%")  # noqa: E731
+    intro = _langs(lambda lg: _md(_text("lang_intro_kept" if kept else "lang_intro", lg).format(
+        n=_n(g["runs_with_foreign_removed"], lg), m=_n(g["runs"], lg))))
+    answers = _langs(lambda lg: html.escape(", ".join(
+        f"{name(k, lg)} {_n(v, lg)}" for k, v in sorted(g["answers"].items(), key=lambda kv: (-kv[1], kv[0])))))
+    rows = [[f'<code>{html.escape(f["tool"])}</code> · <code>{html.escape(f["field"])}</code>',
+             _langs(lambda lg, c=f["language"]: html.escape(name(c, lg))), _num(f["runs"]), _num(f["values"]),
+             _num(f["tokens"]), _t("lang_kept" if f.get("kept") else "lang_removed")] for f in g["fields"]]
+    table = _table([_t("lang_field"), _t("lang_language"), _t("lang_runs"), _t("lang_values"), _t("lang_tokens"),
+                    _t("lang_now")], rows)
+    after = ""
+    if not kept:
+        share = _langs(lambda lg: html.escape(_text("lang_share", lg).format(share=pct1(g["share"], lg))))
+        after = f'<p class="method">{share} {_tmd("lang_how")}</p>'
+    return (f'<h2>{_t("languages")}</h2><p class="method">{intro}</p>'
+            f'<p class="method">{_t("lang_answers")}: {answers}</p>{table}{after}'
+            f'<p class="method">{_t("lang_note")}</p>')
 
 
 def _followed_note(auto: dict) -> str:
@@ -1614,6 +1677,7 @@ def render_html(d: dict, sugg: list[dict]) -> str:
         ("fields", "nav_fields", fields),
         ("definitions", "nav_defs", _definitions_html(d)),
         ("answers", "nav_answers", _grounding_html(d)),
+        ("languages", "nav_languages", _languages_html(d)),
         ("adaptive", "nav_adaptive", _adaptive_html(d)),
         ("measures", "nav_measures", _measures_html(d)),
         ("config", "nav_config", _config_html(d)),

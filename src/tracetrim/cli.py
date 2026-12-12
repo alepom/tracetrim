@@ -162,6 +162,16 @@ def cmd_report(a):
     out.parent.mkdir(parents=True, exist_ok=True)
     cfg_path, proj_path = out.with_suffix(".config.json"), out.with_suffix(".projection.json")
     config, projection = rp.build_config(d, sugg, usages, proj_path.name)
+    # 1.8: free-text fields the config's projection removes while written in another language than the answers.
+    from . import languages, measure
+    trimmed = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"}
+    d["languages"] = languages.summarise(traces, languages.removal(projection, trimmed), measure.tokenizer())
+    d["languages"]["kept"] = a.keep_foreign_text
+    if a.keep_foreign_text:
+        config["keep_foreign_text"] = True
+        config["keep_foreign"] = languages.fields_of(d["languages"])
+        for f in d["languages"]["fields"]:
+            f["kept"] = True
     projection.save(proj_path)
     cfg_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     d["suggestions"], d["config"], d["config_file"] = sugg, config, cfg_path.name
@@ -213,6 +223,9 @@ def cmd_proxy(a):
             raise SystemExit(f"tracetrim proxy: {a.config}: {e}") from None
     if a.keep_field and not (a.auto or a.config):
         raise SystemExit("--keep-field says what trimming must never hide: it needs --auto WORKDIR or --config")
+    if a.keep_foreign_text and not a.auto:
+        raise SystemExit("--keep-foreign-text decides what learning keeps: it needs --auto WORKDIR (with --config, the "
+                         "config's \"keep_foreign_text\" decides)")
     if a.text_preview and not (a.auto or a.config):
         raise SystemExit("--text-preview shows what trimming hides: it needs --auto WORKDIR or --config")
     if adaptive["--promote-runs"] and not a.promote:
@@ -232,6 +245,7 @@ def cmd_proxy(a):
                 keep_positions=False if a.no_keep_positions else None,
                 text_preview=a.text_preview,
                 keep_fields={t: [f for tt, f in a.keep_field if tt == t] for t, _ in a.keep_field} or None,
+                keep_foreign_text=a.keep_foreign_text,
                 breakdown=not a.no_breakdown, log_client=a.log_client, isolate_sessions=a.isolate_sessions,
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
                 promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
@@ -509,6 +523,10 @@ def main(argv=None):
                    help="which identifying fields are kept whatever the usage: all (every field named like an id, the default) or record (ids and links of the record itself, names and titles at any depth; since 1.1)")
     s.add_argument("--learning", choices=("1.1", "1.0"), default="1.1",
                    help="the learning rules: 1.1 (the default) or 1.0, the rules of tracetrim 1.0 (negative numbers never found, a long text cancelled by one piece written before the call, the report measured without compact JSON)")
+    s.add_argument("--keep-foreign-text", action="store_true",
+                   help="in the config written next to the report, keep the free-text fields the projection would "
+                        "remove while they are written in another language than the answers (since 1.8; off by "
+                        "default, the report names those fields either way)")
     s.set_defaults(func=cmd_report)
 
     s = sub.add_parser("proxy", help="MCP proxy: upstream tools with trimmed outputs and expand")
@@ -558,6 +576,10 @@ def main(argv=None):
                         "(with several servers, server__tool); FIELD as expand takes it, the full path (data[].memo), "
                         "or a group (data[].metadata) for every field under it. A warning names an entry that matches "
                         "nothing. With --config, added to the config's \"keep_fields\"")
+    s.add_argument("--keep-foreign-text", action="store_true",
+                   help="keep the free-text fields that learning would remove while they are written in another "
+                        "language than the agent's answers: a translated text does not look used (since 1.8; off by "
+                        "default, the report names those fields either way). Needs --auto")
     s.add_argument("--no-breakdown", action="store_true",
                    help="do not count, call by call, what re-serialising saves apart from what removing fields "
                         "saves (the log's 'format' and 'fields', the report's section on where the saving comes from)")

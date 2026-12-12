@@ -51,11 +51,11 @@ import time
 import weakref
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import costs, definitions, evidence, grounding, store, turns
+from . import costs, definitions, evidence, grounding, languages, store, turns
 from .contract import FULL, FULL_CHEAPER, KINDS, Observation, ToolCall, ToolResult
 from .engine import EXPAND, Engine, expand_tool, for_notice, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
 from .evidence import Adaptive
@@ -178,7 +178,8 @@ class Learner:
     def __init__(self, workdir: str | Path, min_runs: int = 5, idle_seconds: float | None = None,
                  adaptive: Adaptive | None = None, protect_ids: str = "all", learning: str = "1.1",
                  compact: bool = True, keep_positions: bool = True, durable_closes: bool = True,
-                 relearn_at_start: bool = True, keep_fields: dict[str, list[str]] | None = None):
+                 relearn_at_start: bool = True, keep_fields: dict[str, list[str]] | None = None,
+                 keep_foreign_text: bool = False):
         """`idle_seconds`: the pause after which the integration closes a run
         by itself (the proxy does; a function-calling loop closes its own
         runs, and passes None). Only used to count runs that an answer closed
@@ -191,6 +192,9 @@ class Learner:
         places of list elements left with no field; the measure follows them, and the config records them.
         `keep_fields`: the fields kept by hand (1.5, `runtime.Policy.keep`): the config records them, and expand
         requests for them stop counting against their tool, as for a promoted field.
+        `keep_foreign_text` (1.8, off by default): the free-text fields the policy would remove while they are
+        written in another language than the answers (tracetrim.languages) are kept, as fields kept by hand are; the
+        config records them. Off, the report still names them.
         `durable_closes`: a closing is written through a journal, all its files or none (1.4: in every mode; until
         1.3 only with the proxy's isolated sessions); False restores the writes of 1.3, file after file.
         `relearn_at_start`: a run left out of the report by a stopped process is relearned in the constructor; False
@@ -202,6 +206,9 @@ class Learner:
         self.compact = compact
         self.keep_positions = keep_positions
         self.keep_fields = check_keep_fields(keep_fields)
+        if not isinstance(keep_foreign_text, bool):
+            raise ValueError(f"keep_foreign_text is True or False, not {keep_foreign_text!r}")
+        self.keep_foreign_text = keep_foreign_text
         self.protect_ids = protect_mode(protect_ids)
         if self.protect_ids == "none":
             raise ValueError('protect_ids: "all" or "record" in automatic mode')
@@ -985,9 +992,17 @@ class Learner:
         # for it no longer count against the tool.
         # A field the operator reverted stays removed: its requests are not settled.
         reverted_now = evidence.promoted(data, "reverted")
+        # 1.8: the free-text fields the policy would remove while written in another language than the answers, on
+        # the tools it trims now; `keep_foreign_text` keeps them (never one the operator reverted).
+        lang = self._languages(traces, projection, config, data, set(state["off"]))
+        foreign = ({t: set(f) - reverted_now.get(t, set()) for t, f in languages.fields_of(lang).items()}
+                   if self.keep_foreign_text else {})
         kept = {t: k - reverted_now.get(t, set()) for t, k in projection.keep.items()}
-        # A field kept by hand (1.5) settles its requests too: the operator has answered them.
+        # A field kept by hand (1.5) settles its requests too: the operator has answered them; so does one kept for
+        # its language (1.8).
         for t, paths in kept_by_hand(projection, self.keep_fields)[0].items():
+            kept[t] = kept.get(t, set()) | paths
+        for t, paths in kept_by_hand(projection, {t: sorted(f) for t, f in foreign.items()})[0].items():
             kept[t] = kept.get(t, set()) | paths
         resumed = evidence.resume(data, kept, last) if ready else []
         restarted = sorted({p["tool"] for p in new + resumed})
@@ -1018,6 +1033,19 @@ class Learner:
 
         for tool in off:
             config["tools"].pop(tool, None)
+        if set(off) != lang["_off"]:
+            # A tool switched off by this relearning: the section and the fields kept count only the tools still
+            # trimmed. (The projection now holds the promotions; applying them again changes nothing.)
+            lang = self._languages(traces, projection, config, data, set(off))
+            foreign = {t: f for t, f in foreign.items() if t in config["tools"]}
+        lang.pop("_off")
+        if self.keep_foreign_text:
+            config["keep_foreign_text"] = True
+            config["keep_foreign"] = {t: sorted(f) for t, f in sorted(foreign.items()) if f}
+            for f in lang["fields"]:
+                f["kept"] = f["field"] in foreign.get(f["tool"], set())
+        lang["kept"] = self.keep_foreign_text
+        d["languages"] = lang
         if not ready:
             config["tools"] = {}            # telemetry only until enough complete runs
         config["auto"] = {"complete_runs": len(complete), "min_runs": self.min_runs,
@@ -1046,6 +1074,22 @@ class Learner:
         policy = Policy(config, projection)
         policy.corrections = self._corrections   # after this relearning's own correction, if it made one (`_apply`)
         return policy
+
+    def _languages(self, traces, projection, config, data, off: set) -> dict:
+        """1.8: the free-text fields the policy would remove, from the tools it trims, while they are written in
+        another language than the answers (tracetrim.languages), over the runs learning read. The projection as it is
+        served: promotions in, reverted fields out, fields kept by hand kept; not `keep_foreign_text`, so that the
+        report names what the option keeps. Counted even before the policy is applied (`min_runs`): the report
+        warns as early as it can."""
+        from . import measure
+        active, reverted = evidence.promoted(data), evidence.promoted(data, "reverted")
+        served = replace(projection, keep={t: (k | active.get(t, set())) - reverted.get(t, set())
+                                           for t, k in projection.keep.items()})
+        trimmed = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"} - off
+        removed = languages.removal(served, trimmed, kept_by_hand(projection, self.keep_fields)[0])
+        summary = languages.summarise(traces, removed, measure.tokenizer())
+        summary["_off"] = set(off)
+        return summary
 
     def _commit(self, inputs: dict, decided: dict | None) -> None:
         """After the products of a relearning are written: its decisions go into the evidence and the state, and the
@@ -1296,15 +1340,22 @@ class AutoTrim:
     `prices={"input": 2.5, "cached": 0.25, "output": 15}` (any unit: only the ratios count; "cached" defaults to
     the input price) lets the report give the share of the cost that goes to tool results, the most trimming can
     save, rather than the share of the input. It needs `usage` for every model response (tracetrim.costs). Since 1.7.
+
+    `keep_foreign_text=True` keeps the free-text fields the policy would remove while they are written in another
+    language than the agent's answers: an agent that translates a text writes it in other words, and usage detection
+    cannot see that it used it (tracetrim.languages). Off by default: it changes what the model receives. Off, the
+    report names those fields. Since 1.8.
     """
 
     def __init__(self, workdir: str | Path, min_runs: int = 5, structural: str | None = None,
                  strategy: bool = False, adaptive: Adaptive | None = None, compact: bool = True,
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
-                 keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None):
+                 keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None,
+                 keep_foreign_text: bool = False):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
-                                     compact=compact, keep_positions=keep_positions, keep_fields=keep_fields),
+                                     compact=compact, keep_positions=keep_positions, keep_fields=keep_fields,
+                                     keep_foreign_text=keep_foreign_text),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
                              text_preview=text_preview, keep_fields=keep_fields, notice=notice)

@@ -168,6 +168,7 @@ class Options:
     learning: str = "1.1"            # --auto: the learning rules (tracetrim.usage.LEARNING); "1.0" restores those of 1.0
     keep_positions: bool | None = None  # a list element left with no field keeps its place; None: as the config says (on)
     keep_fields: dict | None = None      # {tool: [field, ...]} never hidden (1.5, --keep-field), on top of the config's
+    keep_foreign_text: bool = False      # 1.8: keep the free-text fields written in another language than the answers (--auto)
     text_preview: int | None = None      # characters of hidden free text shown on the [trimmed] line; None: as the config says (40 when it says nothing), 0: off
 
     isolate_sessions: bool = False    # HTTP automatic mode only
@@ -460,6 +461,7 @@ def _server(o: Options):
     learner = (Learner(o.auto_dir, o.min_runs, idle_seconds=o.idle_seconds, adaptive=adaptive,
                        protect_ids=o.protect_ids, learning=o.learning, compact=o.compact is not False,
                        keep_positions=o.keep_positions is not False, keep_fields=o.keep_fields,
+                       keep_foreign_text=o.keep_foreign_text,
                        # With the option, a run left out of the report is relearned by the coordinator, in a thread.
                        relearn_at_start=not o.background_relearn)
                if o.auto_dir else None)

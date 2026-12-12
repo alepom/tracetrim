@@ -255,6 +255,15 @@ how much they weigh in the cost of a run: in the paper, on the same tasks, an es
 that share for your agent, before trimming and on trimmed runs, with the conditions under which it holds:
 [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md).
 
+**Agents that answer in another language** (since 1.8). Learning sees a field as used when the agent writes its
+value again. An agent that translates a text writes it in other words: the reason of a declined payment comes in
+English, the agent answers in Italian, and the field looks unused. On the study's runs with complete outputs, a
+free-text field written in another language than the answer was removed in 52 runs of 172: the decline reason of the
+billing case among them. The report names such fields, with the runs and the tokens they weigh (about 1% of what is
+removed there). To keep them, list them with `--keep-field`, or turn on `keep_foreign_text` (`--keep-foreign-text`
+for the proxy), which keeps every field the report names; it is off by default, since it changes what the model
+receives: [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/docs/languages.md).
+
 **Mind the work directory.** To learn, tracetrim keeps the full tool outputs of every run in
 `tracetrim-data/traces/`. If your servers return confidential data, treat that directory as you
 treat the data: local, not shared, not committed.
@@ -461,6 +470,8 @@ trimming anything that matters. Measures made outside the paper, on the function
   definitions weigh, and why tracetrim hides no tool.
 - [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md): how much trimming can save at
   most with your agent, from the tokens the model billed (since 1.7).
+- [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/docs/languages.md): fields removed while
+  written in another language than the answers, and `keep_foreign_text` (since 1.8).
 - [STABILITY.md](https://github.com/alepom/tracetrim/blob/master/STABILITY.md): what is promised not to
   break. [CHANGELOG.md](https://github.com/alepom/tracetrim/blob/master/CHANGELOG.md): what changed, version
   by version.

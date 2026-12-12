@@ -53,6 +53,10 @@ hold arguments, results, headers, tokens or the values of what a client declares
     of hidden free text shown on the `[trimmed]` line; 40 by default, 0 is off) and `keep_fields` (fields never
     hidden, `{tool: [field, ...]}`; none by default);
   - since 1.7, `prices` (`{"input", "output"}` and optionally `"cached"`, in any unit; none by default);
+  - since 1.8, `keep_foreign_text` (`False` by default): keep the free-text fields the policy would remove while
+    they are written in another language than the answers (`tracetrim.languages`). It changes what the model
+    receives, so it arrives off. The learned config records it, as `"keep_foreign_text": true` and the fields under
+    `"keep_foreign"` (`{tool: [field, ...]}`), and `Policy` keeps them only while `"keep_foreign_text"` is true.
   - `output`, `expand`, `done`, `offered`, `instructions`, `report`, `expand_tool`, `trimming`, and, since 1.7,
     `usage` (one model response's billed tokens: the provider's usage object or dict, or `input_tokens`,
     `output_tokens`, `cached_tokens`).
@@ -65,6 +69,8 @@ hold arguments, results, headers, tokens or the values of what a client declares
   `report`, `wrap_tool_call`, `awrap_tool_call`, `close`, `flush`, `aclose`, `aflush`; since 1.7, `close` and
   `aclose` take `messages` by keyword.
 - `tracetrim.costs` (since 1.7): `usage_of`, `Usage`, `split`, `shares`, `summary`, `PARTS`.
+- `tracetrim.languages` (since 1.8): `detect`, `is_free_text`, `answer_text`, `removal`, `run`, `summarise`,
+  `fields_of`. The detector's word lists and thresholds may grow within 1.x, with a note in the CHANGELOG.
 - `tracetrim.evidence.Adaptive` and its fields.
 - `tracetrim.runtime.Policy`: `Policy.load`, `apply`.
 - `tracetrim.contract`: `ToolCall`, `ToolResult`, `Observation`, `Sizes`, `Evidence` and the exposure
@@ -101,7 +107,8 @@ and later, and goes on learning from them.
 **Rules for a format**
 - A format's version changes only when an older reader would misread the file. Adding a key is not
   such a change: readers ignore keys they do not know.
-- A key of `report.json` keeps its meaning. Keys may be added, not removed or reused.
+- A key of `report.json` keeps its meaning. Keys may be added, not removed or reused. Added in 1.7: `costs`; in
+  1.8: `languages` (the answers' languages, and the free-text fields removed while written in another language).
 - `report.html` is a page for people, not a format.
 
 ## Deprecations

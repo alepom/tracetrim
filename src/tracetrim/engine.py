@@ -578,7 +578,11 @@ class Engine:
         if policy is not None and self.notice is not None:
             policy.notice = self.notice
         if policy is not None and self.learner is not None:
-            policy.keep_only(self.keep_fields)       # automatic mode: the option decides, as for text_preview
+            # Automatic mode: the options decide, as for text_preview. A config learned with keep_foreign_text (1.8)
+            # keeps nothing for its language once the option is off, before the next relearning rewrites it.
+            if not getattr(self.learner, "keep_foreign_text", False):
+                policy.keep_foreign = {}
+            policy.keep_only(self.keep_fields)
         elif policy is not None and self.keep_fields:
             policy.keep(self.keep_fields)
         if policy is not None and policy.keep_unmatched and policy.tools:

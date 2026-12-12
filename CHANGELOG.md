@@ -4,6 +4,32 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## 1.8.0
+
+Tools in one language, answers in another. **With the default options, nothing the model receives changes.**
+
+- **The report's new section, *Fields removed in another language*.** Usage detection finds a value where the agent
+  writes it again; a value it translates is not found (Study 2: an English decline reason, written in Italian, looked
+  unused and was removed). The report now names the free-text fields the policy removes while they are written in a
+  language other than the answer's, in at least one run: with their language, runs, values and tokens, and their
+  share of what is removed in those runs. Only when there is one; `report.json` has a `languages` key in any case.
+  In the five languages of the report. [docs/languages.md](docs/languages.md).
+- **`keep_foreign_text`, off by default** (`AutoTrim`, and so `TraceTrim`; `tracetrim proxy --auto ...
+  --keep-foreign-text`; `tracetrim report --keep-foreign-text`): keeps every field the section names. The learned
+  projection is unchanged; the config records `"keep_foreign_text": true` and the fields under `"keep_foreign"`,
+  which `Policy`, `proxy --config` and `tracetrim apply` read; older versions ignore both keys. In automatic mode the
+  option decides, as for `keep_fields`. A field kept for its language settles its `expand` requests; one the operator
+  reverted is never kept.
+- **`tracetrim.languages`**: the detector (function words for English, Italian, Spanish, French and German, the
+  script for Chinese; no dependency) and the analysis. It is the detector of protocol v6b, and on the 172 runs of that
+  measure the library gives the same result, run by run (`experiments/v18/language_check.py`).
+- **The measures behind it** (offline, no spend), in `docs/measures-v6b.md` and `docs/measures-v6a.md`:
+  - *v6b:* on the study's runs with complete outputs, a free-text field in another language than the answer was
+    removed in 52 runs of 172; keeping such fields costs 0.13–3.92% of what is removed there;
+  - *v6a and v6a2:* a wrapper written by hand for the task, compared with the learned projection. Written blind, from
+    the documentation, it removes more but misses what the served outputs differ in. Written by a developer who looks
+    at a few outputs, on these two tasks it is enough, and removes more than learning from the same runs.
+
 ## 1.7.0
 
 How much trimming can save at most, in the report. **Nothing the model receives changes.** Not archived on

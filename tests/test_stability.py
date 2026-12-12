@@ -121,6 +121,10 @@ def test_the_python_api_keeps_its_names():
     for name in ("output", "expand", "done", "offered", "instructions", "report", "expand_tool", "trimming", "usage"):
         assert hasattr(AutoTrim, name) or name == "expand_tool", name
     assert "prices" in params                                            # 1.7
+    assert "keep_foreign_text" in params and params["keep_foreign_text"].default is False     # 1.8, off by default
+    from tracetrim import languages
+    assert all(hasattr(languages, n) for n in ("detect", "is_free_text", "answer_text", "removal", "run", "summarise",
+                                               "fields_of"))
     usage = inspect.signature(AutoTrim.usage).parameters
     assert set(usage) >= {"input_tokens", "output_tokens", "cached_tokens"}
     from tracetrim import costs
@@ -134,12 +138,13 @@ def test_the_python_api_keeps_its_names():
 
 COMMANDS = {
     "compare": ["--a", "--b", "--json", "--html"],
-    "learn": [], "apply": [], "measure": [], "report": ["--tools"], "promotions": ["--revert"], "skill": ["--strategy"],
+    "learn": [], "apply": [], "measure": [], "report": ["--tools", "--keep-foreign-text"], "promotions": ["--revert"], "skill": ["--strategy"],
     "init": ["--host", "--file", "--scope", "--workdir", "--name", "--exclude", "--http", "--write", "--force", "--undo", "--no-check"],
     "proxy": ["--servers", "--upstream-cmd", "--upstream-url", "--header", "--config", "--record", "--http", "--token",
               "--allowed-host", "--quiet", "--auto", "--min-runs", "--structural", "--skill-strategy", "--no-skill",
               "--no-compact", "--no-breakdown", "--log-client", "--isolate-sessions", "--background-relearn", "--promote", "--promote-runs", "--sample-rate",
-              "--sample-max-share", "--sample-seed", "--switch-off-runs", "--no-keep-positions"],
+              "--sample-max-share", "--sample-seed", "--switch-off-runs", "--no-keep-positions",
+              "--keep-foreign-text"],
 }
 
 

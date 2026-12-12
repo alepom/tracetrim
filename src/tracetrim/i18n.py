@@ -205,6 +205,27 @@ LABELS: dict[str, dict] = {
         "costs_short": "ejecuciones con menos de dos turnos (nada que dividir)", "costs_runs": "ejecuciones",
         "costs_observed": "nada oculto", "costs_trimmed": "recortada", "costs_per_run": "Por ejecución",
         "costs_kind": "recorte", "costs_output_tokens": "tokens de salida",
+        # 1.8: campos quitados en otro idioma (tracetrim.languages).
+        "nav_languages": "Idiomas", "languages": "Campos quitados en otro idioma",
+        "lang_intro": "En {n} de {m} ejecuciones con respuesta, la proyección quita campos de texto libre escritos en un "
+                      "idioma distinto del de la respuesta. Un agente que traduce un texto lo escribe con otras palabras, "
+                      "y la detección del uso no puede ver que lo usó: estos campos pueden ser necesarios aunque parezcan "
+                      "inútiles.",
+        "lang_intro_kept": "En {n} de {m} ejecuciones con respuesta, estos campos de texto libre están escritos en un "
+                           "idioma distinto del de la respuesta, y la proyección los quitaría. `keep_foreign_text` está "
+                           "activada: se mantienen.",
+        "lang_answers": "Respuestas",
+        "lang_share": "Son el {share} de los tokens quitados en esas ejecuciones.",
+        "lang_how": "Para mantenerlos, inclúyelos en `keep_fields` o activa `keep_foreign_text`, que mantiene todos los "
+                    "campos mostrados aquí. Con las vistas previas de texto activas, el agente ya ve los primeros "
+                    "caracteres de un texto oculto.",
+        "lang_note": "Un texto tiene idioma cuando tiene al menos cuatro palabras; títulos, etiquetas, códigos y URL no "
+                     "lo tienen. Palabras funcionales de inglés, italiano, español, francés y alemán, y la escritura "
+                     "para el chino; otros idiomas no se reconocen.",
+        "lang_field": "Campo", "lang_language": "Idioma", "lang_runs": "Ejecuciones", "lang_values": "Valores",
+        "lang_tokens": "Tokens", "lang_now": "Ahora", "lang_removed": "quitado", "lang_kept": "mantenido",
+        "lang_name": {"en": "inglés", "it": "italiano", "es": "español", "fr": "francés", "de": "alemán",
+                      "zh": "chino", "undetermined": "no determinado"},
         "costs_output_mean": "tokens de salida, media por ejecución", "costs_turns_mean": "turnos, media por ejecución",
         "costs_measure_cost": "cuota del coste", "costs_measure_input": "cuota de la entrada",
         "part": {"fixed_prompt": "prompt fijo", "tool_results": "resultados de las herramientas",
@@ -372,6 +393,27 @@ LABELS: dict[str, dict] = {
         "costs_short": "exécutions de moins de deux tours (rien à diviser)", "costs_runs": "exécutions",
         "costs_observed": "rien de caché", "costs_trimmed": "réduite", "costs_per_run": "Par exécution",
         "costs_kind": "réduction", "costs_output_tokens": "jetons de sortie",
+        # 1.8 : champs retirés dans une autre langue (tracetrim.languages).
+        "nav_languages": "Langues", "languages": "Champs retirés dans une autre langue",
+        "lang_intro": "Dans {n} exécutions sur {m} avec une réponse, la projection retire des champs de texte libre "
+                      "écrits dans une autre langue que celle de la réponse. Un agent qui traduit un texte l'écrit avec "
+                      "d'autres mots, et la détection de l'usage ne peut pas voir qu'il l'a utilisé : ces champs peuvent "
+                      "être nécessaires même s'ils semblent inutiles.",
+        "lang_intro_kept": "Dans {n} exécutions sur {m} avec une réponse, ces champs de texte libre sont écrits dans une "
+                           "autre langue que celle de la réponse, et la projection les retirerait. `keep_foreign_text` "
+                           "est activée : ils sont conservés.",
+        "lang_answers": "Réponses",
+        "lang_share": "Ils représentent {share} des jetons retirés dans ces exécutions.",
+        "lang_how": "Pour les conserver, listez-les dans `keep_fields`, ou activez `keep_foreign_text`, qui conserve tous "
+                    "les champs affichés ici. Avec les aperçus de texte activés, l'agent voit déjà les premiers "
+                    "caractères d'un texte caché.",
+        "lang_note": "Un texte a une langue quand il compte au moins quatre mots ; titres, libellés, codes et URL n'en "
+                     "ont pas. Mots grammaticaux de l'anglais, de l'italien, de l'espagnol, du français et de l'allemand, "
+                     "et l'écriture pour le chinois ; les autres langues ne sont pas reconnues.",
+        "lang_field": "Champ", "lang_language": "Langue", "lang_runs": "Exécutions", "lang_values": "Valeurs",
+        "lang_tokens": "Jetons", "lang_now": "Maintenant", "lang_removed": "retiré", "lang_kept": "conservé",
+        "lang_name": {"en": "anglais", "it": "italien", "es": "espagnol", "fr": "français", "de": "allemand",
+                      "zh": "chinois", "undetermined": "indéterminée"},
         "costs_output_mean": "jetons de sortie, moyenne par exécution", "costs_turns_mean": "tours, moyenne par exécution",
         "costs_measure_cost": "part du coût", "costs_measure_input": "part de l'entrée",
         "part": {"fixed_prompt": "prompt fixe", "tool_results": "résultats des outils",
@@ -496,6 +538,22 @@ LABELS: dict[str, dict] = {
         "costs_short": "少于两轮的运行（无可拆分）", "costs_runs": "次运行",
         "costs_observed": "无隐藏", "costs_trimmed": "已裁剪", "costs_per_run": "按运行",
         "costs_kind": "裁剪", "costs_output_tokens": "输出令牌",
+        # 1.8：以其他语言写成而被移除的字段（tracetrim.languages）。
+        "nav_languages": "语言", "languages": "以其他语言写成而被移除的字段",
+        "lang_intro": "在 {m} 次有回答的运行中，有 {n} 次投影移除了以不同于回答的语言写成的自由文本字段。翻译文本的智能体会"
+                      "用别的词写出它，使用检测无法看出它用过这些字段：即使看起来没用，它们也可能是必需的。",
+        "lang_intro_kept": "在 {m} 次有回答的运行中，有 {n} 次这些自由文本字段以不同于回答的语言写成，投影本会移除它们。"
+                           "`keep_foreign_text` 已开启：它们被保留。",
+        "lang_answers": "回答",
+        "lang_share": "它们占这些运行中被移除令牌的 {share}。",
+        "lang_how": "要保留它们，请在 `keep_fields` 中列出，或开启 `keep_foreign_text`，它会保留这里显示的所有字段。开启文本"
+                    "预览时，智能体已能看到被隐藏文本的前几个字符。",
+        "lang_note": "文本至少有四个词才有语言；标题、标签、代码和 URL 没有语言。依据英语、意大利语、西班牙语、法语和德语的虚词，"
+                     "以及中文的文字；其他语言无法识别。",
+        "lang_field": "字段", "lang_language": "语言", "lang_runs": "运行", "lang_values": "值", "lang_tokens": "令牌",
+        "lang_now": "现在", "lang_removed": "已移除", "lang_kept": "已保留",
+        "lang_name": {"en": "英语", "it": "意大利语", "es": "西班牙语", "fr": "法语", "de": "德语", "zh": "中文",
+                      "undetermined": "未确定"},
         "costs_output_mean": "输出令牌，每次运行平均", "costs_turns_mean": "轮数，每次运行平均",
         "costs_measure_cost": "成本占比", "costs_measure_input": "输入占比",
         "part": {"fixed_prompt": "固定提示", "tool_results": "工具结果", "model_turns": "模型轮次", "output": "输出"},
