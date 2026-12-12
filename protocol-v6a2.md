@@ -132,4 +132,13 @@ in C2. For a wrapper *W* against a learned arm *L*:
 
 ## Deviations
 
-Any change after the freeze is written here, dated, with the reason, before the comparison is reported.
+Any change after the freeze is written here, dated, with the reason, before the comparison is reported. The rest of
+this file is as committed in `2a949ce` and frozen in `62b3739`; its sha256 in `protocol-v6a2.lock` is that of the
+frozen text.
+
+1. **12 December 2026, after the freeze, before any number: the check on the rebuilt world, as first written, was
+   too narrow.** It looked for every identifier of the test outputs among the objects `worlds.py` makes. The
+   generator also nests objects with identifiers of the same shape, for instance the subscriptions listed inside a
+   customer, so the script stopped at the check. The check now searches the whole rebuilt world, as the protocol
+   says («every identifier in the test outputs exists in it»). The classification is unchanged: a key `id` makes an
+   identifier either way.

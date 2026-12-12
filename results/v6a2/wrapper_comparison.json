@@ -1,0 +1,497 @@
+{
+  "protocol": "protocol-v6a2.md",
+  "lock": "protocol-v6a2.lock",
+  "traces": "the Phase A traces of Studies 1-3 ($TRACETRIM_TRACES), read only",
+  "arms": [
+    "raw",
+    "minified",
+    "W0",
+    "W1",
+    "W2",
+    "learned-3",
+    "learned-LOO",
+    "W1|learned-3",
+    "W2|learned-3"
+  ],
+  "dev_runs": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "test_runs": [
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8"
+  ],
+  "reading_thresholds": {
+    "enough_points": -2.0,
+    "better_points": 5.0,
+    "more_misses": 2
+  },
+  "cases": {
+    "C4": {
+      "input_check": {
+        "v6a_reproduced_on_all_runs": true,
+        "runs": 8,
+        "tokens": {
+          "raw": 154833,
+          "minified": 103366
+        },
+        "dev_runs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "test_runs": [
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8"
+        ],
+        "learned-3_learned_from": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "test_calls": 53,
+        "test_structured_calls": 53,
+        "c4_world_holds_every_identifier": true
+      },
+      "tokens": {
+        "raw": 100626,
+        "minified": 67122,
+        "W0": 21111,
+        "W1": 26224,
+        "W2": 25663,
+        "learned-3": 39986,
+        "learned-LOO": 40894,
+        "W1|learned-3": 44470,
+        "W2|learned-3": 44096
+      },
+      "removed_vs_raw": {
+        "raw": 0.0,
+        "minified": 0.3329556973346849,
+        "W0": 0.7902033271719039,
+        "W1": 0.7393914097748098,
+        "W2": 0.7449665096495935,
+        "learned-3": 0.6026275515274382,
+        "learned-LOO": 0.5936040387176276,
+        "W1|learned-3": 0.5580665036869199,
+        "W2|learned-3": 0.5617832369367758
+      },
+      "removed_vs_minified": {
+        "raw": -0.49915080003575585,
+        "minified": 0.0,
+        "W0": 0.68548315008492,
+        "W1": 0.6093084234677155,
+        "W2": 0.617666338905277,
+        "learned-3": 0.4042787759601919,
+        "learned-LOO": 0.39075116951223143,
+        "W1|learned-3": 0.33747504543964724,
+        "W2|learned-3": 0.3430469890646882
+      },
+      "primary_miss_measure": "calls with a lost task fact (identifier or scenario fact)",
+      "primary_misses": {
+        "W0": 3,
+        "W1": 0,
+        "W2": 0,
+        "learned-3": 1,
+        "learned-LOO": 1,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "field_misses": {
+        "W0": 53,
+        "W1": 53,
+        "W2": 53,
+        "learned-3": 2,
+        "learned-LOO": 2,
+        "W1|learned-3": 1,
+        "W2|learned-3": 1
+      },
+      "value_misses": {
+        "W0": 49,
+        "W1": 46,
+        "W2": 42,
+        "learned-3": 1,
+        "learned-LOO": 1,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "value_misses_nowhere_else_in_the_run": {
+        "W0": 38,
+        "W1": 35,
+        "W2": 27,
+        "learned-3": 1,
+        "learned-LOO": 1,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "value_misses_by_class": {
+        "W0": {
+          "identifier": 0,
+          "type tag": 27,
+          "scenario fact": 3,
+          "generated": 32
+        },
+        "W1": {
+          "identifier": 0,
+          "type tag": 27,
+          "scenario fact": 0,
+          "generated": 30
+        },
+        "W2": {
+          "identifier": 0,
+          "type tag": 27,
+          "scenario fact": 0,
+          "generated": 26
+        },
+        "learned-3": {
+          "identifier": 0,
+          "type tag": 0,
+          "scenario fact": 1,
+          "generated": 0
+        },
+        "learned-LOO": {
+          "identifier": 0,
+          "type tag": 0,
+          "scenario fact": 1,
+          "generated": 0
+        },
+        "W1|learned-3": {
+          "identifier": 0,
+          "type tag": 0,
+          "scenario fact": 0,
+          "generated": 0
+        },
+        "W2|learned-3": {
+          "identifier": 0,
+          "type tag": 0,
+          "scenario fact": 0,
+          "generated": 0
+        }
+      },
+      "fields_whose_value_is_lost": {
+        "W0": {
+          "data[].object": 27,
+          "data[].last_finalization_error.type": 8,
+          "data[].default_tax_rates[].display_name": 5,
+          "data[].phone": 5,
+          "data[].statement_descriptor_suffix": 5,
+          "data[].tax_ids.data[].value": 5,
+          "data[].transfer": 5,
+          "data[].amount_overpaid": 3,
+          "data[].refunds.data[].reason": 3,
+          "data[].refunds.data[].pending_reason": 2,
+          "data[].payment_method": 1
+        },
+        "W1": {
+          "data[].object": 27,
+          "data[].last_finalization_error.type": 8,
+          "data[].default_tax_rates[].display_name": 5,
+          "data[].phone": 5,
+          "data[].statement_descriptor_suffix": 5,
+          "data[].tax_ids.data[].value": 5,
+          "data[].test_clock": 5,
+          "data[].transfer": 5,
+          "data[].amount_overpaid": 3,
+          "data[].payment_method": 1
+        },
+        "W2": {
+          "data[].object": 27,
+          "data[].default_tax_rates[].display_name": 5,
+          "data[].phone": 5,
+          "data[].statement_descriptor_suffix": 5,
+          "data[].tax_ids.data[].value": 5,
+          "data[].test_clock": 5,
+          "data[].transfer": 5,
+          "data[].amount_overpaid": 3,
+          "data[].payment_method": 1
+        },
+        "learned-3": {
+          "data[].status": 1
+        },
+        "learned-LOO": {
+          "data[].status": 1
+        }
+      },
+      "per_tool": {
+        "stripe_list_charges": {
+          "raw": 24760,
+          "minified": 17048,
+          "W0": 6630,
+          "W1": 8746,
+          "W2": 7884,
+          "learned-3": 10866,
+          "learned-LOO": 10866,
+          "W1|learned-3": 11885,
+          "W2|learned-3": 11551
+        },
+        "stripe_list_invoices": {
+          "raw": 51111,
+          "minified": 33675,
+          "W0": 10863,
+          "W1": 12258,
+          "W2": 12629,
+          "learned-3": 18483,
+          "learned-LOO": 19391,
+          "W1|learned-3": 20942,
+          "W2|learned-3": 20942
+        },
+        "stripe_list_refunds": {
+          "raw": 370,
+          "minified": 249,
+          "W0": 98,
+          "W1": 150,
+          "W2": 150,
+          "learned-3": 102,
+          "learned-LOO": 102,
+          "W1|learned-3": 168,
+          "W2|learned-3": 168
+        },
+        "stripe_list_subscriptions": {
+          "raw": 5690,
+          "minified": 3750,
+          "W0": 975,
+          "W1": 1250,
+          "W2": 1180,
+          "learned-3": 2190,
+          "learned-LOO": 2190,
+          "W1|learned-3": 2420,
+          "W2|learned-3": 2380
+        },
+        "stripe_search_customers": {
+          "raw": 18695,
+          "minified": 12400,
+          "W0": 2545,
+          "W1": 3820,
+          "W2": 3820,
+          "learned-3": 8345,
+          "learned-LOO": 8345,
+          "W1|learned-3": 9055,
+          "W2|learned-3": 9055
+        }
+      },
+      "reading": {
+        "W0 vs learned-3": {
+          "points": 28.12043741247281,
+          "primary_misses": 2,
+          "result": "trade-off"
+        },
+        "W0 vs learned-LOO": {
+          "points": 29.473198057268856,
+          "primary_misses": 2,
+          "result": "trade-off"
+        },
+        "W1 vs learned-3": {
+          "points": 20.502964750752362,
+          "primary_misses": -1,
+          "result": "a developer's wrapper is enough"
+        },
+        "W1 vs learned-LOO": {
+          "points": 21.855725395548408,
+          "primary_misses": -1,
+          "result": "a developer's wrapper is enough"
+        },
+        "W2 vs learned-3": {
+          "points": 21.33875629450851,
+          "primary_misses": -1,
+          "result": "a developer's wrapper is enough"
+        },
+        "W2 vs learned-LOO": {
+          "points": 22.691516939304556,
+          "primary_misses": -1,
+          "result": "a developer's wrapper is enough"
+        }
+      },
+      "unions": {
+        "W1|learned-3": {
+          "removes_less_than_either": true,
+          "primary_no_more_than_the_better": true
+        },
+        "W2|learned-3": {
+          "removes_less_than_either": true,
+          "primary_no_more_than_the_better": true
+        }
+      }
+    },
+    "C2": {
+      "input_check": {
+        "v6a_reproduced_on_all_runs": true,
+        "runs": 8,
+        "tokens": {
+          "raw": 527542,
+          "minified": 479838
+        },
+        "dev_runs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "test_runs": [
+          "A4",
+          "A5",
+          "A6",
+          "A7",
+          "A8"
+        ],
+        "learned-3_learned_from": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "test_calls": 89,
+        "test_structured_calls": 59
+      },
+      "tokens": {
+        "raw": 347814,
+        "minified": 315633,
+        "W0": 254388,
+        "W1": 262221,
+        "W2": 265997,
+        "learned-3": 303244,
+        "learned-LOO": 301226,
+        "W1|learned-3": 304960,
+        "W2|learned-3": 304960
+      },
+      "removed_vs_raw": {
+        "raw": 0.0,
+        "minified": 0.09252359019475931,
+        "W0": 0.26860908416567475,
+        "W1": 0.24608842657282337,
+        "W2": 0.23523204931371366,
+        "learned-3": 0.12814320297630344,
+        "learned-LOO": 0.13394515459412215,
+        "W1|learned-3": 0.12320953153122072,
+        "W2|learned-3": 0.12320953153122072
+      },
+      "removed_vs_minified": {
+        "raw": -0.10195701970326287,
+        "minified": 0.0,
+        "W0": 0.19403864614916688,
+        "W1": 0.16922184942639074,
+        "W2": 0.15725858829716788,
+        "learned-3": 0.03925128234373465,
+        "learned-LOO": 0.04564478365696867,
+        "W1|learned-3": 0.033814588461916206,
+        "W2|learned-3": 0.033814588461916206
+      },
+      "primary_miss_measure": "calls with a lost value",
+      "primary_misses": {
+        "W0": 8,
+        "W1": 1,
+        "W2": 0,
+        "learned-3": 0,
+        "learned-LOO": 0,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "field_misses": {
+        "W0": 38,
+        "W1": 29,
+        "W2": 28,
+        "learned-3": 2,
+        "learned-LOO": 1,
+        "W1|learned-3": 2,
+        "W2|learned-3": 2
+      },
+      "value_misses": {
+        "W0": 8,
+        "W1": 1,
+        "W2": 0,
+        "learned-3": 0,
+        "learned-LOO": 0,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "value_misses_nowhere_else_in_the_run": {
+        "W0": 2,
+        "W1": 0,
+        "W2": 0,
+        "learned-3": 0,
+        "learned-LOO": 0,
+        "W1|learned-3": 0,
+        "W2|learned-3": 0
+      },
+      "fields_whose_value_is_lost": {
+        "W0": {
+          "items[].breadcrumb": 6,
+          "items[].links[].title": 1,
+          "items[].website_name": 1
+        },
+        "W1": {
+          "items[].links[].title": 1
+        }
+      },
+      "per_tool": {
+        "on_page_content_parsing": {
+          "raw": 151311,
+          "minified": 151311,
+          "W0": 151311,
+          "W1": 151311,
+          "W2": 151311,
+          "learned-3": 151311,
+          "learned-LOO": 151311,
+          "W1|learned-3": 151311,
+          "W2|learned-3": 151311
+        },
+        "serp_organic_live_advanced": {
+          "raw": 196503,
+          "minified": 164322,
+          "W0": 103077,
+          "W1": 110910,
+          "W2": 114686,
+          "learned-3": 151933,
+          "learned-LOO": 149915,
+          "W1|learned-3": 153649,
+          "W2|learned-3": 153649
+        }
+      },
+      "reading": {
+        "W0 vs learned-3": {
+          "points": 15.478736380543223,
+          "primary_misses": 8,
+          "result": "trade-off"
+        },
+        "W0 vs learned-LOO": {
+          "points": 14.839386249219821,
+          "primary_misses": 8,
+          "result": "trade-off"
+        },
+        "W1 vs learned-3": {
+          "points": 12.997056708265609,
+          "primary_misses": 1,
+          "result": "trade-off"
+        },
+        "W1 vs learned-LOO": {
+          "points": 12.357706576942206,
+          "primary_misses": 1,
+          "result": "trade-off"
+        },
+        "W2 vs learned-3": {
+          "points": 11.800730595343323,
+          "primary_misses": 0,
+          "result": "a developer's wrapper is enough"
+        },
+        "W2 vs learned-LOO": {
+          "points": 11.16138046401992,
+          "primary_misses": 0,
+          "result": "a developer's wrapper is enough"
+        }
+      },
+      "unions": {
+        "W1|learned-3": {
+          "removes_less_than_either": true,
+          "primary_no_more_than_the_better": true
+        },
+        "W2|learned-3": {
+          "removes_less_than_either": true,
+          "primary_no_more_than_the_better": true
+        }
+      }
+    }
+  }
+}

@@ -136,3 +136,95 @@ are not JSON (page parses and failed searches) pass as they are in every arm.
 - **The measure on values is post hoc.** It was designed after the preregistered numbers were seen.
 - **Two cases and 8 runs each, offline.** No run was made with the wrapper, so what the agent would do with less data,
   and whether its answers would be worse, is not observed.
+
+# A wrapper written as a developer writes it (protocol v6a2)
+
+Measured on 12 December 2026, offline, with no spend. The protocol is [`protocol-v6a2.md`](../protocol-v6a2.md), and
+the results are in `results/v6a2/wrapper_comparison.json`.
+
+```bash
+PYTHONPATH=src .venv/bin/python -m experiments.v6a2.wrapper_comparison
+```
+
+**Why a second comparison.** The wrapper above (W0) was written blind, from documentation only. A developer also
+looks at some responses, and in C2 that is how one learns that `url` is often a redirect link. Protocol v6a2 gives a
+developer what a developer has, and gives learning the same examples:
+
+- **Development runs:** `A1`–`A3` of each case. **Test runs:** `A4`–`A8`. Every number below is measured on the test
+  runs, which neither the developer nor learned-3 saw.
+- **W1** was written by a fresh Claude Code session, in a folder outside the repositories built by
+  `experiments/v6a2/sandbox.py`. It saw the tasks, W0's documentation and every call of the development runs (tool,
+  arguments, raw output), and nothing of v6a. It delivered W1 with its sha256.
+- **W2** was written by the same session afterwards, after it also read the agent's final answers of the development
+  runs. It is what tracetrim does, by hand. The hashes the session reported equal those frozen in
+  `protocol-v6a2.lock` (commit `62b3739`), before the comparison script was written.
+- **learned-3** is the default prudent projection learned from the same three runs. **learned-LOO**, the arm of v6a,
+  learns from the other seven runs and is there as a reference.
+- **Primary measure of misses.** In C4 it counts the test calls that lose a *task fact*: an identifier, or a field
+  that the ticket scenario (`worlds.py`) sets. A script classifies every lost value (`experiments/v6a2/classify.py`);
+  the generator's filler and the type tag do not count. In C2 it counts the calls that lose a used value.
+
+**Tokens removed against minified** (against raw in brackets), test runs:
+
+| Case | Test calls | W0 | **W1** | **W2** | **learned-3** | learned-LOO | W1 ∪ learned-3 | W2 ∪ learned-3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| C4† | 53 | −68.5% (−79.0%) | **−60.9%** (−73.9%) | **−61.8%** (−74.5%) | **−40.4%** (−60.3%) | −39.1% (−59.4%) | −33.7% (−55.8%) | −34.3% (−56.2%) |
+| C2 | 89 | −19.4% (−26.9%) | **−16.9%** (−24.6%) | **−15.7%** (−23.5%) | **−3.9%** (−12.8%) | −4.6% (−13.4%) | −3.4% (−12.3%) | −3.4% (−12.3%) |
+
+**Misses**, in test calls:
+
+| Case | Measure | W0 | **W1** | **W2** | **learned-3** | learned-LOO | W1 ∪ learned-3 | W2 ∪ learned-3 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| C4† | **task fact lost (primary)** | 3 | **0** | **0** | **1** | 1 | 0 | 0 |
+| C4† | value lost (any class) | 49 | 46 | 42 | 1 | 1 | 0 | 0 |
+| C4† | … of which type tag / generated | 27 / 32 | 27 / 30 | 27 / 26 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| C4† | field lost (Study 1) | 53 | 53 | 53 | 2 | 2 | 1 | 1 |
+| C2 | **value lost (primary)** | 8 | **1** | **0** | **0** | 0 | 0 | 0 |
+| C2 | field lost (Study 1) | 38 | 29 | 28 | 2 | 1 | 2 | 2 |
+
+†Simulated tools. A call may lose values of several classes.
+
+**Reading, fixed in the protocol.** The point difference is in minified tokens removed beyond learned-3.
+
+| Case | W1 against learned-3 | W2 against learned-3 | W0 against learned-3 |
+|---|---|---|---|
+| C4 | **enough**: +20.5 points, −1 miss | **enough**: +21.3 points, −1 miss | trade-off: +28.1 points, +2 misses |
+| C2 | **trade-off**: +13.0 points, +1 miss | **enough**: +11.8 points, 0 misses | trade-off: +15.5 points, +8 misses |
+
+Against learned-LOO the readings are the same.
+
+**What is behind the numbers.**
+
+- **C4.**
+  - The developer's wrappers lose no task fact. What they drop that the run reused is the type tag `object` and
+    values the simulator's generator made up (filler words, enumeration values, random amounts), which the agent's
+    words match by chance.
+  - W0 loses the refund's reason in 3 calls.
+  - learned-3 loses a `status` set by the scenario in one call.
+- **C2.**
+  - W1 keeps `breadcrumb`: its author saw in the outputs that `url` is a redirect link.
+  - W1 loses one sitelink title in one call, which W2 adds back after reading the answers.
+  - W0 loses `breadcrumb` in 6 calls.
+- **Learning from the same three runs removes much less:** 40.4% of the minified tokens in C4, against W1's 60.9%,
+  and 3.9% in C2, against 16.9%. By design, the prudent projection keeps every field whose use it cannot judge
+  (nulls, flags, small numbers) and every field it never saw. A developer drops whatever the task does not need,
+  judged or not. Learning from seven runs (learned-LOO) removes about as much as learning from three.
+- **The unions lose nothing** on either primary measure, and remove less than either arm alone.
+
+**What this says.** On these two tasks, a developer who looks at a few responses writes a wrapper that removes far
+more than learning from the same responses, and loses no more of what the task needs: one call in C2 for W1, none
+for W2. The reader's question has a plain answer here: when someone who knows the task can look at the tool's
+outputs, a hand-written wrapper is enough, and it is better on tokens.
+
+What learning offers is not measured here: no upkeep when a tool or a task changes, tasks nobody wrote a wrapper
+for, recovery with `expand`, and no developer at all.
+
+**Limits.**
+
+- The developer is an AI agent, one session: a person could do better or worse.
+- The wrappers were judged on runs of the same tasks they were written for, with three development runs and five
+  test runs per case; C4's data are simulated.
+- The misses are detected, not judged. No run was made with any wrapper, so the quality of the answers is not
+  observed.
+- The folder the developer worked in was built by the agent that knew v6a's results, as a complete copy made by a
+  committed script, with its manifest frozen. The order «W1 before the answers» rests on the session's honesty.
