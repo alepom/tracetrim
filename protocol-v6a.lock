@@ -1,0 +1,25 @@
+{
+  "format": "tracetrim/protocol-v6a@1",
+  "files": {
+    "experiments/baselines.py": "b099036b20c2f36c9399e6ea58cbd9af749f11d60dd4d1f00a081ff9018c71e0",
+    "experiments/paths.py": "67e09449b85a3fa6b9431f3bb2148fc1ebc894070ba53ae29877c158793e86c7",
+    "experiments/prompts/c2-system.md": "a0c1ae30437018b8fa72b6f04f8b7c6470c13d846e1da340b19019dc575de221",
+    "experiments/prompts/c2-user.md": "fdb7b4eb1c55b950f1d44a0bef8d6efc5684b56d9a7fad31f7f5f633765a6f8f",
+    "experiments/prompts/c4-system.md": "0ef1da819925d1226f865e6af3e6e90fcee036ac5a36d48fa9cb166d7248c1e0",
+    "experiments/prompts/c4-user.md": "5a01a2668a54c87b919071657f0907459e4a59880a898c91aa13bc6a06710702",
+    "experiments/reserialize_baseline.py": "43148eed530af27f30aa6f598965c0365c423e0a12df43435a505581f2d0c555",
+    "experiments/simulated/SOURCES.md": "cb6364e44e62ae87388549fffa6d2ca4ea36d5f399f50a49ba803d5a9f105f6c",
+    "experiments/simulated/server_c4.py": "48be6584c2b682fe0294ffdcfed749ff5e468fcbad71985e9b4c7eb6306e817c",
+    "experiments/v6a/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/v6a/wrapper.py": "9bead122dc1fe6dc3e53976b5464ee647fd272a7cdc34a00a85630f2a9c5277b",
+    "experiments/v6a/wrappers/C2.json": "4b888b9e964e2b2f1fbb4895e6dd332efdfc482d873daccbdc6943deb007a809",
+    "experiments/v6a/wrappers/C4.json": "7a2411ac6f8f6d5092eb6143282bf3a02d0a1286b78506842846bb823d01adc4",
+    "protocol-v6a.md": "70792307da20945ca20fff331ff181b4ec164f8acdb45dcc0b1f7d0c32b54ac8",
+    "src/tracetrim/about.py": "f76e6894e76175381a91febf2616623badc6317753d3ba3c59873d466132791d",
+    "src/tracetrim/measure.py": "6d1fa1bfd51052aeacf41159578962e32734b55098c515754ffd605a4fefc39d",
+    "src/tracetrim/projection.py": "87bf2c2506596c70abbd34a6c358fde1d9382a1dc67295fd8f12fdae60b6aecf",
+    "src/tracetrim/traces.py": "6190f60b788d9041de27c3de4fe8d4d54dc3d2a791aa0699d2496910646c6d92",
+    "src/tracetrim/usage.py": "c6709aa16ad965aed8d03809f1bb61ada049685faf75acbc225919b4bb3a6263",
+    "tests/test_v6a_wrapper.py": "a26ed955ee658be2ab0b4afba693bcacb0f640230744659eb736eebb62bd69cd"
+  }
+}

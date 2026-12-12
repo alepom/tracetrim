@@ -1,0 +1,36 @@
+{
+  "format": "tracetrim-study/wrapper@1",
+  "case": "C2",
+  "task": "SEO content-gap briefing: compare Google's first page with what the author's site has published, and propose content (experiments/prompts/c2-system.md, c2-user.md)",
+  "written_by": "an AI agent (Claude Opus 5.5, Claude Code), not a human expert of the domain; written blind, before any result of protocol v6a, from the sources below only",
+  "sources": [
+    "experiments/prompts/c2-system.md and c2-user.md (the task, its tools and the output it asks for)",
+    "the DataForSEO API v3 documentation: Google Organic SERP Live Advanced, and On-Page Content Parsing Live (response fields)",
+    "the README and the request tool of the current official DataForSEO MCP server (dataforseo/mcp-server-typescript), which return the parsed API response with its envelope unless a field configuration is set"
+  ],
+  "rule": "Per tool, the fields kept. A pattern is a tracetrim field path (keys joined by '.', '[]' for a list). It keeps the leaf with exactly that path; ending in '.**' it keeps every leaf below that path too; starting with '**.' the path may begin at any depth (after any '.'). Every other leaf of a structured output is removed. A tool not listed, and an output that is not JSON, pass as they are.",
+  "shape": "The study's MCP server was a deployment of an earlier version of DataForSEO's MCP server, whose tool names (serp_organic_live_advanced, on_page_content_parsing) the current version no longer has. Whether it returned the full envelope (tasks[].result[].items[]) or a reduced one could not be read from the documentation, so every pattern starts with '**.' and is written from the SERP item or the parsed page down: it holds whatever wraps them.",
+  "why": {
+    "serp": "the query, the features on the page (item_types) and, for each result and each element inside a feature: its type, rank, title, URL, domain and snippet. These are the subtopics, the formats, the PAA questions (and the URL and title of their sources) and the evidence the task asks for, with URLs and titles exactly as the tool gives them. The AI overview's text and its references, and related searches, are subtopics too. Dropped: layout (xpath, rectangle, position, page), envelope metadata, images, prices, ratings, sitelinks, cache and related URLs, timestamps, highlighted words, PAA answer bodies and tables.",
+    "parsing": "the titles and the main text of the page's topics, to judge what the site covers. Dropped: header, footer, link lists, secondary content blocks, tables, ratings, offers, comments, contacts, fetch metadata. page_as_markdown, returned only when the agent asks for it, is kept.",
+    "envelope": "status_message, at any level, says why a task failed"
+  },
+  "tools": {
+    "serp_organic_live_advanced": [
+      "**.status_message", "**.keyword", "**.item_types.**",
+      "**.items[].type", "**.items[].rank_group", "**.items[].title", "**.items[].url", "**.items[].domain",
+      "**.items[].description", "**.items[].featured_title", "**.items[].is_video", "**.items[].text",
+      "**.items[].items[]",
+      "**.expanded_element[].title", "**.expanded_element[].url",
+      "**.references[].title", "**.references[].url"
+    ],
+    "on_page_content_parsing": [
+      "**.status_message",
+      "**.page_content.main_topic[].h_title", "**.page_content.main_topic[].main_title",
+      "**.page_content.main_topic[].primary_content[].text",
+      "**.page_content.secondary_topic[].h_title", "**.page_content.secondary_topic[].main_title",
+      "**.page_content.secondary_topic[].primary_content[].text",
+      "**.page_as_markdown"
+    ]
+  }
+}

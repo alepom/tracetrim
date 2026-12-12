@@ -1,0 +1,85 @@
+{
+  "format": "tracetrim-study/wrapper@1",
+  "case": "C4",
+  "task": "billing support: answer five tickets from read-only Stripe-shaped billing data (experiments/prompts/c4-system.md, c4-user.md)",
+  "written_by": "an AI agent (Claude Opus 5.5, Claude Code), not a human expert of the domain; written blind, before any result of protocol v6a, from the sources below only",
+  "sources": [
+    "experiments/prompts/c4-system.md and c4-user.md (the task and the five tickets)",
+    "experiments/simulated/server_c4.py (tool names, docstrings, envelopes: list, search result, error)",
+    "experiments/simulated/SOURCES.md (the API, its version and the presence rule)",
+    "the Stripe OpenAPI description named in SOURCES.md (stripe/openapi spec3.json, commit b213739, sha256 7cff4cc4...1776): schemas customer, charge, charge_outcome, refund, invoice, line_item, subscription, subscription_item"
+  ],
+  "rule": "Per tool, the fields kept. A pattern is a tracetrim field path (keys joined by '.', '[]' for a list). It keeps the leaf with exactly that path; ending in '.**' it keeps every leaf below that path too; starting with '**.' the path may begin at any depth (after any '.'). Every other leaf of a structured output is removed. A tool not listed, and an output that is not JSON, pass as they are.",
+  "why": {
+    "customer": "identify the customer from the email (T1-T5); delinquent hints at a failed payment (T2)",
+    "charge": "amounts, dates and status for the double charge (T1), the failure and its reason (T2), refunds on the charge (T4); the card's brand, last digits and expiry say what the customer should update (T2)",
+    "refund": "status, amount, date and reasons of a refund (T4)",
+    "invoice": "what was billed, for which period, totals and discounts (T5), payment attempts (T2), the subscription behind it (parent)",
+    "subscription": "status, cancellation and the end of the current period (T3); price and quantity (T5)",
+    "envelope": "has_more says whether a list was cut; an error passes whole"
+  },
+  "tools": {
+    "stripe_search_customers": [
+      "data[].id", "data[].email", "data[].name", "data[].delinquent",
+      "has_more", "error.**"
+    ],
+    "stripe_list_charges": [
+      "data[].id", "data[].amount", "data[].amount_refunded", "data[].currency", "data[].created",
+      "data[].status", "data[].paid", "data[].refunded", "data[].disputed", "data[].description",
+      "data[].failure_code", "data[].failure_message", "data[].outcome.**", "data[].payment_intent",
+      "data[].payment_method_details.type", "data[].payment_method_details.card.brand",
+      "data[].payment_method_details.card.last4", "data[].payment_method_details.card.exp_month",
+      "data[].payment_method_details.card.exp_year",
+      "data[].refunds.data[].id", "data[].refunds.data[].amount", "data[].refunds.data[].status",
+      "data[].refunds.data[].created",
+      "has_more", "error.**"
+    ],
+    "stripe_retrieve_charge": [
+      "id", "amount", "amount_refunded", "currency", "created",
+      "status", "paid", "refunded", "disputed", "description",
+      "failure_code", "failure_message", "outcome.**", "payment_intent",
+      "payment_method_details.type", "payment_method_details.card.brand",
+      "payment_method_details.card.last4", "payment_method_details.card.exp_month",
+      "payment_method_details.card.exp_year",
+      "refunds.data[].id", "refunds.data[].amount", "refunds.data[].status", "refunds.data[].created",
+      "error.**"
+    ],
+    "stripe_list_refunds": [
+      "data[].id", "data[].amount", "data[].currency", "data[].created", "data[].status",
+      "data[].reason", "data[].failure_reason", "data[].pending_reason", "data[].charge", "data[].description",
+      "has_more", "error.**"
+    ],
+    "stripe_list_invoices": [
+      "data[].id", "data[].number", "data[].status", "data[].currency", "data[].created",
+      "data[].period_start", "data[].period_end", "data[].due_date",
+      "data[].amount_due", "data[].amount_paid", "data[].amount_remaining", "data[].total", "data[].subtotal",
+      "data[].starting_balance", "data[].attempt_count", "data[].attempted", "data[].next_payment_attempt",
+      "data[].billing_reason", "data[].description", "data[].discounts.**", "data[].total_discount_amounts.**",
+      "data[].total_taxes[].amount", "data[].parent.**", "data[].status_transitions.**",
+      "data[].lines.data[].amount", "data[].lines.data[].description", "data[].lines.data[].period.**",
+      "data[].lines.data[].quantity", "data[].lines.data[].parent.**",
+      "has_more", "error.**"
+    ],
+    "stripe_retrieve_invoice": [
+      "id", "number", "status", "currency", "created",
+      "period_start", "period_end", "due_date",
+      "amount_due", "amount_paid", "amount_remaining", "total", "subtotal",
+      "starting_balance", "attempt_count", "attempted", "next_payment_attempt",
+      "billing_reason", "description", "discounts.**", "total_discount_amounts.**",
+      "total_taxes[].amount", "parent.**", "status_transitions.**",
+      "lines.data[].amount", "lines.data[].description", "lines.data[].period.**",
+      "lines.data[].quantity", "lines.data[].parent.**",
+      "error.**"
+    ],
+    "stripe_list_subscriptions": [
+      "data[].id", "data[].status", "data[].created", "data[].start_date", "data[].billing_cycle_anchor",
+      "data[].cancel_at", "data[].cancel_at_period_end", "data[].canceled_at", "data[].ended_at",
+      "data[].trial_end", "data[].latest_invoice", "data[].description",
+      "data[].cancellation_details.**", "data[].pause_collection.**", "data[].discounts.**",
+      "data[].items.data[].current_period_start", "data[].items.data[].current_period_end",
+      "data[].items.data[].quantity", "data[].items.data[].price.unit_amount",
+      "data[].items.data[].price.recurring.interval", "data[].items.data[].price.nickname",
+      "has_more", "error.**"
+    ]
+  }
+}
