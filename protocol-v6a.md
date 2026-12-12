@@ -142,4 +142,24 @@ labelled as such.
 
 ## Deviations
 
-Any change after the freeze is written here, dated, with the reason, before the comparison is reported.
+Any change after the freeze is written here, dated, with the reason, before the comparison is reported. The rest of
+this file is as frozen in commit `fc670ca` (its sha256 in `protocol-v6a.lock` is that of the frozen text).
+
+1. **12 December 2026, after the freeze, before the comparison ran: C2 has 8 runs, not 5.** The table «Cases and
+   runs» and the reading said 5 Phase A runs for C2: the figure came from a file listing cut short while the
+   protocol was written. There are 8 (`A1`–`A8`), as in every case of Study 3. The method, every `A*.jsonl` of the
+   case, is unchanged; the input check against `results/phase_a.json` holds the count.
+2. **12 December 2026, after the freeze, before the comparison ran: a known coincidence of the detection.**
+   `docs/baselines.md`, read only after the freeze, shows that in C4 every miss of the static filter is Stripe's type
+   tag `data[].object`: its value `customer` or `charge` coincides with the name of an argument of the agent's later
+   calls, which the word matcher reads as a reuse. The C4 wrapper does not keep that field. The preregistered misses
+   stay the primary measure and decide the reading; the script also reports, for every arm and labelled as not
+   preregistered, the misses without that field.
+3. **12 December 2026, after the comparison ran: a second measure of misses, not preregistered.** Study 1's miss
+   counts a *field*, not a value: when an arm removes a duplicate (the invoice id repeated in every line item,
+   `amount_captured` repeating `amount`, a snippet's highlighted words repeating its description) it counts a miss
+   although the value is still in the output. Learning keeps every field whose value reappears, duplicates included;
+   a wrapper keeps one copy. `experiments/v6a/posthoc_information.py` counts, for every arm, the calls in which a
+   used value has none of the forms the run wrote later anywhere in what the arm kept of that output, and whether it
+   is anywhere else in the run; it also counts the SERP results whose `url` is a redirect link. Designed after the
+   results and reported as such, next to the preregistered misses, which keep deciding the reading.

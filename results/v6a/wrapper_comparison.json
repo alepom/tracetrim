@@ -1,0 +1,500 @@
+{
+  "protocol": "protocol-v6a.md",
+  "lock": "protocol-v6a.lock",
+  "traces": "the Phase A traces of Studies 1-3 ($TRACETRIM_TRACES), read only",
+  "wrappers": {
+    "C4": "experiments/v6a/wrappers/C4.json",
+    "C2": "experiments/v6a/wrappers/C2.json"
+  },
+  "arms": [
+    "raw",
+    "minified",
+    "static",
+    "wrapper",
+    "learned",
+    "wrapper|learned"
+  ],
+  "reading_thresholds": {
+    "tokens_points": 5.0,
+    "miss_calls": 2,
+    "fewer_misses": 3
+  },
+  "cases": {
+    "C4": {
+      "input_check": {
+        "runs": 8,
+        "calls": 84,
+        "raw": 154833,
+        "study1_misses_aggressive": 9,
+        "study1_misses_prudent": 9,
+        "study1_trimmed_calls": 84,
+        "structured_calls": 84,
+        "minified_matches_reserialize_json": true,
+        "static_and_learned_match_baselines_json": true
+      },
+      "tokens": {
+        "raw": 154833,
+        "minified": 103366,
+        "static": 82541,
+        "wrapper": 32573,
+        "learned": 63017,
+        "wrapper|learned": 66880
+      },
+      "removed_vs_raw": {
+        "raw": 0.0,
+        "minified": 0.33240329903831867,
+        "static": 0.46690305038331625,
+        "wrapper": 0.7896249507533923,
+        "learned": 0.5930002002157163,
+        "wrapper|learned": 0.5680507385376503
+      },
+      "removed_vs_minified": {
+        "raw": -0.49791033802217366,
+        "minified": 0.0,
+        "static": 0.20146856800108348,
+        "wrapper": 0.6848770388715826,
+        "learned": 0.39035079233016656,
+        "wrapper|learned": 0.35297873575450345
+      },
+      "misses": {
+        "raw": {
+          "calls": 0,
+          "of_structured_calls": 84,
+          "share": 0.0
+        },
+        "minified": {
+          "calls": 0,
+          "of_structured_calls": 84,
+          "share": 0.0
+        },
+        "static": {
+          "calls": 45,
+          "of_structured_calls": 84,
+          "share": 0.5357142857142857
+        },
+        "wrapper": {
+          "calls": 84,
+          "of_structured_calls": 84,
+          "share": 1.0
+        },
+        "learned": {
+          "calls": 9,
+          "of_structured_calls": 84,
+          "share": 0.10714285714285714
+        },
+        "wrapper|learned": {
+          "calls": 4,
+          "of_structured_calls": 84,
+          "share": 0.047619047619047616
+        }
+      },
+      "misses_sensitivity_default_detection": {
+        "raw": 0,
+        "minified": 0,
+        "static": 45,
+        "wrapper": 84,
+        "learned": 9,
+        "wrapper|learned": 4
+      },
+      "misses_without_coincidence_posthoc": {
+        "field": "data[].object",
+        "preregistered": false,
+        "calls": {
+          "raw": 0,
+          "minified": 0,
+          "static": 0,
+          "wrapper": 61,
+          "learned": 9,
+          "wrapper|learned": 4
+        }
+      },
+      "missed_fields": {
+        "static": {
+          "data[].object": 45
+        },
+        "wrapper": {
+          "data[].object": 45,
+          "data[].lines.data[].invoice": 16,
+          "data[].transfer": 16,
+          "data[].amount_captured": 12,
+          "data[].last_finalization_error.type": 12,
+          "data[].application": 10,
+          "data[].application_fee": 10,
+          "data[].default_payment_method": 9,
+          "data[].default_tax_rates[].display_name": 8,
+          "data[].items.data[].subscription": 8,
+          "data[].phone": 8,
+          "data[].refunds.data[].charge": 8,
+          "data[].refunds.data[].payment_method": 8,
+          "data[].statement_descriptor": 8,
+          "data[].statement_descriptor_suffix": 8,
+          "data[].tax_ids.data[].value": 8,
+          "data[].invoice_pdf": 7,
+          "data[].test_clock": 7,
+          "data[].amount_overpaid": 4,
+          "data[].payment_method": 4,
+          "data[].refunds.data[].pending_reason": 4,
+          "data[].refunds.data[].reason": 4,
+          "data[].tax.automatic_tax": 3,
+          "data[].balance_transaction": 2,
+          "data[].account_country": 1,
+          "data[].receipt_number": 1
+        },
+        "learned": {
+          "data[].payment_method_details.type": 3,
+          "data[].tax.automatic_tax": 3,
+          "data[].status": 2,
+          "data[].account_country": 1,
+          "data[].failure_message": 1,
+          "data[].outcome.reason": 1,
+          "data[].reason": 1,
+          "data[].receipt_number": 1
+        },
+        "wrapper|learned": {
+          "data[].tax.automatic_tax": 3,
+          "data[].account_country": 1,
+          "data[].receipt_number": 1
+        }
+      },
+      "per_tool": {
+        "stripe_list_charges": {
+          "calls": 18,
+          "structured": 18,
+          "raw": 40480,
+          "minified": 27874,
+          "static": 22600,
+          "wrapper": 10858,
+          "learned": 17589,
+          "wrapper|learned": 18362
+        },
+        "stripe_list_invoices": {
+          "calls": 16,
+          "structured": 16,
+          "raw": 74597,
+          "minified": 49154,
+          "static": 40291,
+          "wrapper": 15887,
+          "learned": 28418,
+          "wrapper|learned": 31146
+        },
+        "stripe_list_refunds": {
+          "calls": 2,
+          "structured": 2,
+          "raw": 740,
+          "minified": 498,
+          "static": 442,
+          "wrapper": 196,
+          "learned": 198,
+          "wrapper|learned": 232
+        },
+        "stripe_list_subscriptions": {
+          "calls": 8,
+          "structured": 8,
+          "raw": 9104,
+          "minified": 6000,
+          "static": 5024,
+          "wrapper": 1560,
+          "learned": 3504,
+          "wrapper|learned": 3832
+        },
+        "stripe_search_customers": {
+          "calls": 40,
+          "structured": 40,
+          "raw": 29912,
+          "minified": 19840,
+          "static": 14184,
+          "wrapper": 4072,
+          "learned": 13308,
+          "wrapper|learned": 13308
+        }
+      },
+      "shape_check": {
+        "stripe_search_customers": {
+          "structured_calls": 40,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "error.**"
+          ]
+        },
+        "stripe_list_charges": {
+          "structured_calls": 18,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "data[].payment_method_details.card.brand",
+            "data[].payment_method_details.card.last4",
+            "error.**"
+          ]
+        },
+        "stripe_retrieve_charge": {
+          "structured_calls": 0,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "id",
+            "amount",
+            "amount_refunded",
+            "currency",
+            "created",
+            "status",
+            "paid",
+            "refunded",
+            "disputed",
+            "description",
+            "failure_code",
+            "failure_message",
+            "outcome.**",
+            "payment_intent",
+            "payment_method_details.type",
+            "payment_method_details.card.brand",
+            "payment_method_details.card.last4",
+            "payment_method_details.card.exp_month",
+            "payment_method_details.card.exp_year",
+            "refunds.data[].id",
+            "refunds.data[].amount",
+            "refunds.data[].status",
+            "refunds.data[].created",
+            "error.**"
+          ]
+        },
+        "stripe_list_refunds": {
+          "structured_calls": 2,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "error.**"
+          ]
+        },
+        "stripe_list_invoices": {
+          "structured_calls": 16,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "data[].status_transitions.**",
+            "error.**"
+          ]
+        },
+        "stripe_retrieve_invoice": {
+          "structured_calls": 0,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "id",
+            "number",
+            "status",
+            "currency",
+            "created",
+            "period_start",
+            "period_end",
+            "due_date",
+            "amount_due",
+            "amount_paid",
+            "amount_remaining",
+            "total",
+            "subtotal",
+            "starting_balance",
+            "attempt_count",
+            "attempted",
+            "next_payment_attempt",
+            "billing_reason",
+            "description",
+            "discounts.**",
+            "total_discount_amounts.**",
+            "total_taxes[].amount",
+            "parent.**",
+            "status_transitions.**",
+            "lines.data[].amount",
+            "lines.data[].description",
+            "lines.data[].period.**",
+            "lines.data[].quantity",
+            "lines.data[].parent.**",
+            "error.**"
+          ]
+        },
+        "stripe_list_subscriptions": {
+          "structured_calls": 8,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "data[].cancellation_details.**",
+            "data[].items.data[].price.unit_amount",
+            "data[].items.data[].price.nickname",
+            "error.**"
+          ]
+        }
+      },
+      "reading": {
+        "wrapper_minus_learned_points": 29.4526246541416,
+        "wrapper_minus_learned_misses": 75,
+        "result": "trade-off",
+        "union_removes_less_than_either": true,
+        "union_misses_no_more_than_the_better": true
+      }
+    },
+    "C2": {
+      "input_check": {
+        "runs": 8,
+        "calls": 136,
+        "raw": 527542,
+        "study1_misses_aggressive": 9,
+        "study1_misses_prudent": 9,
+        "study1_trimmed_calls": 90,
+        "structured_calls": 90,
+        "minified_matches_reserialize_json": true,
+        "static_and_learned_match_baselines_json": true
+      },
+      "tokens": {
+        "raw": 527542,
+        "minified": 479838,
+        "static": 478848,
+        "wrapper": 388583,
+        "learned": 459386,
+        "wrapper|learned": 461793
+      },
+      "removed_vs_raw": {
+        "raw": 0.0,
+        "minified": 0.09042692335396996,
+        "static": 0.09230355118644584,
+        "wrapper": 0.2634084110838568,
+        "learned": 0.12919540055578516,
+        "wrapper|learned": 0.12463273066409875
+      },
+      "removed_vs_minified": {
+        "raw": -0.099416886532538,
+        "minified": 0.0,
+        "static": 0.0020631963287609523,
+        "wrapper": 0.19017876866775874,
+        "learned": 0.04262271850082733,
+        "wrapper|learned": 0.03760644217423381
+      },
+      "misses": {
+        "raw": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "minified": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "static": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "wrapper": {
+          "calls": 59,
+          "of_structured_calls": 90,
+          "share": 0.6555555555555556
+        },
+        "learned": {
+          "calls": 8,
+          "of_structured_calls": 90,
+          "share": 0.08888888888888889
+        },
+        "wrapper|learned": {
+          "calls": 1,
+          "of_structured_calls": 90,
+          "share": 0.011111111111111112
+        }
+      },
+      "misses_sensitivity_default_detection": {
+        "raw": 0,
+        "minified": 0,
+        "static": 0,
+        "wrapper": 59,
+        "learned": 8,
+        "wrapper|learned": 1
+      },
+      "misses_without_coincidence_posthoc": {
+        "field": "data[].object",
+        "preregistered": false,
+        "calls": {
+          "raw": 0,
+          "minified": 0,
+          "static": 0,
+          "wrapper": 59,
+          "learned": 8,
+          "wrapper|learned": 1
+        }
+      },
+      "missed_fields": {
+        "wrapper": {
+          "items[].breadcrumb": 48,
+          "items[].highlighted[]": 27,
+          "items[].website_name": 11,
+          "items[].links[].domain": 5,
+          "items[].links[].url": 5,
+          "items[].items[].references[].domain": 4,
+          "items[].references[].domain": 4,
+          "items[].items[].links[].url": 3,
+          "items[].items[].markdown": 3,
+          "items[].items[].links[].domain": 2,
+          "items[].images[].url": 1,
+          "items[].items[].alt": 1,
+          "items[].items[].references[].text": 1,
+          "items[].links[].title": 1,
+          "items[].references[].text": 1
+        },
+        "learned": {
+          "items[].type": 7,
+          "items[].items[].alt": 1
+        },
+        "wrapper|learned": {
+          "items[].items[].alt": 1
+        }
+      },
+      "per_tool": {
+        "on_page_content_parsing": {
+          "calls": 31,
+          "structured": 0,
+          "raw": 236352,
+          "minified": 236352,
+          "static": 236352,
+          "wrapper": 236352,
+          "learned": 236352,
+          "wrapper|learned": 236352
+        },
+        "serp_organic_live_advanced": {
+          "calls": 105,
+          "structured": 90,
+          "raw": 291190,
+          "minified": 243486,
+          "static": 242496,
+          "wrapper": 152231,
+          "learned": 223034,
+          "wrapper|learned": 225441
+        }
+      },
+      "shape_check": {
+        "serp_organic_live_advanced": {
+          "structured_calls": 90,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "**.keyword",
+            "**.item_types.**",
+            "**.items[].featured_title",
+            "**.expanded_element[].title",
+            "**.expanded_element[].url"
+          ]
+        },
+        "on_page_content_parsing": {
+          "structured_calls": 0,
+          "calls_with_nothing_kept": 0,
+          "patterns_never_matched": [
+            "**.status_message",
+            "**.page_content.main_topic[].h_title",
+            "**.page_content.main_topic[].main_title",
+            "**.page_content.main_topic[].primary_content[].text",
+            "**.page_content.secondary_topic[].h_title",
+            "**.page_content.secondary_topic[].main_title",
+            "**.page_content.secondary_topic[].primary_content[].text",
+            "**.page_as_markdown"
+          ]
+        }
+      },
+      "reading": {
+        "wrapper_minus_learned_points": 14.75560501669314,
+        "wrapper_minus_learned_misses": 51,
+        "result": "trade-off",
+        "union_removes_less_than_either": true,
+        "union_misses_no_more_than_the_better": true
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "preregistered": false,
+  "deviation": "protocol-v6a.md, deviation 3",
+  "definition": "a call counts when a used value (Study 1's detection) of a field the arm removed has none of the forms in which the run wrote it later anywhere in what the arm kept of that output",
+  "cases": {
+    "C4": {
+      "preregistered_misses": {
+        "raw": 0,
+        "minified": 0,
+        "static": 45,
+        "wrapper": 84,
+        "learned": 9,
+        "wrapper|learned": 4
+      },
+      "information_misses": {
+        "raw": {
+          "calls": 0,
+          "of_structured_calls": 84,
+          "share": 0.0
+        },
+        "minified": {
+          "calls": 0,
+          "of_structured_calls": 84,
+          "share": 0.0
+        },
+        "static": {
+          "calls": 0,
+          "of_structured_calls": 84,
+          "share": 0.0
+        },
+        "wrapper": {
+          "calls": 78,
+          "of_structured_calls": 84,
+          "share": 0.9285714285714286
+        },
+        "learned": {
+          "calls": 8,
+          "of_structured_calls": 84,
+          "share": 0.09523809523809523
+        },
+        "wrapper|learned": {
+          "calls": 3,
+          "of_structured_calls": 84,
+          "share": 0.03571428571428571
+        }
+      },
+      "information_misses_nowhere_else_in_the_run": {
+        "raw": 0,
+        "minified": 0,
+        "static": 0,
+        "wrapper": 61,
+        "learned": 7,
+        "wrapper|learned": 0
+      },
+      "fields_whose_value_is_lost": {
+        "wrapper": {
+          "data[].object": 45,
+          "data[].last_finalization_error.type": 12,
+          "data[].default_tax_rates[].display_name": 8,
+          "data[].phone": 8,
+          "data[].statement_descriptor_suffix": 8,
+          "data[].tax_ids.data[].value": 8,
+          "data[].transfer": 8,
+          "data[].amount_overpaid": 4,
+          "data[].refunds.data[].pending_reason": 4,
+          "data[].refunds.data[].reason": 4,
+          "data[].tax.automatic_tax": 3,
+          "data[].payment_method": 2
+        },
+        "learned": {
+          "data[].payment_method_details.type": 3,
+          "data[].tax.automatic_tax": 3,
+          "data[].status": 2,
+          "data[].failure_message": 1,
+          "data[].outcome.reason": 1,
+          "data[].reason": 1
+        },
+        "wrapper|learned": {
+          "data[].tax.automatic_tax": 3
+        }
+      }
+    },
+    "C2": {
+      "preregistered_misses": {
+        "raw": 0,
+        "minified": 0,
+        "static": 0,
+        "wrapper": 59,
+        "learned": 8,
+        "wrapper|learned": 1
+      },
+      "information_misses": {
+        "raw": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "minified": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "static": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        },
+        "wrapper": {
+          "calls": 16,
+          "of_structured_calls": 90,
+          "share": 0.17777777777777778
+        },
+        "learned": {
+          "calls": 7,
+          "of_structured_calls": 90,
+          "share": 0.07777777777777778
+        },
+        "wrapper|learned": {
+          "calls": 0,
+          "of_structured_calls": 90,
+          "share": 0.0
+        }
+      },
+      "information_misses_nowhere_else_in_the_run": {
+        "raw": 0,
+        "minified": 0,
+        "static": 0,
+        "wrapper": 7,
+        "learned": 0,
+        "wrapper|learned": 0
+      },
+      "fields_whose_value_is_lost": {
+        "wrapper": {
+          "items[].breadcrumb": 13,
+          "items[].website_name": 2,
+          "items[].links[].domain": 1,
+          "items[].links[].title": 1
+        },
+        "learned": {
+          "items[].type": 7
+        }
+      },
+      "serp_organic_results": {
+        "organic": 778,
+        "url_is_a_redirect": 452
+      }
+    }
+  }
+}
