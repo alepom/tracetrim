@@ -1,0 +1,42 @@
+{
+  "format": "tracetrim-study/wrapper@1",
+  "case": "C2",
+  "task": "SEO content-gap analysis: for each theme, read Google's first-page SERP for 2-3 queries, find and read the site's own pages on the theme, and propose content, citing SERP URLs and titles exactly as the tools give them.",
+  "written_by": "an AI agent (Claude Opus 5.5, model id claude-opus-5-5, a fresh Claude Code session), not a human expert of the domain; written from the task prompts, the tool documentation and the recorded dev outputs, before reading the agents' final answers (W1)",
+  "sources": [
+    "ISTRUZIONI.md",
+    "FORMATO.md",
+    "compiti/C2-system.md",
+    "compiti/C2-user.md",
+    "documentazione/C2/LEGGIMI.md",
+    "dev/C2/A1, dev/C2/A2, dev/C2/A3 (all calls and outputs; field names and structure only)",
+    "strumenti/prova_wrapper.py"
+  ],
+  "rule": "Per tool, the fields kept. A pattern is a field path (keys joined by '.', '[]' for a list). It keeps the leaf with exactly that path; ending in '.**' it keeps every leaf below that path too; starting with '**.' the path may begin at any depth (after any '.'). Every other leaf of a structured output is removed. A tool not listed, and an output that is not JSON, pass as they are.",
+  "why": {
+    "serp_organic_live_advanced: results": "Each result's type, rank, url, title, description (snippet) and domain/breadcrumb are kept: the url and title must be cited verbatim as evidence, the snippet shows which subtopics the result covers, and the breadcrumb shows the real site and path when the url is a google.com redirect (domain is then google.com). Patterns start with '**.' so they also match the raw API envelope (tasks[].result[].items[]).",
+    "serp_organic_live_advanced: SERP features": "Nested elements keep title, url, domain and type: People Also Ask questions (the task asks for PAA boxes), video and other carousels (formats), related searches (the plain strings of items[].items[]), AI overview element text and its references' url/title (subtopics and cited sources).",
+    "serp_organic_live_advanced: dropped": "highlighted words (repeat the snippet), website_name (repeated by breadcrumb), pre_snippet/timestamp (the date also opens the snippet), page, rank_absolute, checks/is_video/is_image/rating, sitelinks and forum reply links (links[]), images, video source/timestamp, the duplicate AI overview markdown, reference texts, and the task id.",
+    "status": "status_code and status_message are kept so an API error inside a JSON envelope stays visible; errors returned as plain text pass whole anyway.",
+    "on_page_content_parsing": "Not listed: the tool returns the page as one markdown string (a JSON string, not an object), which the wrapper cannot trim, and the agent needs the page text to judge coverage. It passes whole."
+  },
+  "tools": {
+    "serp_organic_live_advanced": [
+      "**.status_code",
+      "**.status_message",
+      "**.items[].type",
+      "**.items[].rank_group",
+      "**.items[].url",
+      "**.items[].title",
+      "**.items[].description",
+      "**.items[].domain",
+      "**.items[].breadcrumb",
+      "**.items[].text",
+      "**.items[].items[]",
+      "**.references[].url",
+      "**.references[].title",
+      "**.expanded_element[].url",
+      "**.expanded_element[].title"
+    ]
+  }
+}

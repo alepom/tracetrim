@@ -1,0 +1,51 @@
+{
+  "format": "tracetrim/protocol-v6a2@1",
+  "dev_runs": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "test_runs": [
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8"
+  ],
+  "sandbox": {
+    "path": "~/progetti/v6a2-sandbox",
+    "manifest_sha256": "27e3a466147a432f82a54e6c49d404918b2cfe847a107876ad9f8fc5b6fba31a",
+    "instructions_sha256": "f76775cfa3d4096acd751a19e32b943403e08d3e20f4231c1ec7a3c12f3bb153"
+  },
+  "files": {
+    "experiments/baselines.py": "b099036b20c2f36c9399e6ea58cbd9af749f11d60dd4d1f00a081ff9018c71e0",
+    "experiments/paths.py": "67e09449b85a3fa6b9431f3bb2148fc1ebc894070ba53ae29877c158793e86c7",
+    "experiments/reserialize_baseline.py": "43148eed530af27f30aa6f598965c0365c423e0a12df43435a505581f2d0c555",
+    "experiments/simulated/synth.py": "077058d3d63d0d41e9f7ce2f172e9fc358f020a550a9da140b0faf931ea2f8a9",
+    "experiments/simulated/worlds.py": "eeb429e2603b7d860e2180b05a59f0218b3eae13dc1f789fa67cf638d7f57af0",
+    "experiments/v6a/posthoc_information.py": "54bc5487d0b58658cc8956cf7823ab51453d7b76e84f375e536a6ceb19aa44f6",
+    "experiments/v6a/wrapper.py": "9bead122dc1fe6dc3e53976b5464ee647fd272a7cdc34a00a85630f2a9c5277b",
+    "experiments/v6a/wrapper_comparison.py": "d199702114bfef813c9ee626f07886bc1c918bc9dafe84ee4951f2838fb3fcba",
+    "experiments/v6a/wrappers/C2.json": "4b888b9e964e2b2f1fbb4895e6dd332efdfc482d873daccbdc6943deb007a809",
+    "experiments/v6a/wrappers/C4.json": "7a2411ac6f8f6d5092eb6143282bf3a02d0a1286b78506842846bb823d01adc4",
+    "experiments/v6a2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "experiments/v6a2/sandbox.py": "0ca6e7e21bb3f83534d428d583c371e175b4e513431dbf31d941fc7b841242cf",
+    "experiments/v6a2/sandbox_files/FORMATO.md": "9bfeeeb1f85faaff3a85775567b26ec264891cfc7ee077c4e928633637483ed5",
+    "experiments/v6a2/sandbox_files/ISTRUZIONI.md": "f76775cfa3d4096acd751a19e32b943403e08d3e20f4231c1ec7a3c12f3bb153",
+    "experiments/v6a2/sandbox_files/prova_wrapper.py": "0b66e020a7524e6fc2487e5bda4e10da1afd205e207e711e887186b32ea335ee",
+    "experiments/v6a2/sandbox_manifest.json": "27e3a466147a432f82a54e6c49d404918b2cfe847a107876ad9f8fc5b6fba31a",
+    "experiments/v6a2/wrappers/NOTE.md": "21d256f4414c5877473238db33047c022a3fd74fc5873d2d0fd6e5576c4db3e2",
+    "experiments/v6a2/wrappers/W1/C2.json": "d15bba7bbc6ca5049dcb833119132eae7ab4842289cbae912d7c6b04ec7c038f",
+    "experiments/v6a2/wrappers/W1/C4.json": "3274c5c6b6721d2218d8e5642977de9d32a4c8f33aa7d0cfab129b946b03417d",
+    "experiments/v6a2/wrappers/W2/C2.json": "6e3c1d503ef1831c95783c0e077d6372186c03dee09dc511d4c930b67f163d0c",
+    "experiments/v6a2/wrappers/W2/C4.json": "6faa88a990c567e2ca34dba96518e4d5ba2151c0344614fc262d17bab77efed9",
+    "protocol-v6a2.md": "c626bbcbd05db58c146dcfa9766184d9953e623abc56bf9c372f27e72c5a04c5",
+    "results/v6a/wrapper_comparison.json": "546463d442dd44742d2ff90fe6ad3afedc81093ef08115958dac8fb0a96ef8ce",
+    "src/tracetrim/about.py": "f76e6894e76175381a91febf2616623badc6317753d3ba3c59873d466132791d",
+    "src/tracetrim/measure.py": "6d1fa1bfd51052aeacf41159578962e32734b55098c515754ffd605a4fefc39d",
+    "src/tracetrim/projection.py": "87bf2c2506596c70abbd34a6c358fde1d9382a1dc67295fd8f12fdae60b6aecf",
+    "src/tracetrim/traces.py": "6190f60b788d9041de27c3de4fe8d4d54dc3d2a791aa0699d2496910646c6d92",
+    "src/tracetrim/usage.py": "c6709aa16ad965aed8d03809f1bb61ada049685faf75acbc225919b4bb3a6263",
+    "tests/test_v6a2_sandbox.py": "3c5b7b61753e544d0efb90ae516b9bee4e416fced31ea3c8f7b857f2dd84a210"
+  }
+}
