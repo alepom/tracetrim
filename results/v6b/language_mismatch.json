@@ -1,0 +1,4980 @@
+{
+  "protocol": "protocol-v6b.md",
+  "lock": "protocol-v6b.lock",
+  "traces": "Phase A ($TRACETRIM_TRACES) and arm R of protocols v3, v3b, v3d, v5b (out/), read only",
+  "positive_control": {
+    "Studies 1-3": {
+      "case": "C4",
+      "run": "A3",
+      "field": "stripe_list_charges:data[].failure_message",
+      "found_in_runs": 1,
+      "passed": true
+    },
+    "Studies 4-5": {
+      "case": "any",
+      "run": "any",
+      "field": "stripe_list_charges:data[].outcome.seller_message",
+      "found_in_runs": 42,
+      "passed": true
+    }
+  },
+  "summary": {
+    "Studies 1-3": {
+      "C1": {
+        "runs": 8,
+        "answer_languages": {
+          "it": 8
+        },
+        "tools_languages": {
+          "it": 7,
+          "en": 1
+        },
+        "mismatch_runs": 1,
+        "runs_with_a_foreign_removed_field": 3,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 4,
+          "removed_free_text_values": 22,
+          "removed_free_text_tokens": 502,
+          "foreign_removed_tokens": 32,
+          "removed_tokens_all": 24065,
+          "foreign_share_of_removed_tokens": 0.001329731975898608
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 3,
+          "foreign_removed_tokens": 92,
+          "removed_tokens_all": 71139,
+          "foreign_share_of_removed_tokens": 0.0012932428063368898
+        },
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].seed_question": {
+            "runs": 3,
+            "values": 10,
+            "tokens": 92
+          }
+        }
+      },
+      "C2": {
+        "runs": 8,
+        "answer_languages": {
+          "it": 8
+        },
+        "tools_languages": {
+          "it": 6,
+          "en": 2
+        },
+        "mismatch_runs": 2,
+        "runs_with_a_foreign_removed_field": 5,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 3,
+          "removed_free_text_values": 24,
+          "removed_free_text_tokens": 245,
+          "foreign_removed_tokens": 232,
+          "removed_tokens_all": 3908,
+          "foreign_share_of_removed_tokens": 0.0593654042988741
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 5,
+          "foreign_removed_tokens": 412,
+          "removed_tokens_all": 10517,
+          "foreign_share_of_removed_tokens": 0.03917466958258058
+        },
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "runs": 5,
+            "values": 5,
+            "tokens": 65
+          },
+          "serp_organic_live_advanced:items[].items[].source": {
+            "runs": 3,
+            "values": 31,
+            "tokens": 305
+          },
+          "serp_organic_live_advanced:items[].items[].alt": {
+            "runs": 1,
+            "values": 3,
+            "tokens": 42
+          }
+        }
+      },
+      "C3": {
+        "runs": 8,
+        "answer_languages": {
+          "en": 8
+        },
+        "tools_languages": {
+          "en": 8
+        },
+        "mismatch_runs": 0,
+        "runs_with_a_foreign_removed_field": 0,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 0,
+          "removed_free_text_values": 0,
+          "removed_free_text_tokens": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "foreign_removed_fields": {}
+      },
+      "C4": {
+        "runs": 8,
+        "answer_languages": {
+          "it": 8
+        },
+        "tools_languages": {
+          "undetermined": 6,
+          "en": 2
+        },
+        "mismatch_runs": 2,
+        "runs_with_a_foreign_removed_field": 2,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 55,
+          "removed_free_text_values": 160,
+          "removed_free_text_tokens": 660,
+          "foreign_removed_tokens": 36,
+          "removed_tokens_all": 3484,
+          "foreign_share_of_removed_tokens": 0.010332950631458095
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 2,
+          "foreign_removed_tokens": 36,
+          "removed_tokens_all": 3484,
+          "foreign_share_of_removed_tokens": 0.010332950631458095
+        },
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "runs": 2,
+            "values": 2,
+            "tokens": 24
+          },
+          "stripe_list_charges:data[].failure_message": {
+            "runs": 1,
+            "values": 2,
+            "tokens": 12
+          }
+        }
+      },
+      "C5": {
+        "runs": 8,
+        "answer_languages": {
+          "en": 8
+        },
+        "tools_languages": {
+          "en": 8
+        },
+        "mismatch_runs": 0,
+        "runs_with_a_foreign_removed_field": 0,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 0,
+          "removed_free_text_values": 0,
+          "removed_free_text_tokens": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "foreign_removed_fields": {}
+      }
+    },
+    "Studies 4-5": {
+      "C4": {
+        "runs": 40,
+        "answer_languages": {
+          "it": 40
+        },
+        "tools_languages": {
+          "undetermined": 40
+        },
+        "mismatch_runs": 0,
+        "runs_with_a_foreign_removed_field": 0,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 0,
+          "removed_free_text_values": 0,
+          "removed_free_text_tokens": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "foreign_removed_fields": {}
+      },
+      "C4b": {
+        "runs": 72,
+        "answer_languages": {
+          "it": 72
+        },
+        "tools_languages": {
+          "it": 72
+        },
+        "mismatch_runs": 0,
+        "runs_with_a_foreign_removed_field": 42,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 0,
+          "removed_free_text_values": 0,
+          "removed_free_text_tokens": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 42,
+          "foreign_removed_tokens": 378,
+          "removed_tokens_all": 42825,
+          "foreign_share_of_removed_tokens": 0.00882661996497373
+        },
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "runs": 42,
+            "values": 42,
+            "tokens": 378
+          }
+        }
+      },
+      "C5": {
+        "runs": 20,
+        "answer_languages": {
+          "en": 20
+        },
+        "tools_languages": {
+          "en": 20
+        },
+        "mismatch_runs": 0,
+        "runs_with_a_foreign_removed_field": 0,
+        "in_mismatch_runs": {
+          "removed_free_text_fields": 0,
+          "removed_free_text_values": 0,
+          "removed_free_text_tokens": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "in_runs_with_a_foreign_removed_field": {
+          "runs": 0,
+          "foreign_removed_tokens": 0,
+          "removed_tokens_all": 0,
+          "foreign_share_of_removed_tokens": 0.0
+        },
+        "foreign_removed_fields": {}
+      }
+    }
+  },
+  "runs": {
+    "Studies 1-3": [
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7666666666666667,
+        "tools_languages": {
+          "en": 91,
+          "undetermined": 100,
+          "it": 299
+        },
+        "mismatch": false,
+        "free_text_values": 490,
+        "removed_tokens_all": 26841,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].seed_question",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_organic_live_advanced:items[].website_name",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 24,
+        "removed_free_text_tokens": 526,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7311827956989247,
+        "tools_languages": {
+          "undetermined": 56,
+          "it": 136,
+          "en": 50
+        },
+        "mismatch": false,
+        "free_text_values": 242,
+        "removed_tokens_all": 27181,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 16,
+        "removed_free_text_tokens": 459,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A3",
+        "answer_language": "it",
+        "tools_language": "en",
+        "tools_language_share": 0.543640897755611,
+        "tools_languages": {
+          "it": 180,
+          "undetermined": 135,
+          "en": 218,
+          "es": 1,
+          "de": 2
+        },
+        "mismatch": true,
+        "free_text_values": 536,
+        "removed_tokens_all": 24065,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].seed_question",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 22,
+        "removed_free_text_tokens": 502,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].seed_question": {
+            "language": "en",
+            "values": 4,
+            "tokens": 32
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A4",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.804945054945055,
+        "tools_languages": {
+          "en": 70,
+          "undetermined": 134,
+          "it": 293,
+          "de": 1
+        },
+        "mismatch": false,
+        "free_text_values": 498,
+        "removed_tokens_all": 22537,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name",
+          "serp_youtube_organic_live_advanced:items[].publication_date"
+        ],
+        "removed_free_text_values": 20,
+        "removed_free_text_tokens": 501,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A5",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7780821917808219,
+        "tools_languages": {
+          "en": 81,
+          "undetermined": 97,
+          "it": 284
+        },
+        "mismatch": false,
+        "free_text_values": 462,
+        "removed_tokens_all": 21820,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].seed_question",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 18,
+        "removed_free_text_tokens": 485,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A6",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7437325905292479,
+        "tools_languages": {
+          "it": 267,
+          "undetermined": 93,
+          "en": 92
+        },
+        "mismatch": false,
+        "free_text_values": 452,
+        "removed_tokens_all": 24366,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 18,
+        "removed_free_text_tokens": 465,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A7",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7038327526132404,
+        "tools_languages": {
+          "it": 202,
+          "undetermined": 77,
+          "en": 85
+        },
+        "mismatch": false,
+        "free_text_values": 364,
+        "removed_tokens_all": 21435,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].seed_question",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 22,
+        "removed_free_text_tokens": 523,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].seed_question": {
+            "language": "en",
+            "values": 2,
+            "tokens": 22
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C1",
+        "run": "A8",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.5144927536231884,
+        "tools_languages": {
+          "it": 142,
+          "undetermined": 133,
+          "en": 134
+        },
+        "mismatch": false,
+        "free_text_values": 409,
+        "removed_tokens_all": 25639,
+        "removed_free_text_fields": [
+          "dataforseo_labs_google_ranked_keywords:items[].ranked_serp_element.serp_item.description",
+          "serp_organic_live_advanced:items[].items[].seed_question",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_youtube_organic_live_advanced:items[].channel_name"
+        ],
+        "removed_free_text_values": 22,
+        "removed_free_text_tokens": 511,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].seed_question": {
+            "language": "en",
+            "values": 4,
+            "tokens": 38
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.56875,
+        "tools_languages": {
+          "it": 91,
+          "undetermined": 82,
+          "en": 69
+        },
+        "mismatch": false,
+        "free_text_values": 242,
+        "removed_tokens_all": 1132,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 79,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A2",
+        "answer_language": "it",
+        "tools_language": "en",
+        "tools_language_share": 0.5656934306569343,
+        "tools_languages": {
+          "it": 119,
+          "undetermined": 157,
+          "en": 155
+        },
+        "mismatch": true,
+        "free_text_values": 431,
+        "removed_tokens_all": 1631,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].images[].alt",
+          "serp_organic_live_advanced:items[].items[].source",
+          "serp_organic_live_advanced:items[].pre_snippet"
+        ],
+        "removed_free_text_values": 11,
+        "removed_free_text_tokens": 120,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "language": "en",
+            "values": 1,
+            "tokens": 13
+          },
+          "serp_organic_live_advanced:items[].items[].source": {
+            "language": "en",
+            "values": 9,
+            "tokens": 94
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7525252525252525,
+        "tools_languages": {
+          "undetermined": 91,
+          "it": 149,
+          "en": 49
+        },
+        "mismatch": false,
+        "free_text_values": 289,
+        "removed_tokens_all": 1245,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 6,
+        "removed_free_text_tokens": 62,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A4",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.5463576158940397,
+        "tools_languages": {
+          "it": 165,
+          "undetermined": 170,
+          "en": 137
+        },
+        "mismatch": false,
+        "free_text_values": 472,
+        "removed_tokens_all": 2934,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].images[].alt",
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 14,
+        "removed_free_text_tokens": 134,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "language": "en",
+            "values": 1,
+            "tokens": 13
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A5",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.7074235807860262,
+        "tools_languages": {
+          "it": 162,
+          "undetermined": 97,
+          "en": 67
+        },
+        "mismatch": false,
+        "free_text_values": 326,
+        "removed_tokens_all": 1398,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 6,
+        "removed_free_text_tokens": 54,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A6",
+        "answer_language": "it",
+        "tools_language": "en",
+        "tools_language_share": 0.6462093862815884,
+        "tools_languages": {
+          "it": 98,
+          "undetermined": 148,
+          "en": 179
+        },
+        "mismatch": true,
+        "free_text_values": 425,
+        "removed_tokens_all": 2277,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].images[].alt",
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 13,
+        "removed_free_text_tokens": 125,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "language": "en",
+            "values": 1,
+            "tokens": 13
+          },
+          "serp_organic_live_advanced:items[].items[].source": {
+            "language": "en",
+            "values": 12,
+            "tokens": 112
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A7",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.5129151291512916,
+        "tools_languages": {
+          "it": 139,
+          "undetermined": 127,
+          "en": 132
+        },
+        "mismatch": false,
+        "free_text_values": 398,
+        "removed_tokens_all": 2223,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].alt",
+          "serp_organic_live_advanced:items[].items[].images[].alt",
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 14,
+        "removed_free_text_tokens": 154,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].alt": {
+            "language": "en",
+            "values": 3,
+            "tokens": 42
+          },
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "language": "en",
+            "values": 1,
+            "tokens": 13
+          },
+          "serp_organic_live_advanced:items[].items[].source": {
+            "language": "en",
+            "values": 10,
+            "tokens": 99
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C2",
+        "run": "A8",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.5547169811320755,
+        "tools_languages": {
+          "undetermined": 122,
+          "it": 147,
+          "en": 118
+        },
+        "mismatch": false,
+        "free_text_values": 387,
+        "removed_tokens_all": 1452,
+        "removed_free_text_fields": [
+          "serp_organic_live_advanced:items[].items[].images[].alt",
+          "serp_organic_live_advanced:items[].items[].source"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 75,
+        "foreign_removed_fields": {
+          "serp_organic_live_advanced:items[].items[].images[].alt": {
+            "language": "en",
+            "values": 1,
+            "tokens": 13
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "en": 425,
+          "undetermined": 847
+        },
+        "mismatch": false,
+        "free_text_values": 1272,
+        "removed_tokens_all": 63238,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 687,
+        "removed_free_text_tokens": 9643,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "en": 374,
+          "undetermined": 615
+        },
+        "mismatch": false,
+        "free_text_values": 989,
+        "removed_tokens_all": 57355,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 467,
+        "removed_free_text_tokens": 7036,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A3",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "en": 385,
+          "undetermined": 443
+        },
+        "mismatch": false,
+        "free_text_values": 828,
+        "removed_tokens_all": 45315,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 402,
+        "removed_free_text_tokens": 5552,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A4",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "en": 436,
+          "undetermined": 630
+        },
+        "mismatch": false,
+        "free_text_values": 1066,
+        "removed_tokens_all": 51632,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 563,
+        "removed_free_text_tokens": 8240,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A5",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 0.9960988296488946,
+        "tools_languages": {
+          "en": 766,
+          "undetermined": 980,
+          "zh": 3
+        },
+        "mismatch": false,
+        "free_text_values": 1749,
+        "removed_tokens_all": 79446,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].locations[].raw_type",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 955,
+        "removed_free_text_tokens": 16520,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A6",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 0.9761904761904762,
+        "tools_languages": {
+          "en": 451,
+          "undetermined": 669,
+          "zh": 1,
+          "fr": 1,
+          "es": 7,
+          "de": 1,
+          "it": 1
+        },
+        "mismatch": false,
+        "free_text_values": 1131,
+        "removed_tokens_all": 62612,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].authorships[].raw_author_name",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 567,
+        "removed_free_text_tokens": 9693,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A7",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "en": 358,
+          "undetermined": 391
+        },
+        "mismatch": false,
+        "free_text_values": 749,
+        "removed_tokens_all": 46841,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 296,
+        "removed_free_text_tokens": 4680,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C3",
+        "run": "A8",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 0.9779411764705882,
+        "tools_languages": {
+          "en": 532,
+          "undetermined": 731,
+          "zh": 1,
+          "fr": 1,
+          "es": 8,
+          "de": 1,
+          "it": 1
+        },
+        "mismatch": false,
+        "free_text_values": 1275,
+        "removed_tokens_all": 61192,
+        "removed_free_text_fields": [
+          "openalex_search_works:meta.notice",
+          "openalex_search_works:results[].authorships[].affiliations[].raw_affiliation_string",
+          "openalex_search_works:results[].authorships[].raw_affiliation_strings[]",
+          "openalex_search_works:results[].awards[].funder_display_name",
+          "openalex_search_works:results[].best_oa_location.license",
+          "openalex_search_works:results[].locations[].license",
+          "openalex_search_works:results[].primary_location.license"
+        ],
+        "removed_free_text_values": 666,
+        "removed_free_text_tokens": 10275,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 106
+        },
+        "mismatch": false,
+        "free_text_values": 106,
+        "removed_tokens_all": 1674,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 79,
+        "removed_free_text_tokens": 316,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 106
+        },
+        "mismatch": false,
+        "free_text_values": 106,
+        "removed_tokens_all": 1674,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 79,
+        "removed_free_text_tokens": 316,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A3",
+        "answer_language": "it",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 93,
+          "en": 3
+        },
+        "mismatch": true,
+        "free_text_values": 96,
+        "removed_tokens_all": 1609,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].failure_balance_transaction",
+          "stripe_list_charges:data[].failure_message",
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_refunds:data[].customer_account",
+          "stripe_list_refunds:data[].failure_reason",
+          "stripe_list_refunds:data[].presentment_details.presentment_currency",
+          "stripe_list_refunds:data[].source_transfer_reversal",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 72,
+        "removed_free_text_tokens": 300,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].failure_message": {
+            "language": "en",
+            "values": 2,
+            "tokens": 12
+          },
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 12
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A4",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 106
+        },
+        "mismatch": false,
+        "free_text_values": 106,
+        "removed_tokens_all": 1674,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 79,
+        "removed_free_text_tokens": 316,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A5",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 106
+        },
+        "mismatch": false,
+        "free_text_values": 106,
+        "removed_tokens_all": 1674,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 79,
+        "removed_free_text_tokens": 316,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A6",
+        "answer_language": "it",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 119,
+          "en": 3
+        },
+        "mismatch": true,
+        "free_text_values": 122,
+        "removed_tokens_all": 1875,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].failure_balance_transaction",
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 88,
+        "removed_free_text_tokens": 360,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 12
+          }
+        }
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A7",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 106
+        },
+        "mismatch": false,
+        "free_text_values": 106,
+        "removed_tokens_all": 1674,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 79,
+        "removed_free_text_tokens": 316,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C4",
+        "run": "A8",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 135
+        },
+        "mismatch": false,
+        "free_text_values": 135,
+        "removed_tokens_all": 2267,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].on_behalf_of",
+          "stripe_list_charges:data[].payment_intent",
+          "stripe_list_charges:data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].receipt_number",
+          "stripe_list_charges:data[].refunds.data[].customer_account",
+          "stripe_list_charges:data[].refunds.data[].failure_reason",
+          "stripe_list_charges:data[].refunds.data[].presentment_details.presentment_currency",
+          "stripe_list_charges:data[].refunds.data[].source_transfer_reversal",
+          "stripe_list_charges:data[].review",
+          "stripe_list_charges:data[].source_transfer",
+          "stripe_list_charges:data[].statement_descriptor",
+          "stripe_list_charges:data[].transfer_data.destination",
+          "stripe_list_charges:data[].transfer_group",
+          "stripe_list_invoices:data[].account_country",
+          "stripe_list_invoices:data[].account_name",
+          "stripe_list_invoices:data[].account_tax_ids[]",
+          "stripe_list_invoices:data[].confirmation_secret.client_secret",
+          "stripe_list_invoices:data[].confirmation_secret.type",
+          "stripe_list_invoices:data[].custom_fields[].value",
+          "stripe_list_invoices:data[].customer_account",
+          "stripe_list_invoices:data[].customer_phone",
+          "stripe_list_invoices:data[].default_source",
+          "stripe_list_invoices:data[].description",
+          "stripe_list_invoices:data[].discounts[]",
+          "stripe_list_invoices:data[].footer",
+          "stripe_list_invoices:data[].from_invoice.action",
+          "stripe_list_invoices:data[].from_invoice.invoice",
+          "stripe_list_invoices:data[].issuer.account",
+          "stripe_list_invoices:data[].lines.data[].parent.invoice_item_details.invoice_item",
+          "stripe_list_invoices:data[].lines.data[].parent.subscription_item_details.subscription_item",
+          "stripe_list_invoices:data[].lines.data[].pretax_credit_amounts[].discount",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.price",
+          "stripe_list_invoices:data[].lines.data[].pricing.price_details.product",
+          "stripe_list_invoices:data[].lines.data[].quantity_decimal",
+          "stripe_list_invoices:data[].lines.data[].subscription",
+          "stripe_list_invoices:data[].lines.data[].taxes[].tax_rate_details.tax_rate",
+          "stripe_list_invoices:data[].on_behalf_of",
+          "stripe_list_invoices:data[].payments.data[].invoice",
+          "stripe_list_invoices:data[].receipt_number",
+          "stripe_list_invoices:data[].total_pretax_credit_amounts[].credit_balance_transaction",
+          "stripe_list_refunds:data[].customer_account",
+          "stripe_list_refunds:data[].failure_reason",
+          "stripe_list_refunds:data[].presentment_details.presentment_currency",
+          "stripe_list_refunds:data[].source_transfer_reversal",
+          "stripe_list_subscriptions:data[].application",
+          "stripe_list_subscriptions:data[].discounts[]",
+          "stripe_list_subscriptions:data[].items.data[].current_trial.trial_offer",
+          "stripe_list_subscriptions:data[].items.data[].discounts[]",
+          "stripe_list_subscriptions:data[].transfer_data.destination",
+          "stripe_search_customers:data[].business_name",
+          "stripe_search_customers:data[].cash_balance.customer",
+          "stripe_search_customers:data[].customer_account",
+          "stripe_search_customers:data[].default_source",
+          "stripe_search_customers:data[].discount.source.coupon",
+          "stripe_search_customers:data[].individual_name",
+          "stripe_search_customers:data[].sources.data[].last4",
+          "stripe_search_customers:data[].sources.data[].status",
+          "stripe_search_customers:data[].test_clock"
+        ],
+        "removed_free_text_values": 104,
+        "removed_free_text_tokens": 416,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A3",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A4",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24367,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].display_title",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 59,
+        "removed_free_text_tokens": 305,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A5",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A6",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A7",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24351,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "A",
+        "case": "C5",
+        "run": "A8",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 73,
+          "en": 11
+        },
+        "mismatch": false,
+        "free_text_values": 84,
+        "removed_tokens_all": 24391,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].assignee.login",
+          "gh_list_issues:[].assignee.type",
+          "gh_list_issues:[].assignees[].login",
+          "gh_list_issues:[].assignees[].type",
+          "gh_list_issues:[].body",
+          "gh_list_issues:[].closed_by.login",
+          "gh_list_issues:[].closed_by.type",
+          "gh_list_issues:[].labels[].description",
+          "gh_list_issues:[].milestone.creator.type",
+          "gh_list_jobs_for_workflow_run:jobs[].labels[]",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_group_name",
+          "gh_list_jobs_for_workflow_run:jobs[].runner_name",
+          "gh_list_pull_requests:[].assignee.login",
+          "gh_list_pull_requests:[].assignee.type",
+          "gh_list_pull_requests:[].assignees[].login",
+          "gh_list_pull_requests:[].assignees[].type",
+          "gh_list_pull_requests:[].auto_merge.enabled_by.login",
+          "gh_list_pull_requests:[].base.repo.full_name",
+          "gh_list_pull_requests:[].base.repo.owner.login",
+          "gh_list_pull_requests:[].base.user.type",
+          "gh_list_pull_requests:[].head.repo.default_branch",
+          "gh_list_pull_requests:[].head.repo.description",
+          "gh_list_pull_requests:[].head.repo.full_name",
+          "gh_list_pull_requests:[].head.repo.license.key",
+          "gh_list_pull_requests:[].head.repo.owner.login",
+          "gh_list_pull_requests:[].head.repo.owner.type",
+          "gh_list_pull_requests:[].labels[].color",
+          "gh_list_pull_requests:[].merge_commit_sha",
+          "gh_list_pull_requests:[].milestone.creator.login",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.description",
+          "gh_list_workflow_runs:workflow_runs[].head_repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.description",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.login",
+          "gh_list_workflow_runs:workflow_runs[].repository.owner.type"
+        ],
+        "removed_free_text_values": 58,
+        "removed_free_text_tokens": 301,
+        "foreign_removed_fields": {}
+      }
+    ],
+    "Studies 4-5": [
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-01/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 174,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-01/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 648,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-02/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 5
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 839,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-02/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 5
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 423,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-03/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 858,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-03/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 858,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-04/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 851,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-04/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 851,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-05/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 838,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-05/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 838,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-06/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 868,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-06/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 868,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-07/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 837,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-07/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 837,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-08/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 829,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-08/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 829,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-09/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 849,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-09/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 849,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-10/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 748,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C4",
+        "run": "C4-10/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 748,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-01/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6612,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 71,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-01/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6612,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 71,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-02/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 3,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 10,
+        "removed_tokens_all": 6223,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-02/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 3,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 10,
+        "removed_tokens_all": 6223,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-03/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6601,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 64,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-03/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6601,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 64,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-04/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 8,
+        "removed_tokens_all": 6603,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 7,
+        "removed_free_text_tokens": 62,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-04/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 8,
+        "removed_tokens_all": 6603,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 7,
+        "removed_free_text_tokens": 62,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-05/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6614,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 71,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-05/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6614,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 71,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-06/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6600,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 63,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-06/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6600,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 63,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-07/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 4,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 11,
+        "removed_tokens_all": 6617,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 66,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-07/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 4,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 11,
+        "removed_tokens_all": 6617,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 66,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-08/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6976,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 64,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-08/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 9,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 16,
+        "removed_tokens_all": 6976,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 64,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-09/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 4,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 11,
+        "removed_tokens_all": 6593,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-09/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 4,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 11,
+        "removed_tokens_all": 6593,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 8,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-10/1",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6221,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 65,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3",
+        "case": "C5",
+        "run": "C5-10/2",
+        "answer_language": "en",
+        "tools_language": "en",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 5,
+          "en": 7
+        },
+        "mismatch": false,
+        "free_text_values": 12,
+        "removed_tokens_all": 6221,
+        "removed_free_text_fields": [
+          "gh_list_issues:[].body"
+        ],
+        "removed_free_text_values": 9,
+        "removed_free_text_tokens": 65,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-01/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "en": 1,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 912,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-01/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 912,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-01/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "en": 1,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1000,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-02/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1015,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-02/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1048,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-02/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1015,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-03/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 998,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-03/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 969,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-03/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 969,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-04/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1089,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-04/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1091,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-04/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1090,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-05/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 1062,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-05/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1000,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-05/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1000,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-06/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 960,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-06/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 990,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-06/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 960,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-07/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1013,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-07/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 3,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 1042,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-07/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1013,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-08/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 927,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-08/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 896,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-08/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1046,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-09/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 988,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-09/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 988,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-09/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 988,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-10/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 3
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 844,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-10/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 4
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 844,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-10/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 4
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 844,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-11/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 958,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-11/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 926,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-11/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 863,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-12/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 884,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-12/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 884,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3b",
+        "case": "C4b",
+        "run": "C4b-12/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 884,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-01/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "en": 1,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 999,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-01/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "en": 1,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 999,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-01/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "en": 1,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 999,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 46,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-02/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1106,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-02/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1107,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-02/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1048,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-03/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1088,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-03/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1088,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-03/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1089,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-04/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1001,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-04/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1091,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-04/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1089,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 38,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-05/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1062,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-05/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1062,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-05/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1062,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 40,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-06/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 1054,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-06/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 990,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-06/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.8,
+        "tools_languages": {
+          "it": 4,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 6,
+        "removed_tokens_all": 990,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 56,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-07/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1129,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-07/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1129,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-07/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1129,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-08/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1047,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-08/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1046,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-08/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 2,
+          "undetermined": 2
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1046,
+        "removed_free_text_fields": [
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 50,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-09/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1108,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-09/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1108,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-09/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.6666666666666666,
+        "tools_languages": {
+          "undetermined": 2,
+          "it": 2,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 1108,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 32,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-10/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 3
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 933,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-10/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 3
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 934,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-10/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "undetermined": 1,
+          "it": 3
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 933,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 60,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-11/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 957,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-11/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 957,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-11/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 0.75,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1,
+          "en": 1
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 957,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].outcome.seller_message",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 4,
+        "removed_free_text_tokens": 59,
+        "foreign_removed_fields": {
+          "stripe_list_charges:data[].outcome.seller_message": {
+            "language": "en",
+            "values": 1,
+            "tokens": 9
+          }
+        }
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-12/1",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1002,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-12/2",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1002,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v3d",
+        "case": "C4b",
+        "run": "C4b-12/3",
+        "answer_language": "it",
+        "tools_language": "it",
+        "tools_language_share": 1.0,
+        "tools_languages": {
+          "it": 3,
+          "undetermined": 1
+        },
+        "mismatch": false,
+        "free_text_values": 4,
+        "removed_tokens_all": 1002,
+        "removed_free_text_fields": [
+          "stripe_list_charges:data[].refunds.data[].description",
+          "stripe_list_invoices:data[].description",
+          "stripe_search_customers:data[].description"
+        ],
+        "removed_free_text_values": 3,
+        "removed_free_text_tokens": 47,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-01/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 850,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-01/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 850,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-02/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 5
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 839,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-02/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {
+          "undetermined": 5
+        },
+        "mismatch": false,
+        "free_text_values": 5,
+        "removed_tokens_all": 839,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-03/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 858,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-03/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 858,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-04/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 851,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-04/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 851,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-05/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 838,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-05/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 838,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-06/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 868,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-06/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 868,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-07/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 837,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-07/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 837,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-08/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 829,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-08/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 829,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-09/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 849,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-09/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 849,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-10/1",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 748,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      },
+      {
+        "study": "v5b",
+        "case": "C4",
+        "run": "C4-10/2",
+        "answer_language": "it",
+        "tools_language": null,
+        "tools_language_share": 0.0,
+        "tools_languages": {},
+        "mismatch": false,
+        "free_text_values": 0,
+        "removed_tokens_all": 748,
+        "removed_free_text_fields": [],
+        "removed_free_text_values": 0,
+        "removed_free_text_tokens": 0,
+        "foreign_removed_fields": {}
+      }
+    ]
+  }
+}

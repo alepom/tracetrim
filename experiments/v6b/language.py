@@ -7,10 +7,15 @@ judged only when it says enough:
   else  at least 4 words; the language with the most function words wins if it has at least 2 of them and at least
         1.5 times the next one; otherwise the text is undetermined (None)
 
-Limits, declared: short texts (titles, labels, codes, three-word descriptions) are undetermined; a text mixing two
+A word is a piece of text between spaces made of letters only, once the punctuation around it is stripped; an
+apostrophe or a hyphen splits it (`n'a`, `e-mail`). A piece with a digit, an underscore, a slash, a colon, a dot or
+any other sign inside is not a word: URLs, hashes, identifiers, codes (`insufficient_funds`) and numbers give no word,
+so they are never free text and never have a language. (Deviation 1 of protocol v6b: the frozen version split them
+into runs of letters, and `hl=it` in a URL or `not_subject_to_tax` read as words.)
+
+Limits, declared: short texts (titles, labels, three-word descriptions) are undetermined; a text mixing two
 languages is judged by its majority, or not at all; languages outside the six are undetermined or, if they share
-function words with one of them, may be misjudged (Portuguese as Spanish, for instance). Identifiers, URLs and
-numbers carry no function words and stay undetermined.
+function words with one of them, may be misjudged (Portuguese as Spanish, for instance).
 """
 from __future__ import annotations
 
@@ -39,12 +44,19 @@ FUNCTION_WORDS = {
              noch nur um war einen einem kein keine""",
 }
 WORDS = {lang: frozenset(ws.split()) for lang, ws in FUNCTION_WORDS.items()}
-_WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
+_EDGE = "".join(sorted(set(".,;:!?()[]{}<>\"'«»“”‘’…*`#|~")))
+_SPLIT = re.compile(r"['’-]")
 _HAN = re.compile(r"[㐀-䶿一-鿿豈-﫿]")
 
 
 def words(text: str) -> list[str]:
-    return _WORD.findall(text.lower())
+    out = []
+    for tok in text.lower().split():
+        tok = tok.strip(_EDGE)
+        parts = _SPLIT.split(tok) if tok else []
+        if parts and all(p.isalpha() for p in parts if p):
+            out += [p for p in parts if p]
+    return out
 
 
 def is_free_text(text: str) -> bool:

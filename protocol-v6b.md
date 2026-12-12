@@ -100,4 +100,23 @@ things from it:
 
 ## Deviations
 
-Any change after the freeze is written here, dated, with the reason, before the measure is reported.
+Any change after the freeze is written here, dated, with the reason, before the measure is reported. The rest of
+this file is as frozen in commit `170b371`.
+
+1. **12 December 2026, after the first run of the measure, before any number was reported or used: the detector read
+   URLs, hashes and codes as words.**
+   - *The defect.* The frozen `words()` split any text into runs of letters. So the query of a URL (`hl=it`), a
+     commit hash (`3f2a9c…`, whose letters read `de`, `e`, `a`) and a code with underscores (`not_subject_to_tax`)
+     became "free text" with a language.
+   - *What the first run showed.* `check_url`, `channel_logo`, `head_sha`, `hosted_invoice_url` and
+     `taxability_reason` came out as foreign free texts. That contradicts this protocol («codes are not free text»)
+     and the detector's own docstring («identifiers, URLs and numbers stay undetermined»).
+   - *The fix.* A word is now a piece of text between spaces made of letters only, once the punctuation around it is
+     stripped; an apostrophe or a hyphen splits it. URLs, hashes, identifiers, codes and numbers give no word. The
+     test sentences, the function words and the thresholds are unchanged, and the tests gained the cases above.
+   - *Where it is recorded.* `protocol-v6b.lock` keeps the frozen hashes under `deviations` and holds the new ones.
+     The first run's numbers are not used anywhere.
+
+   In the same run, the script looked for Study 4's case only in case C4. The protocol says «in at least one run»,
+   and Study 4's hard tasks are C4b: the script now looks in every run. This was a mistake in the script, not a
+   change of the protocol.

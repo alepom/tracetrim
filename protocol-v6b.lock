@@ -7,13 +7,29 @@
     "experiments/v3/material/policies/C5/P/config.json": "453dcc1c96dc009e9959dbb4ef6ae787ec17db143e3f7099b2ce137df203fa43",
     "experiments/v3/material/policies/C5/P/report.projection.json": "f908ef562647ae67484724955b50923b3deea8001b5810747f3627ebcaf8e060",
     "experiments/v6b/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "experiments/v6b/language.py": "32761993b5130b3471c155d3232d93a01b3748ec0ed8105528688d3049c895ad",
+    "experiments/v6b/language.py": "df22560a1ec6e17f3a899e7f4c2aa064563b130ef71db527605a10d3ae3749ba",
     "protocol-v6b.md": "718de72b5ba50f7dd529d3191dfcd4147cf1df71d087fc6bbc06816c7321a11a",
     "src/tracetrim/about.py": "f76e6894e76175381a91febf2616623badc6317753d3ba3c59873d466132791d",
     "src/tracetrim/measure.py": "6d1fa1bfd51052aeacf41159578962e32734b55098c515754ffd605a4fefc39d",
     "src/tracetrim/projection.py": "87bf2c2506596c70abbd34a6c358fde1d9382a1dc67295fd8f12fdae60b6aecf",
     "src/tracetrim/traces.py": "6190f60b788d9041de27c3de4fe8d4d54dc3d2a791aa0699d2496910646c6d92",
     "src/tracetrim/usage.py": "c6709aa16ad965aed8d03809f1bb61ada049685faf75acbc225919b4bb3a6263",
-    "tests/test_v6b_language.py": "c438c4371e5a41091ea8a476baba762933356cb4564172aad9d497d2bd323b80"
-  }
+    "tests/test_v6b_language.py": "5a8066e53b4d7903d3e41146733b8cd50e13948c0adea17a8e971d8ce81b307b"
+  },
+  "deviations": [
+    {
+      "deviation": 1,
+      "date": "2026-12-12",
+      "file": "experiments/v6b/language.py",
+      "frozen_sha256": "32761993b5130b3471c155d3232d93a01b3748ec0ed8105528688d3049c895ad",
+      "sha256": "df22560a1ec6e17f3a899e7f4c2aa064563b130ef71db527605a10d3ae3749ba"
+    },
+    {
+      "deviation": 1,
+      "date": "2026-12-12",
+      "file": "tests/test_v6b_language.py",
+      "frozen_sha256": "c438c4371e5a41091ea8a476baba762933356cb4564172aad9d497d2bd323b80",
+      "sha256": "5a8066e53b4d7903d3e41146733b8cd50e13948c0adea17a8e971d8ce81b307b"
+    }
+  ]
 }
