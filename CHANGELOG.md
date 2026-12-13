@@ -6,7 +6,8 @@ later versions add ways to use the library, and were checked end to end, not eva
 
 ## 1.8.0
 
-Tools in one language, answers in another. **With the default options, nothing the model receives changes.**
+Tools in one language, answers in another. **With the default options, nothing the model receives changes.** Not
+archived on Zenodo: no new paper; the archive of the paper, version 5, is 1.6.1.
 
 - **The report's new section, *Fields removed in another language*.** Usage detection finds a value where the agent
   writes it again; a value it translates is not found (Study 2: an English decline reason, written in Italian, looked
