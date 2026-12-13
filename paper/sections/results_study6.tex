@@ -18,8 +18,8 @@ keep. The arms are in Table~\ref{tab:s6arms}. The first wrapper, W0 (protocol v6
 documentation alone. Since a developer also looks at some responses, protocol v6a2 then split each case into three
 development runs (A1--A3) and five test runs (A4--A8). It gave a developer what a developer has, and gave learning the
 same examples. W1 and W2 were written in a separate folder by a new session of an AI coding agent that had seen
-nothing of v6a, and their hashes were frozen before the comparison was written. Every number below is measured on the
-test runs, which neither the developer nor the learned arm saw.
+nothing of v6a, and their hashes were frozen before the comparison was written. Table~\ref{tab:s6wrappers} and the
+results below count only the test runs, which neither the developer nor learned-3 saw.
 
 \begin{table}[htb]
 \centering\small
@@ -35,8 +35,9 @@ learned-LOO & the same, learned from the other seven runs, as in Section~\ref{se
 unions & the fields kept by W1 or W2 together with those kept by learned-3 & v6a2 \\
 \bottomrule
 \end{tabular}
-\caption{Study~6, the wrapper arms. The wrappers were written by AI agent sessions, in a folder built by a committed
-script with only the sources listed; the order ``W1 before the answers'' rests on the session that wrote them.}
+\caption{Study~6, the wrapper arms. All three wrappers were written by AI agent sessions: W0 by the session that ran
+v6a, from the sources listed; W1 and W2 by a new session, in a folder built by a committed script with only those
+sources. The order ``W1 before the answers'' rests on that session.}
 \label{tab:s6arms}
 \end{table}
 
@@ -49,11 +50,16 @@ than two points less than learned-3 and loses no more; the protocol also defined
 otherwise, a \emph{trade-off}.
 
 \paragraph{Results.} Table~\ref{tab:s6wrappers} gives the test runs. In C4, W1 removed \SsixCutWoneiv{} of the
-minified tokens against \SsixCutLthreeiv{} for learned-3, and lost no task fact against
-\SsixMissLthreeiv{} call; W2 removed \SsixCutWtwoiv{}, with none lost. Both read \emph{enough}. In C2, W1 removed
+minified tokens against \SsixCutLthreeiv{} for learned-3, and lost no task fact, against
+\SsixMissLthreeiv{} for learned-3; W2 removed \SsixCutWtwoiv{}, with none lost. Both read \emph{enough}. In C2, W1 removed
 \SsixCutWoneii{} against \SsixCutLthreeii{} and lost a used value in \SsixMissWoneii{} call, a sitelink title, which
 makes it a \emph{trade-off}; W2, which added that field after reading the answers, removed \SsixCutWtwoii{} with
-none lost, and reads \emph{enough}. Against learned-LOO the readings are the same.
+none lost, and reads \emph{enough}. Against learned-LOO the readings are the same. The primary rule leaves out what
+no task needs: counted value by value, W1 and W2 dropped a value that the agent's words matched in
+\SsixValueMissWoneiv{} and \SsixValueMissWtwoiv{} of the \SsixTestCallsiv{} test calls of C4, all of them the type tag or
+the simulator's filler, against \SsixValueMissLthreeiv{} for learned-3; in C2, counted field by field as in Study~1,
+W1 lost a used field in \SsixFieldMissWoneii{} calls against \SsixFieldMissLthreeii, almost all copies of a value it
+kept elsewhere.
 
 \begin{table}[htb]
 \centering\small
@@ -84,7 +90,8 @@ on the primary measure in either case, and removed less than either arm alone (\
 \SsixCutUoneii{} with W1).
 
 \paragraph{Reading.} On these two tasks, a developer who can look at a few of the tool's responses writes a wrapper
-that removes far more than learning from the same responses, and loses no more of what the task needs. A wrapper
+that removes far more than learning from the same responses; it lost a used value in one call, and nothing more than
+learning once the developer had also read the agent's answers. A wrapper
 written from documentation alone fits the shape its author expected, and the largest loss of the study came from
 there. What learning offers is not measured here: no developer, no upkeep when a tool or a task changes, tasks no one
 wrote a wrapper for, and recovery with \texttt{expand}. The two combine: fields a developer knows are needed can be
@@ -109,7 +116,8 @@ the field that holds it there.
 \resizebox{\textwidth}{!}{\input{generated/table_s6languages.tex}}
 \caption{Study~6, free-text fields removed in another language than the answer, by case (only cases with at least
 one). Share: the foreign removed fields' tokens among all tokens the projection removes in those runs. C4b: the hard
-billing tasks of Study~4. No such field in C3 and C5, where tools and answers share a language.}
+billing tasks of Study~4. The other runs had no such field: C3 and C5, where tools and answers share a language, and the C4 and C5 runs of
+Studies~4 and~5.}
 \label{tab:s6languages}
 \end{table}
 
@@ -126,8 +134,13 @@ by run (\SsixLangCheckRuns{} runs, no difference). Its report names the free-tex
 than the answers, with their cost. An option, \texttt{keep\_foreign\_text}, keeps them; it is off by default, since
 it changes what the model receives and has not been measured in live runs.
 
+\paragraph{Deviations.} Protocol v6a stated five runs for C2 where there are eight (the method, every Phase A run,
+was unchanged), and two measures of misses were added after its results, reported as such. Protocol v6a2 widened,
+before any number, a check that the rebuilt C4 scenario holds every identifier. Protocol v6b corrected its detector
+after a first run, which read web addresses, hashes and codes as words; the numbers of that run are used nowhere.
+
 \paragraph{Summary.} Study~6 gives a plain answer to the reader. Where someone who knows the task can look at the
 tool's outputs, a hand-written wrapper is enough on these two tasks and is better on tokens; where no one can, or
-the tools and tasks keep changing, learning does the work, and the two can be combined. Translation is the one way
-of use that detection cannot see. It touched a free-text field in \SsixLangForeignRuns{} of \SsixLangAllRuns{} runs, and the library
+the tools and tasks keep changing, learning does the work, and the two can be combined. Translation is one way of
+use that detection cannot see. It touched a free-text field in \SsixLangForeignRuns{} of \SsixLangAllRuns{} runs, and the library
 now says where.

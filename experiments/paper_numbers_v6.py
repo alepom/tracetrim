@@ -89,6 +89,10 @@ def _developer(m, GEN: Path) -> None:
             m(f"SsixCut{tag}{r}", share(c["removed_vs_minified"][key]))
             m(f"SsixCut{tag}{r}Short", share(c["removed_vs_minified"][key], 0))      # whole points, for the abstract
             m(f"SsixMiss{tag}{r}", str(c["primary_misses"][key]))
+        # The secondary counts, which decide nothing but show what the primary rule leaves out.
+        for key, _, tag in ARMS:
+            m(f"SsixValueMiss{tag}{r}", str(c["value_misses"][key]))
+            m(f"SsixFieldMiss{tag}{r}", str(c["field_misses"][key]))
         for w, tag in (("W0", "Wzero"), ("W1", "Wone"), ("W2", "Wtwo")):
             x = c["reading"][f"{w} vs learned-3"]
             m(f"SsixPoints{tag}{r}", _q(x["points"], 1))
