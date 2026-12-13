@@ -58,7 +58,13 @@ group its calls, nor the previews, nor a notice written inside the JSON object m
 model, on the hard tasks or on ordinary ones; on ordinary tasks the tool results were an estimated fifth of the cost
 of a run, against two fifths with the first model, because the second's output, its reasoning included, is most of
 its cost. Along the way, the provider's free token count, checked against billing, overstated the cost of the format
-in which a trimmed result reached the model.
+in which a trimmed result reached the model. \textbf{Study~6}, added in version 6, is offline, on runs already
+recorded, under three more frozen protocols. It compares the learned projection with wrappers written by hand for
+the task, which is the question this paper started from. A wrapper written by a developer who reads a few of the tools'
+outputs removed far more than learning from the same runs, and lost no more of what the tasks needed. One written
+from the documentation alone dropped the field that held a page's real address. The study also measures how often
+the projection removes a free-text field written in another language than the answer, which usage detection cannot
+see when the agent translates it.
 
 The contributions are: (i) a method to learn tool-output projections from traces, with a leave-one-out evaluation
 that estimates savings and misses on runs the projection has never seen; (ii) evidence that, in these agents,
@@ -78,4 +84,7 @@ removes; (viii) a blind, preregistered test of answer quality on held-out tasks,
 a ceiling, and, in a stress test built around the removed fields, a measurable loss, its mechanism, its dependence on
 the agent model, and two corrections that are measured and shipped as the library's defaults; (ix) a split of the
 cost of a run that bounds, under stated conditions, what trimming tool outputs can save with a given agent, estimated
-from per-turn billed usage before trimming anything, and a check of a free token count against billing.
+from per-turn billed usage before trimming anything, and a check of a free token count against billing; (x) an
+offline comparison with wrappers written by hand, blind and by a developer who reads the outputs, which says where a
+wrapper is enough and what learning adds; (xi) a measure of the fields an agent may translate, with a check the
+library now runs on every report.

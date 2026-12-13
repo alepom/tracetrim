@@ -28,8 +28,11 @@ not through the proxy; in the hosts checked, the agent did call that tool.
 removes what the detector cannot see. The agent transforms values (timestamps into dates, cents into euros, URLs
 into short identifiers, English into Italian), or reads a field only to decide something (an issue title to match
 a failure). Safeguards can close known blind spots, and S1 and S2 closed three of the four we found, but the list of
-possible transformations is open. The general lesson is that a learned projection is a \emph{proposal}, whose
-blind spots are exactly the fields that matter in ways the text does not show.
+possible transformations is open. Translation is the commonest of them where tools and answers are in different
+languages: in the recorded runs, a free-text field written in another language than the answer was removed in
+\SsixLangForeignRuns{} of \SsixLangAllRuns{} (Section~\ref{sec:s6languages}), and the library now names such fields
+in its report. The general lesson is that a learned projection is a \emph{proposal}, whose blind spots are exactly
+the fields that matter in ways the text does not show.
 
 \paragraph{Identifiers are special.} The most serious failure was not a loss but a fabrication: deprived of an
 identifier it was asked to report, an agent invented plausible ones. Identifiers are cheap to keep and costly to
@@ -51,6 +54,9 @@ proposed configuration, a plain list of kept and dropped fields; apply it with i
 library implements each step, including an MCP proxy that applies a configuration in front of any server without
 changes to the agent. Reported savings should also be read against re-serialisation alone, which removes up to \ReserialAi{} of the
 real-API outputs and \ReserialAiv{} of the simulated ones without removing anything, and against a full minifier.
+Where a developer who knows the task can look at the tools' outputs, Study~6 suggests starting from a wrapper, or
+keeping the fields the developer knows are needed by hand, and using the library for its report and for the fields
+no one foresaw.
 
 \paragraph{What the baselines add.} The offline comparison of Section~\ref{sec:s3offline} separates three things
 that the savings of Studies~1 and~2 mix: what any serialiser removes (minification, \BaseMinRawMin{} to
@@ -62,6 +68,16 @@ analysis, it added little, and minification is the honest choice. The static fil
 it removes the nulls and flags that the prudent projection keeps because they can never be judged. The comparison is
 offline: it shows where learning can add value in tokens, not that the answers stay as good, which only live runs
 can show.
+
+\paragraph{Learning or writing by hand.} The question this paper started from has, on the two tasks of Study~6, a
+plain answer. A developer who reads a few of the tools' outputs writes a wrapper that removes far more than learning
+from the same outputs (\SsixCutWoneiv{} against \SsixCutLthreeiv{} of the minified tokens in billing support,
+\SsixCutWoneii{} against \SsixCutLthreeii{} in content gaps) and loses no more of what the task needs. The prudent
+projection removes less by design: it keeps what it cannot judge and what it has never seen. A wrapper written from
+the documentation alone was riskier: it dropped the one field that held a page's real address, which only the
+outputs showed. Learning earns its place elsewhere. It needs no developer, it follows the tools and tasks as they
+change, it covers tasks no one wrote a wrapper for, and \texttt{expand} recovers what it removed wrongly. The two
+combine: the unions of Study~6 lost nothing on the primary measure.
 
 \paragraph{What else Study 3 shows.} Counting what \texttt{expand} sent back, the tool outputs shrank less where the
 agent recovered fields (\SthreeEOneTrimNeti{} against \SthreeEOneTrimBeforei{} before recovery, in the editorial

@@ -1,0 +1,10 @@
+\begin{tabular}{lrrr>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+Case & Runs & With a foreign removed field & Share of tokens removed & Fields \\
+\midrule
+C1 & 8 & 3 & 0.13\% & \texttt{items[].items[].seed\_question} \\
+C2 & 8 & 5 & 3.92\% & \texttt{items[].items[].images[].alt}, \texttt{items[].items[].source}, \texttt{items[].items[].alt} \\
+C4 & 8 & 2 & 1.03\% & \texttt{data[].outcome.seller\_message}, \texttt{data[].failure\_message} \\
+C4b & 72 & 42 & 0.88\% & \texttt{data[].outcome.seller\_message} \\
+\bottomrule
+\end{tabular}

@@ -97,6 +97,11 @@ author's review. No independent human rater read every answer, and no agreement 
   outside the protocols, by the same agent
   that ran the campaigns; a sub-agent with its own context recomputed them from the traces and the results files
   before publication. The replays are counterfactual or rough estimates, not measures of what an agent would do.
+\item \textbf{Study 6.} Offline, on two tasks, with the runs already recorded: the wrappers were written by AI agent
+  sessions, not by people who work on those tasks, and judged on few runs (\SsixDevRuns{} to write them, \SsixTestRuns{}
+  to measure them). Losses are detected, not judged, and no run was made with a wrapper; C4's data are simulated. The
+  language detector covers six languages and leaves short texts undetermined, and \texttt{keep\_foreign\_text} has
+  not been measured in live runs.
 \item \textbf{Third-party data.} Search results and parsed pages cannot be redistributed: for the two cases built
   on them, the released data are derived per-call records: enough to recompute which fields each call used and the
   misses, but neither the token savings, which need the payloads, nor a replay of the conversations.

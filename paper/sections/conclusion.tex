@@ -37,7 +37,8 @@ while keeping a saving of \StudyTwoVtwoTokensi{} and
 \StudyTwoVtwoTokensiii{} on those real-API agents and \StudyTwoVtwoTokensiv{} and \StudyTwoVtwoTokensv{} on the
 simulated ones; measured against outputs already minified, it still removed \VtwoVsMini{} and \VtwoVsMiniii{} of the
 tokens on those real-API agents and \VtwoVsMiniv{} and \VtwoVsMinv{} on the simulated ones, while on the agent that
-cites most of what it receives a minifier alone did better; a fourth mechanism, translation, remains open. In short: a projection learned from
+cites most of what it receives a minifier alone did better; a fourth mechanism, translation, remains open, though
+Study~6 measures where it can happen and the library now reports it. In short: a projection learned from
 textual reuse can shrink already minified outputs in several workloads; the quality of the answers depends on
 information that this reuse makes only partly observable, and the safeguards correct some of the documented failures.
 The method is therefore best used as tracetrim implements it: learned from complete traces, applied on its own only
@@ -48,7 +49,10 @@ where minifying is enough. Study~4 adds a condition: a projection learned on one
 trusted when the use changes, because the agent's inference that a trimmed field holds nothing is then the weak
 point. The rule of skill version 2 narrows it at no extra cost, without removing it. Study~5 adds another: whether
 trimming pays depends on how much of an agent's cost its tool results are, which can be estimated from per-turn
-billed usage before trimming anything; with a model whose output dominates its cost, there is little to save. Adaptive learning, frozen in
+billed usage before trimming anything; with a model whose output dominates its cost, there is little to save.
+Study~6 places the method beside its simplest rival: where a developer can read the tools' outputs, a wrapper written
+by hand is enough on the tasks tested and removes more; learning is for the agents, tools and tasks no one writes a
+wrapper for, and the two combine. Adaptive learning, frozen in
 Study~4 by design, keeps a field from the next run once the agent has recovered and written it (Study~3); it cannot
 act on a field the agent never recovers, as in Part~B. The evidence comes from few runs and, but for Part~D and Study~5, one agent model, on the
 five agents of development and on held-out tasks for two of them. Every measured number in this paper is produced by

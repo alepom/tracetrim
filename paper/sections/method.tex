@@ -66,7 +66,11 @@ also shows the first words of the hidden free-text fields (a description, a memo
 so that a field that holds the answer does not look like an empty one; Study~4E measures this (Section~\ref{sec:s4e}).
 Since release 1.6 an option, \texttt{notice="json"}, writes the same notice inside a JSON object, as its last key,
 so that the result stays valid JSON; Study~5 measures it (Section~\ref{sec:s5format}). It is experimental, and the
-line stays the default.
+line stays the default. Since release 1.7 the report also splits the cost of each run as Study~5 does
+(Section~\ref{sec:s5cost}), from the billed tokens of each turn, and gives the share of tool results, the most trimming
+can save with that agent; on the traces of Study~5 the library gives exactly the paper's shares in all
+\SsixCeilingArms{} arms. Since release 1.8 it names the free-text fields removed in another language than the answers
+(Section~\ref{sec:s6languages}), and an option, off by default, keeps them.
 
 \paragraph{Safeguards (version 0.2, Study 2).} S1 keeps identifying fields (\texttt{id}, \texttt{*\_id},
 \texttt{doi}, \texttt{url}, \texttt{number}, \texttt{title}, \texttt{name} and similar) whatever the usage says.

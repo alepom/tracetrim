@@ -32,7 +32,8 @@ the agent and was evaluated on open-weight models in web-search question answeri
 differs in three ways: the projection is learned from the agent's own traces without training or calling any model,
 so it adds no inference cost, works with models reachable only through an API, and its decisions are a reviewable
 list of fields with a way back; it targets structured outputs of arbitrary APIs rather than code-agent observations
-or free text; and we measure where such learning fails, not only how much it saves. Table~\ref{tab:related}
+or free text; and we measure where such learning fails, not only how much it saves, and against wrappers written by hand
+(Section~\ref{sec:s6wrappers}). Table~\ref{tab:related}
 compares these approaches on the dimensions that separate them. It is a map of the closest work we found, not a
 systematic review.
 

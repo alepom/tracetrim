@@ -26,7 +26,14 @@ files), their scripts (\nolinkurl{experiments/v5a} to \nolinkurl{experiments/v5c
 (\nolinkurl{experiments/v5}) and the aggregate results (\nolinkurl{results/v5} to \nolinkurl{results/v5c}), with a
 summary in \nolinkurl{docs/measures-v5.md}; its campaign traces are not released either, so the profile of the runs,
 the token count and its check against billing, the split of the cost and the replays can be checked only from their
-results. Table~\ref{tab:availability} summarises what an independent reader can check, and with what.
+results. For Study~6 it adds the three frozen protocols with their locks (\nolinkurl{protocol-v6a.md},
+\nolinkurl{protocol-v6a2.md}, \nolinkurl{protocol-v6b.md} and their \nolinkurl{.lock} files), the wrappers as written
+(\nolinkurl{experiments/v6a/wrappers}, \nolinkurl{experiments/v6a2/wrappers}, with the notes of the session that wrote
+W1 and W2 and the manifest of its folder), the scripts (\nolinkurl{experiments/v6a} to \nolinkurl{experiments/v6b})
+and the aggregate results (\nolinkurl{results/v6a} to \nolinkurl{results/v6b}), with summaries in
+\nolinkurl{docs/measures-v6a.md} and \nolinkurl{docs/measures-v6b.md}; the checks that tie the library to Studies~5
+and~6 are \nolinkurl{results/v17/ceiling_check.json} and \nolinkurl{results/v18/language_check.json}.
+Table~\ref{tab:availability} summarises what an independent reader can check, and with what.
 
 \begin{table}[h]
 \centering\small
@@ -39,11 +46,14 @@ simulated servers, replay code); Study~3 on billing support and CI triage, with 
 offline baselines on the same three cases; Study~4's worlds, construction check and analyses from its aggregate
 results (rerunning its campaigns needs API access to the agent's and the judge's models); Study~5's analyses from
 its aggregate results (its profile of the runs, check against billing, split of the cost and replays read the
-campaign traces, which are not released; the token count is free, but needs those traces and a Vertex AI account). \\
+campaign traces, which are not released; the token count is free, but needs those traces and a Vertex AI account);
+Study~6 on billing support, and its language measure on the Phase A runs of the three cases whose traces are
+released. \\
 \addlinespace
 Recomputable only in part, from derived records & The editorial plan and the content-gap analysis: which fields each
 call used, the misses and the token counts of the raw outputs, from the per-call records; not the token savings, the
-replays or the baselines' token figures, which need the payloads. \\
+replays or the baselines' token figures, which need the payloads. Study~6 on these cases, and on the campaign runs
+of Studies~4 and~5, can be checked only from its results. \\
 \addlinespace
 Not reproducible publicly without access to the provider & The live outputs of the search-data API in the editorial
 plan and the content-gap analysis, in every study, and the recorded outputs of E3: rerunning those cases needs an
