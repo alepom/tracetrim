@@ -1,5 +1,7 @@
 # A wrapper written by hand for the task, against the learned projection (protocol v6a)
 
+Study 6 of the paper, from version 6 ([10.5281/zenodo.25139461](https://doi.org/10.5281/zenodo.25139461)).
+
 Measured on 12 December 2026, offline, with no spend: the traces of Studies 1–3 were replayed, and no model or paid
 API was called. The protocol is [`protocol-v6a.md`](../protocol-v6a.md). It was frozen with the two wrappers, the
 module that applies them and its tests in `protocol-v6a.lock`, and committed (`fc670ca`) before the comparison

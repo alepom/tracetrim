@@ -4,6 +4,18 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## 1.8.1
+
+Documentation, measures and the paper, version 6; **the library behaves as in 1.8.0** (only its version and DOIs
+change). Archived on Zenodo with the paper, version 6: DOI 10.5281/zenodo.25139560 (paper: 10.5281/zenodo.25139461).
+
+- **The paper, version 6, adds Study 6, offline.** A wrapper written by hand for the task against the learned
+  projection (protocols v6a and v6a2, [docs/measures-v6a.md](docs/measures-v6a.md)): on two tasks, a developer who
+  read a few outputs and the agent's answers wrote a wrapper that removed far more than learning from the same runs
+  and lost no more of what the tasks needed; one written from documentation alone dropped the field that held the
+  page address. And the fields an agent may translate (protocol v6b, [docs/measures-v6b.md](docs/measures-v6b.md)),
+  the measure behind 1.8.0.
+
 ## 1.8.0
 
 Tools in one language, answers in another. **With the default options, nothing the model receives changes.** Not

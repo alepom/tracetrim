@@ -69,7 +69,7 @@ PAPER_VERSION_TWO_DATE = "November 2026"
 PAPER_SOFTWARE_VERSION = "1.8.1"
 # The archive of that release, once the author reserves its DOI on Zenodo; until then the line names the concept DOI
 # of the software, which resolves to the latest version.
-PAPER_SOFTWARE_DOI = ""          # 1.8.1: reserved by the author on Zenodo before the release
+PAPER_SOFTWARE_DOI = "10.5281/zenodo.25139560"          # 1.8.1
 SOFTWARE_CONCEPT_DOI = "10.5281/zenodo.23954124"
 PAPER_VERSION_THREE_DATE = "November 2026"
 PAPER_VERSION_FOUR_DATE = "November 2026"
@@ -81,7 +81,7 @@ PAPER_CONCEPT_DOI = "10.5281/zenodo.23953933"
 PAPER_V3_DOI = "10.5281/zenodo.24446740"
 PAPER_V4_DOI = "10.5281/zenodo.24516537"
 PAPER_V5_DOI = "10.5281/zenodo.24741467"
-PAPER_V6_DOI = ""                # reserved by the author on Zenodo before the release
+PAPER_V6_DOI = "10.5281/zenodo.25139461"
 
 WORDS = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 

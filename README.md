@@ -430,7 +430,7 @@ removed and the *misses* (held-out calls in which a field the agent used would h
 
 ## The study behind it
 
-tracetrim comes with a [study](https://doi.org/10.5281/zenodo.24741467), with protocols frozen before every run, of
+tracetrim comes with a [study](https://doi.org/10.5281/zenodo.25139461), with protocols frozen before every run, of
 where this works, where it fails, and what it does to the quality of the answers. In short:
 
 | | |
@@ -446,10 +446,12 @@ where this works, where it fails, and what it does to the quality of the answers
 | The same stress test with an agent of another model family (`gemini-3.8-flash`) | nothing lost: 100% of the hidden facts in every arm, with `expand` called in every run; the price is more turns (1.67 times the cost of complete outputs per run) |
 | Text previews, the first words of hidden free text on the `[trimmed]` line (the default from 1.5) | hidden facts reported: 91.3% → 99.5% (+0.083, 95% interval +0.046 to +0.123), better in 9 of 12 tasks and worse in none, at no extra cost |
 | Study 5: `gemini-3.8-flash` on the ordinary tasks, where almost nothing removed is needed ([docs/measures-v5.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v5.md)) | no gate lost, but no saving: 1.11 times the cost of complete outputs (95% interval 1.02 to 1.20), where `gpt-5.6-terra` cost 0.85 times; most of that model's cost is output, which trimming does not touch: tool results, the only part it touches, are about 20% of the cost with that model and 40% with GPT |
+| Study 6, offline: a wrapper written by hand for the task ([docs/measures-v6a.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v6a.md)) | on two tasks, a developer who read a few outputs and the agent's answers wrote a wrapper that removed 62% and 16% of the minified tokens, against 40% and 4% for learning from the same runs, and lost no more of what the tasks needed; one written from documentation alone dropped the field that held the page address. What learning adds, not measured there, is no developer and no upkeep |
+| Study 6, offline: fields the agent translates ([docs/measures-v6b.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v6b.md)) | a free-text field in another language than the answer was removed in 52 of 172 runs, at 0.13–3.92% of the tokens removed there; since 1.8 the report names them, and `keep_foreign_text` keeps them |
 
 Version 0.2 keeps identifying fields and recognises transformed values by default; 0.3 adds the
 automatic mode; 1.4 makes skill version 2 the default; 1.5 turns the text previews on. Read the
-[paper](https://doi.org/10.5281/zenodo.24741467) before
+[paper](https://doi.org/10.5281/zenodo.25139461) before
 trimming anything that matters. Measures made outside the paper, on the functions of 0.4 and later, are in
 [docs/measures-v04.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v04.md),
 [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md) and, for 1.1,
@@ -494,9 +496,9 @@ servers download their pinned OpenAPI descriptions on first use.
 ## Citation
 
 Paper: Alessio Pomaro, *Agents Read More Than They Use: Learning Tool-Output Projections from Execution Traces
-with tracetrim, from Cost to Answer Quality*, preprint, version 5, 2026. DOI [10.5281/zenodo.24741467](https://doi.org/10.5281/zenodo.24741467) (version 4: [10.5281/zenodo.24516537](https://doi.org/10.5281/zenodo.24516537); version 3: [10.5281/zenodo.24446740](https://doi.org/10.5281/zenodo.24446740); version 2: [10.5281/zenodo.24189959](https://doi.org/10.5281/zenodo.24189959); version 1: [10.5281/zenodo.23953934](https://doi.org/10.5281/zenodo.23953934); all versions: [10.5281/zenodo.23953933](https://doi.org/10.5281/zenodo.23953933)).
+with tracetrim, from Cost to Answer Quality*, preprint, version 6, 2026. DOI [10.5281/zenodo.25139461](https://doi.org/10.5281/zenodo.25139461) (version 5: [10.5281/zenodo.24741467](https://doi.org/10.5281/zenodo.24741467); version 4: [10.5281/zenodo.24516537](https://doi.org/10.5281/zenodo.24516537); version 3: [10.5281/zenodo.24446740](https://doi.org/10.5281/zenodo.24446740); version 2: [10.5281/zenodo.24189959](https://doi.org/10.5281/zenodo.24189959); version 1: [10.5281/zenodo.23953934](https://doi.org/10.5281/zenodo.23953934); all versions: [10.5281/zenodo.23953933](https://doi.org/10.5281/zenodo.23953933)).
 
-Software, protocols and dataset: DOI [10.5281/zenodo.24741509](https://doi.org/10.5281/zenodo.24741509) (version 1.6.1; all versions: [10.5281/zenodo.23954124](https://doi.org/10.5281/zenodo.23954124)).
+Software, protocols and dataset: DOI [10.5281/zenodo.25139560](https://doi.org/10.5281/zenodo.25139560) (version 1.8.1; all versions: [10.5281/zenodo.23954124](https://doi.org/10.5281/zenodo.23954124)).
 See `CITATION.cff`.
 
 ## License

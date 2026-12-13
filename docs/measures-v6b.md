@@ -1,5 +1,7 @@
 # Tools in one language, answers in another (protocol v6b)
 
+Study 6 of the paper, from version 6 ([10.5281/zenodo.25139461](https://doi.org/10.5281/zenodo.25139461)).
+
 Measured on 12 December 2026, offline, with no spend. The protocol is [`protocol-v6b.md`](../protocol-v6b.md), frozen
 with the language detector in commit `170b371`; it has one deviation (below). Results are in
 `results/v6b/language_mismatch.json`.
