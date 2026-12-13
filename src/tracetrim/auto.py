@@ -179,7 +179,7 @@ class Learner:
                  adaptive: Adaptive | None = None, protect_ids: str = "all", learning: str = "1.1",
                  compact: bool = True, keep_positions: bool = True, durable_closes: bool = True,
                  relearn_at_start: bool = True, keep_fields: dict[str, list[str]] | None = None,
-                 keep_foreign_text: bool = False):
+                 keep_foreign_text: bool = False, prices: dict | None = None):
         """`idle_seconds`: the pause after which the integration closes a run
         by itself (the proxy does; a function-calling loop closes its own
         runs, and passes None). Only used to count runs that an answer closed
@@ -311,7 +311,7 @@ class Learner:
         self._restarted_at: dict[str, int] = {}
         # Counts a failed write of savings.json could not save, with the run they belong to: saved with the next ones.
         self._unsaved: list[tuple[str, dict, list[int], list[list[int]]]] = []
-        self.prices: dict | None = None          # 1.7: the prices of AutoTrim(prices=...), for the report
+        self.prices: dict | None = costs.check_prices(prices)   # 1.7: the prices of AutoTrim(prices=...), for the report
         self._origins: dict[str, dict] = {}          # tool -> {"server", "tool"}, when the integration knows
         self.idle_seconds = idle_seconds
         self._count = None
@@ -331,7 +331,11 @@ class Learner:
         if self.keep_foreign_text:
             try:
                 cfg = json.loads(store.read_text(self.dir / "report.config.json") or "{}")
-                behind_option = bool(cfg.get("auto", {}).get("applied")) and cfg.get("keep_foreign_text") is not True
+                auto_ = cfg.get("auto") if isinstance(cfg, dict) else None
+                behind_option = (isinstance(auto_, dict) and bool(auto_.get("applied"))
+                                 and cfg.get("keep_foreign_text") is not True)
+            except OSError:
+                behind_option = True             # relearned, as `config_disagrees` does (REVISIONE-14b-nonies)
             except ValueError:
                 behind_option = False
         self.needs_relearn = bool(recovered or behind or self.state.get("report_pending")
@@ -1363,7 +1367,7 @@ class AutoTrim:
                  keep_foreign_text: bool = False):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields,
-                                     keep_foreign_text=keep_foreign_text),
+                                     keep_foreign_text=keep_foreign_text, prices=prices),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
                              text_preview=text_preview, keep_fields=keep_fields, notice=notice)

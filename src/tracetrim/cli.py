@@ -349,6 +349,8 @@ def cmd_promotions(a):
                                       # language, and the prices of the cost section, which a relearning from here dropped.
                                       keep_fields=config.get("keep_fields"),
                                       keep_foreign_text=config.get("keep_foreign_text") is True,
+                                      # The pause of the report's note on runs followed by calls (REVISIONE-18b, 4).
+                                      idle_seconds=config.get("auto", {}).get("idle_seconds"),
                                       relearn_at_start=False)
                     try:
                         from .costs import check_prices

@@ -67,7 +67,7 @@ class Live:
         try:
             import tiktoken
             enc = tiktoken.get_encoding("o200k_base")
-            self.count, self.unit = (lambda t: len(enc.encode(t or ""))), "tokens"
+            self.count, self.unit = (lambda t: len(enc.encode_ordinary(t or ""))), "tokens"
         except ImportError:
             self.count, self.unit = (lambda t: len(t or "")), "chars"
         self.raw = self.sent = self.calls = self.expands = 0
