@@ -17,21 +17,24 @@ As in protocol v5b, unchanged: the 10 ordinary billing tasks of protocol v3 (`C4
 (complete outputs) and T (frozen policy P, skill version 2, text previews at 40 characters), the same loop, adapter,
 worlds and gates. For each of the two models, at its default thinking level: 20 runs of R and 20 of T, 80 in all.
 
-Before the freeze, at no cost: the library under test gives, on the recorded results of v5b, the same trimmed texts as
-the release that ran v5b, call ids aside.
+The library under test trims as the release that ran v5b: on the 300 results recorded in v5b's runs of R, the T arm
+gives the same text with the two versions, call ids aside (`experiments/v7a/same_texts.py`, 298 trimmed, 0 different).
+The schedule (`experiments/v7a/material/schedule.json`, seed 261222) is one shuffled order of the 20 blocks, the same
+for the two models and the two stages.
 
 ## Two stages, so that the prediction comes first
 
 1. **R only, both models.** `tracetrim.costs` gives the share of the cost that goes to tool results, *s*, at the
-   providers' list prices.
-2. **The prediction is committed**, before any run of T: the cost of T over R read on the straight line through the two
-   models of Study 5, (40.2%, 0.85) and (20.4%, 1.114). The line crosses 1 at about 29%.
+   providers' list prices (`experiments/prices-v7a.json`).
+2. **The prediction is committed**, before any run of T (`experiments/v7a/predict.py`, written once): the cost of T over R
+   read on the straight line through the two models of Study 5, (40.2%, 0.854) and (20.4%, 1.114). The line crosses 1 at
+   29.1%. The script of the campaign refuses to start T without it.
 3. **T, both models**, whatever the prediction.
 
-## Measures
+## Measures (`experiments/v7a/analysis.py`, written before any run; per model, the code of v5b's analysis)
 
 - **Primary, per model:** cost per run of T over R, repetitions of a task averaged first, 95% bootstrap interval over
-  tasks (10,000 draws). «T costs less» if the upper bound is below 1, «T costs more» if the lower bound is above 1, «no
+  tasks (10,000 draws, seed 261201, as in v5b). «T costs less» if the upper bound is below 1, «T costs more» if the lower bound is above 1, «no
   difference shown» otherwise.
 - **The prediction holds** for a model if its predicted ratio is inside the interval. It is **useful** if, besides, the
   side of 1 is the right one wherever the interval excludes 1.
@@ -50,12 +53,13 @@ the release that ran v5b, call ids aside.
 ## Known limits, stated before the runs
 
 Four models, three of one family; one simulated case; the line rests on two points. In Study 5 the T arm of the first
-model had no text previews. The two new models have the same prices for input and output, and cached input at a
+model had no text previews. R and T are not interleaved, unlike v5b: the prediction must come before T, and a change
+of the provider between the two stages, hours apart, would weigh on the ratio. The two new models have the same prices for input and output, and cached input at a
 twentieth of the input price, against a tenth for `gemini-3.8-flash`.
 
 ## Stop rules
 
-Private caps, entry `v7a` of `experiments/caps.local.json`; no amount in versioned files. A run that fails twice for
+Private caps, entry `v7a` of `experiments/caps.local.json`, shared by the two models; no amount in versioned files. A run that fails twice for
 infrastructure is missing; above 10% of the slots, the analysis says so.
 
 ## Deviations

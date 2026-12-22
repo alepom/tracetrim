@@ -1,0 +1,8 @@
+{
+  "_status": "Read on 2026-12-22 from Google Cloud's pricing page (cloud.google.com/model-garden/pricing, reached from vertex-ai/generative-ai/pricing), sections Gemini 4 Hydrogen and Gemini Helium, Standard, global endpoint; the same on ai.google.dev/gemini-api/docs/pricing. The two models have the same prices.",
+  "location": "global",
+  "input_per_mtok": 1.5,
+  "cached_input_per_mtok": 0.075,
+  "output_per_mtok": 7.5,
+  "output_includes": "response and reasoning (thinking) tokens"
+}
