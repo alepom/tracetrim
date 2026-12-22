@@ -209,6 +209,23 @@ def transport_for(name: str, spec: dict):
                                               cwd=spec.get("cwd")))
 
 
+def structured_apart(text: str, structured):
+    """The structured copy of a result when it holds data its text does not carry, else None. MCP asks servers to
+    write the same JSON in the text, but a sentence ("Found 2 trips.") with the data in `structuredContent` is common,
+    and some hosts give the model both: the values the agent cites from there are the server's (1.8.2)."""
+    if structured is None:
+        return None
+    try:
+        if json.loads(text) == structured:
+            return None
+    except ValueError:
+        pass
+    # A copy that only wraps the text ({"result": the text}) adds nothing.
+    if isinstance(structured, dict) and len(structured) == 1 and next(iter(structured.values())) == text:
+        return None
+    return structured
+
+
 def _expand_vars(x):
     if isinstance(x, str):
         return os.path.expandvars(x)
@@ -843,19 +860,21 @@ def _server(o: Options):
             note = text_part if text_part else f"[non-text content: {', '.join(kinds)}]"
             if is_error and not note.lower().startswith("error"):
                 note = "Error: " + note
+            apart = structured_apart(text_part, structured)
             if rec:
-                rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": note},
-                                     ensure_ascii=False) + "\n")
+                rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": note,
+                                      **({} if apart is None else {"structured": apart})}, ensure_ascii=False) + "\n")
                 rec.flush()
-            seen = engine.observe(call, ToolResult(note, verbatim=True))
+            seen = engine.observe(call, ToolResult(note, verbatim=True, structured=apart))
             live.call(params.name, note, note, seen.sizes)
             return r                     # exactly as the server sent it, metadata included
         raw = "".join(getattr(c, "text", "") or "" for c in content)
+        apart = structured_apart(raw, structured)
         if rec:
-            rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": raw},
-                                 ensure_ascii=False) + "\n")
+            rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": raw,
+                                  **({} if apart is None else {"structured": apart})}, ensure_ascii=False) + "\n")
             rec.flush()
-        obs = engine.observe(call, ToolResult(raw))
+        obs = engine.observe(call, ToolResult(raw, structured=apart))
         if isolated:
             isolated.remember(session, obs.call_id)
         text = obs.text

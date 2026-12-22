@@ -394,13 +394,15 @@ class Learner:
 
     # -- observation ------------------------------------------------------
     def call(self, tool: str, arguments: dict, output: str, turn: int | None = None,
-             *, session_key: str | None = None) -> int:
-        """Record a call of the open run; return its position in the run."""
+             *, session_key: str | None = None, structured=None) -> int:
+        """Record a call of the open run; return its position in the run. `structured`: see contract.ToolResult."""
         with self.lock:
             if not self.arrivals_reported:
                 self.arrived(time.time())
             self._count_followed()
             e = {"kind": "call", "tool": tool, "arguments": arguments, "output": output}
+            if structured is not None:
+                e["structured"] = structured
             if turn is not None:
                 e["turn"] = turn             # calls of one turn do not use each other's outputs
             self.events.append(e)

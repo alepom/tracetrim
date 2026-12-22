@@ -101,7 +101,7 @@ and later, and goes on learning from them.
 | `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn) |
 | `tools.json` | `tracetrim/tools@1` |
 | backup note written by `init` | `tracetrim/init-backup@1` |
-| `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"`, then `{"kind": "message", "text"}` |
+| `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"` and, since 1.8.2, `"structured"` (data the server sent beside the output), then `{"kind": "message", "text"}` |
 | `evidence/run-*.jsonl` | read back by tracetrim; its fields are not a public schema |
 
 **Rules for a format**

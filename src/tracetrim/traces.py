@@ -30,6 +30,8 @@ class Event:
     # event has one, "after" means a later turn, so that calls emitted together
     # do not count as using each other's outputs.
     turn: int | None = None
+    # Calls only: the data a server sent beside the output, as JSON text, when the output does not carry them (1.8.2).
+    structured: str | None = None
 
 
 @dataclass
@@ -77,6 +79,8 @@ def load_jsonl(path: Path) -> Trace:
                 output=out if (out := d.get("output")) is None or isinstance(out, str)
                 else json.dumps(out, ensure_ascii=False),
                 turn=d.get("turn"),
+                structured=st if (st := d.get("structured")) is None or isinstance(st, str)
+                else json.dumps(st, ensure_ascii=False),
             ))
         elif kind in ("prompt", "message"):
             text = d.get("text") or ""

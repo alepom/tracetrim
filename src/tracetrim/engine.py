@@ -638,7 +638,8 @@ class Engine:
     def _observe(self, call: ToolCall, result: ToolResult) -> Observation:
         if self.learner is None:
             return Observation(result.output) if result.verbatim else self.trimmer.observe(call.tool, result.output)
-        index = self.learner.call(call.tool, call.arguments, result.output, call.turn, session_key=call.session_key)
+        index = self.learner.call(call.tool, call.arguments, result.output, call.turn, session_key=call.session_key,
+                                  structured=result.structured)
         if result.verbatim:
             return Observation(result.output)
         policy = self.policy                     # the one this result is filtered with (Learner.observed)

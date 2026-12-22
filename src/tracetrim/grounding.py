@@ -132,7 +132,9 @@ def unsupported(trace: Trace) -> tuple[int, list[str]]:
     values = [w for w in _WORD.findall(answer_of(trace)) if attributable(w)]
     if not values:
         return 0, []
-    known, numbers = support([e.output for e in trace.calls] + [e.text for e in trace.events if e.kind == "call"])
+    # The structured copy too, when it was recorded: many servers write "Found 2 trips." and send the prices there.
+    known, numbers = support([e.output for e in trace.calls] + [e.structured for e in trace.calls if e.structured]
+                             + [e.text for e in trace.events if e.kind == "call"])
     percents = set(_PERCENT.findall(answer_of(trace)))
     missing = list(dict.fromkeys(w for w in values
                                  if w.lower() not in known and not close(w, numbers, percent=w in percents)))

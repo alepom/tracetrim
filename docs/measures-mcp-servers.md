@@ -30,9 +30,10 @@ On every answer: the data arrive whole while learning; a trimmed answer holds on
 structured copy lose the same fields; `expand` gives back every hidden field; images arrive as sent. The slowest call,
 an answer of 107,559 tokens, took under 0.2 seconds in the proxy.
 
-**A defect: false alarms.** When the fields are only in `structuredContent`, tracetrim records the text alone. If the
-agent then cites a price that is in the structured part, the report says that no tool output contains it. It happened
-for all the numbers and codes cited from two servers (4 of 4 and 6 of 6).
+**A defect, fixed in 1.8.2: false alarms.** When the fields are only in `structuredContent`, tracetrim 1.8.1 recorded the text alone. If
+the agent then cited a price that is in the structured part, the report said that no tool output contains it. It
+happened for all the numbers and codes cited from two servers (4 of 4 and 6 of 6). With 1.8.2 there is none, and an
+invented value is still reported.
 
 ## What the answers are made of
 

@@ -4,6 +4,17 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## 1.8.2 (not released)
+
+**Nothing the model receives changes.**
+
+- **Fixed: false alarms of the check on the answer.** Many MCP servers write a sentence in the text ("Found 2 trips.")
+  and send the data only in `structuredContent`, which some hosts give to the model. The proxy recorded the text alone,
+  so the report said that the prices and codes the agent cited were in no tool output. The structured copy is now
+  recorded too, as `"structured"` in the trace, when the text does not carry the same data, and the check reads it.
+  Learning and trimming still read the text only. Found by putting the proxy in front of recorded answers of twelve
+  public servers: [docs/measures-mcp-servers.md](docs/measures-mcp-servers.md).
+
 ## 1.8.1
 
 Documentation, measures and the paper, version 6; **the library behaves as in 1.8.0** (only its version and DOIs

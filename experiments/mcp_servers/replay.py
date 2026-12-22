@@ -138,7 +138,8 @@ async def one(path: Path, gate) -> dict:
         g = rep.get("grounding") or {}
         learning = [x for x in g.get("runs", []) if x["run"].startswith(("run-0001", "run-0002"))]
         out["false_alarms"] = max((x["count"] for x in learning), default=0)
-        out["values_checked"] = max((x["values"] for x in learning), default=0)
+        # Every run closes with the same answer: the values of one.
+        out["values_checked"] = g.get("values_checked", 0) // max(g.get("runs_checked", 0), 1)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return out

@@ -52,6 +52,9 @@ class ToolResult:
     # True when the result must reach the model exactly as sent: an error, or
     # content that is not plain text. It is recorded, never rewritten.
     verbatim: bool = False
+    # Data the server sent beside the text and that the text does not carry (MCP's `structuredContent`), or None.
+    # Recorded for the check on the answer only (1.8.2): learning and trimming read `output`.
+    structured: object = None
 
 
 @dataclass(frozen=True)
