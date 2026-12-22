@@ -1,0 +1,42 @@
+{
+ "protocol": "protocol-v7a.md",
+ "known": {
+  "gpt-5.6-terra": [
+   0.40206036932116157,
+   0.8536411073112864
+  ],
+  "gemini-3.8-flash": [
+   0.20426790688089225,
+   1.114
+  ]
+ },
+ "break_even_share": 0.29087274870263724,
+ "models": {
+  "gemini-4-hydrogen": {
+   "runs_of_R": 20,
+   "cost_share": {
+    "fixed_prompt": 0.040460506726629694,
+    "tool_results": 0.1835051029303232,
+    "model_turns": 0.008289857307866726,
+    "output": 0.7677445330351803
+   },
+   "tool_results_at_common_prices": 0.18566677893318426,
+   "output_tokens_per_run": 12124.9,
+   "turns_per_run": 3.05,
+   "predicted_cost_T_over_R": 1.14133056952216
+  },
+  "gemini-helium": {
+   "runs_of_R": 20,
+   "cost_share": {
+    "fixed_prompt": 0.030802322821454235,
+    "tool_results": 0.14352701511992882,
+    "model_turns": 0.008525470614505547,
+    "output": 0.8171451914441114
+   },
+   "tool_results_at_common_prices": 0.14560973340538608,
+   "output_tokens_per_run": 16677.15,
+   "turns_per_run": 3.1,
+   "predicted_cost_T_over_R": 1.1939546712988884
+  }
+ }
+}
