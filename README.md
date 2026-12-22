@@ -268,6 +268,16 @@ receives: [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/do
 `tracetrim-data/traces/`. If your servers return confidential data, treat that directory as you
 treat the data: local, not shared, not committed.
 
+**Results that are not JSON text** (since 1.9). Many MCP servers write a sentence and send the data in
+`structuredContent`, or put images beside them. By default they reach the model whole, and the report says so;
+`tracetrim proxy --structured` learns from them and trims them where the data are.
+
+## Check a wrapper written by hand
+
+If you already have a parser for a tool, or can write one, `tracetrim check wrapper.json traces/*.jsonl` replays it on
+recorded runs: how many tokens it removes, and which fields the agent used and would miss. No model is called.
+[docs/check.md](https://github.com/alepom/tracetrim/blob/master/docs/check.md).
+
 ## Compare two configurations offline
 
 Run the same recorded task under two recipes before choosing how to trim its outputs.
@@ -470,6 +480,10 @@ trimming anything that matters. Measures made outside the paper, on the function
   mode corrects itself (`expand` evidence, promotion, sampling, switch-off).
 - [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md): what tool
   definitions weigh, and why tracetrim hides no tool.
+- [docs/check.md](https://github.com/alepom/tracetrim/blob/master/docs/check.md): `tracetrim check`, a hand-written
+  wrapper against recorded runs (since 1.9).
+- [docs/measures-mcp-servers.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-mcp-servers.md): what the
+  results of real MCP servers are made of, and what tracetrim reads of them.
 - [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md): how much trimming can save at
   most with your agent, from the tokens the model billed (since 1.7).
 - [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/docs/languages.md): fields removed while

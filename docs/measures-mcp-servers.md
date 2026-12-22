@@ -13,22 +13,29 @@ python -m experiments.mcp_servers.replay         # results/mcp_servers/replay.js
 
 ## Where the data of an answer are
 
-| Form | Answers | Tokens | Share | What tracetrim 1.8 does |
-|---|---:|---:|---:|---|
-| JSON in the text | 19 | 221,206 | 54.0% | reads, learns, trims |
-| fields only in `structuredContent` | 4 | 18,344 | 4.5% | passes them whole; records only the text |
-| images beside the data | 3 | 96,870 | 23.7% | passes the whole answer as it is |
-| prose | 14 | 73,131 | 17.9% | passes it whole: no fields to trim |
+| Form | Answers | Tokens | Share | tracetrim 1.8 | 1.9 with `--structured` |
+|---|---:|---:|---:|---|---|
+| JSON in the text | 19 | 221,206 | 54.0% | reads, learns, trims | the same |
+| images beside the data | 3 | 96,870 | 23.7% | passes the answer whole | reads and trims the data in the text; images stay |
+| fields only in `structuredContent` | 4 | 18,344 | 4.5% | passes them whole | one answer read; the other three whole (below) |
+| prose | 14 | 73,131 | 17.9% | whole: no fields | the same |
 
 Until now the proxy had been tried on servers that write JSON in the text. In 7 answers of 40, 28.1% of the tokens,
-there are fields that it does not reach.
+there are fields that 1.8 does not reach.
+
+**Interfaces.** Five tools of two servers draw an interface from `structuredContent` (MCP Apps, apps in ChatGPT). A field
+removed there could break what the person sees, so that copy is never trimmed (since 1.8.2). The three answers with
+images are of this kind: `--structured` trims their text, which holds the same data. It saves in a host that gives the
+model the text; a host that gives it the structured copy too sends everything anyway. Which one a host does is seldom
+documented. Of the four answers with fields only in `structuredContent`, one belongs to an interface, and two tell the
+same data in prose in the text.
 
 ## What holds, and what does not
 
-The recorded answers were served again behind the real proxy in automatic mode, two runs to learn and one trimmed.
+The recorded answers were served again behind the real proxy in automatic mode, two runs to learn and one trimmed, without and with `--structured`.
 On every answer: the data arrive whole while learning; a trimmed answer holds only what the server sent; text and
 structured copy lose the same fields; `expand` gives back every hidden field; images arrive as sent. The slowest call,
-an answer of 107,559 tokens, took under 0.2 seconds in the proxy.
+an answer of 107,559 tokens, took about 0.2 seconds in the proxy.
 
 **A defect, fixed in 1.8.2: false alarms.** When the fields are only in `structuredContent`, tracetrim 1.8.1 recorded the text alone. If
 the agent then cited a price that is in the structured part, the report said that no tool output contains it. It

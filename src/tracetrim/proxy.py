@@ -41,13 +41,15 @@ from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, null
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import skill
+from . import results, skill
 from .about import VERSION
 from .skill import VERSION as SKILL_VERSION
 from .contract import ToolCall, ToolResult
 from .contract import FILTERED
-from .engine import EXPAND, MARK, MAX_GROUPS, MAX_ORIGINALS, TEXT_LABEL, Engine, Trimmer, expand_tool, requested_fields, split_notice  # noqa: F401  (Trimmer & co. lived here until 0.3.5)
+from .engine import EXPAND, MARK, MAX_GROUPS, MAX_ORIGINALS, NOTICE_KEY, TEXT_LABEL, Engine, Trimmer, expand_tool, requested_fields, split_notice  # noqa: F401  (Trimmer & co. lived here until 0.3.5)
+from .projection import dumps
 from .runtime import TEXT_PREVIEW, Policy
+from .usage import parse_output
 
 MAX_SSE_EVENT = 16 * 1024 * 1024
 SKILL_TTL_MS = 300_000       # how long a host may reuse the skill entry: it changes only when the proxy restarts
@@ -168,6 +170,9 @@ class Options:
     learning: str = "1.1"            # --auto: the learning rules (tracetrim.usage.LEARNING); "1.0" restores those of 1.0
     keep_positions: bool | None = None  # a list element left with no field keeps its place; None: as the config says (on)
     keep_fields: dict | None = None      # {tool: [field, ...]} never hidden (1.5, --keep-field), on top of the config's
+    # 1.9, off by default: also learn from and trim data that are not the JSON of the text (tracetrim.results).
+    structured: bool = False
+    keep_server_text: bool = True        # 1.9: a text the server writes for the model is not removed (--auto)
     keep_foreign_text: bool = False      # 1.8: keep the free-text fields written in another language than the answers (--auto)
     text_preview: int | None = None      # characters of hidden free text shown on the [trimmed] line; None: as the config says (40 when it says nothing), 0: off
 
@@ -487,7 +492,7 @@ def _server(o: Options):
     learner = (Learner(o.auto_dir, o.min_runs, idle_seconds=o.idle_seconds, adaptive=adaptive,
                        protect_ids=o.protect_ids, learning=o.learning, compact=o.compact is not False,
                        keep_positions=o.keep_positions is not False, keep_fields=o.keep_fields,
-                       keep_foreign_text=o.keep_foreign_text,
+                       keep_foreign_text=o.keep_foreign_text, keep_server_text=o.keep_server_text,
                        # With the option, a run left out of the report is relearned by the coordinator, in a thread.
                        relearn_at_start=not o.background_relearn)
                if o.auto_dir else None)
@@ -847,6 +852,39 @@ def _server(o: Options):
                 return await upstream_call(ctx, params, args, session, live)
         return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
 
+    def beside_the_text(call, r, content, structured, session, live, is_drawn):
+        """`--structured`: a result whose data are not the JSON of its text, recorded and trimmed where they are
+        (tracetrim.results). None: nothing of the kind, the result goes the usual way."""
+        texts = [c.text for c in content if getattr(c, "type", "") == "text"]
+        if len(texts) == len(content) and isinstance(parse_output("".join(texts)), (dict, list)):
+            return None                      # the text is the data: read as always
+        if engine.policy is not None and engine.policy.structural:
+            return None                      # another encoding of the output: there is no JSON to put back
+        found = results.read(texts, structured)
+        if found is None or (is_drawn and found.form == "sentence"):
+            return None                      # an interface reads the only copy there is
+        compact = engine.policy is None or engine.policy.compact
+        raw = dumps(found.data, compact)
+        said = "".join(texts) if found.form == "sentence" else None
+        if rec:
+            rec.write(json.dumps({"kind": "call", "tool": call.tool, "arguments": call.arguments, "output": raw,
+                                  **({"beside": said} if said else {})}, ensure_ascii=False) + "\n")
+            rec.flush()
+        obs = engine.observe(call, ToolResult(raw, beside=said))
+        if isolated:
+            isolated.remember(session, obs.call_id)
+        live.call(call.tool, raw, obs.text, obs.sizes)
+        if obs.exposure != FILTERED:
+            return r                         # whole, as the server sent it
+        body, about = split_notice(obs.text)
+        trimmed = json.loads(body)
+        line = obs.text[len(body):] if obs.text.startswith(body) else "\n" + dumps({NOTICE_KEY: about}, compact)
+        new = iter(found.write(texts, trimmed, line, compact))
+        blocks = [c.model_copy(update={"text": next(new)}) if getattr(c, "type", "") == "text" else c for c in content]
+        meta = getattr(r, "meta", None)
+        return types.CallToolResult(content=blocks, structuredContent=structured if is_drawn else trimmed,
+                                    **({"_meta": meta} if meta else {}))
+
     async def upstream_call(ctx, params, args, session, live):
         """A tool call to its upstream server: the result recorded, trimmed when the policy says so."""
         sessions = ctx.lifespan_context["sessions"]
@@ -864,6 +902,10 @@ def _server(o: Options):
         # goes back exactly as the server sent it: nothing to learn or trim.
         is_error = bool(getattr(r, "is_error", None) or getattr(r, "isError", None))
         structured = getattr(r, "structured_content", None)
+        if o.structured and not is_error:
+            res = beside_the_text(call, r, content, structured, session, live, (server, name) in drawn)
+            if res is not None:
+                return res
         if is_error or any(getattr(c, "type", "text") != "text" for c in content):
             # Passed back exactly as sent, and still recorded: errors are
             # what the report's error analysis is about.

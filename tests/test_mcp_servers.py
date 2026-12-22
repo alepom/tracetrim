@@ -38,6 +38,6 @@ def test_subset_and_quote():
 def test_the_results_name_no_commercial_service_and_hold_no_values():
     for f in (ROOT / "results/mcp_servers").glob("*.json"):
         d = json.loads(f.read_text())
-        rows = d["rows"] if isinstance(d, dict) else [c | {"kind": s["kind"]} for s in d for c in s["calls"]]
+        rows = d["rows"] if "rows" in d else [c | {"kind": s["kind"]} for m in d.values() for s in m for c in s["calls"]]
         assert all(x["tool"].startswith("tool ") for x in rows if x["kind"] == "commerce")
         assert "expand_reply" not in f.read_text() and "http" not in f.read_text()

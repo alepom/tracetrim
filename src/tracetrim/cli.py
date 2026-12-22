@@ -154,6 +154,9 @@ def cmd_report(a):
         complete = [t for t in traces if t.events and t.events[-1].kind == "message"]
         d["definitions"] = definitions.summarise(published, [{c.tool for c in t.calls} for t in complete],
                                                  measure.tokenizer(), rp.MIN_TRACES)
+    from . import measure as _measure
+    from . import results
+    d["unread"] = results.unread(traces, _measure.tokenizer())
     sugg = rp.suggestions(d)
     out = Path(a.output)
     if out.suffix.lower() == ".json":
@@ -162,6 +165,8 @@ def cmd_report(a):
     out.parent.mkdir(parents=True, exist_ok=True)
     cfg_path, proj_path = out.with_suffix(".config.json"), out.with_suffix(".projection.json")
     config, projection = rp.build_config(d, sugg, usages, proj_path.name)
+    d["server_texts"] = results.keep_server_texts(projection, traces)
+    sugg = rp.with_server_texts(sugg, d)
     # 1.8: free-text fields the config's projection removes while written in another language than the answers.
     from . import languages, measure
     trimmed = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"}
@@ -187,6 +192,22 @@ def cmd_report(a):
     print(f"{out}, {out.with_suffix('.json').name}, {cfg_path.name}, {proj_path.name}: "
           f"{d['totals']['traces']} traces, {d['totals']['calls']} calls, "
           f"{len(sugg)} suggestions ({auto} automatic)")
+
+
+def cmd_check(a):
+    from . import check, measure
+    from .traces import load
+    try:
+        wrapper = check.load_wrapper(a.wrapper)
+        r = check.check(wrapper, [load(p) for p in a.traces], measure.tokenizer())
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"tracetrim check: {e}") from None
+    if a.json:
+        print(json.dumps(r, indent=2, ensure_ascii=False))
+    else:
+        print(check.text(r))
+    if a.strict and r["runs_with_a_loss"]:
+        raise SystemExit(1)
 
 
 def cmd_proxy(a):
@@ -223,6 +244,10 @@ def cmd_proxy(a):
             raise SystemExit(f"tracetrim proxy: {a.config}: {e}") from None
     if a.keep_field and not (a.auto or a.config):
         raise SystemExit("--keep-field says what trimming must never hide: it needs --auto WORKDIR or --config")
+    if a.structured and a.structural:
+        raise SystemExit("--structured puts the trimmed data back as JSON: it does not go with --structural")
+    if a.no_keep_server_text and not a.auto:
+        raise SystemExit("--no-keep-server-text sets what learning keeps: it needs --auto WORKDIR")
     if a.keep_foreign_text and not a.auto:
         raise SystemExit("--keep-foreign-text decides what learning keeps: it needs --auto WORKDIR (with --config, the "
                          "config's \"keep_foreign_text\" decides)")
@@ -245,7 +270,8 @@ def cmd_proxy(a):
                 keep_positions=False if a.no_keep_positions else None,
                 text_preview=a.text_preview,
                 keep_fields={t: [f for tt, f in a.keep_field if tt == t] for t, _ in a.keep_field} or None,
-                keep_foreign_text=a.keep_foreign_text,
+                keep_foreign_text=a.keep_foreign_text, keep_server_text=not a.no_keep_server_text,
+                structured=a.structured,
                 breakdown=not a.no_breakdown, log_client=a.log_client, isolate_sessions=a.isolate_sessions,
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
                 promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
@@ -343,6 +369,7 @@ def cmd_promotions(a):
                     learner = Learner(work, config.get("auto", {}).get("min_runs", 5), adaptive=adaptive,
                                       protect_ids=config.get("auto", {}).get("protect_ids", "all"),
                                       learning=config.get("auto", {}).get("learning", "1.1"),
+                                      keep_server_text=config.get("auto", {}).get("keep_server_text") is not False,
                                       compact=config.get("compact", True) is not False,
                                       keep_positions=config.get("keep_positions", True) is not False,
                                       # As learned (REVISIONE-18, rilievo 1 and P1): the fields kept by hand and for their
@@ -541,6 +568,15 @@ def main(argv=None):
                         "default, the report names those fields either way)")
     s.set_defaults(func=cmd_report)
 
+    s = sub.add_parser("check", help="what a hand-written wrapper would remove, and what the agent would miss, on recorded runs",
+                       description=__import__("tracetrim.check", fromlist=["__doc__"]).__doc__,
+                       formatter_class=argparse.RawDescriptionHelpFormatter)
+    s.add_argument("wrapper", help='JSON: {"tools": {"TOOL": ["field to keep", ...]}}')
+    s.add_argument("traces", nargs="+", help="recorded runs (.jsonl, or a Playground export .py)")
+    s.add_argument("--json", action="store_true", help="print the result as JSON")
+    s.add_argument("--strict", action="store_true", help="exit with status 1 when a used field is lost (for a CI job)")
+    s.set_defaults(func=cmd_check)
+
     s = sub.add_parser("proxy", help="MCP proxy: upstream tools with trimmed outputs and expand")
     s.add_argument("--servers", metavar="FILE",
                    help="JSON with your mcpServers (as in Claude Desktop / Claude Code / Cursor): one proxy for all")
@@ -592,6 +628,13 @@ def main(argv=None):
                    help="keep the free-text fields that learning would remove while they are written in another "
                         "language than the agent's answers: a translated text does not look used (since 1.8; off by "
                         "default, the report names those fields either way). Needs --auto")
+    s.add_argument("--structured", action="store_true",
+                   help="also learn from and trim results whose data are not the JSON of their text: only in "
+                        "`structuredContent`, beside images, or inside a longer text (since 1.9; off by default, since "
+                        "it changes what the model receives; the report says when there are any)")
+    s.add_argument("--no-keep-server-text", action="store_true",
+                   help="let learning remove also the texts a server writes for the model, the same in every call "
+                        "(kept since 1.9). Needs --auto")
     s.add_argument("--no-breakdown", action="store_true",
                    help="do not count, call by call, what re-serialising saves apart from what removing fields "
                         "saves (the log's 'format' and 'fields', the report's section on where the saving comes from)")

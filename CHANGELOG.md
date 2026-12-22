@@ -4,6 +4,24 @@ Versions up to 0.3.5 were developed on 2026-11-04, together with the study descr
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
 later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
 
+## 1.9.0 (not released)
+
+What tracetrim does in front of real MCP servers: [docs/measures-mcp-servers.md](docs/measures-mcp-servers.md).
+
+- **`tracetrim proxy --structured`, off by default.** The proxy read one form of result only, a text that is JSON. With
+  the option it also learns from and trims data that are only in `structuredContent` ("Found 2 trips." and the trips
+  beside it), beside images, or inside a longer text. Images and words around the data stay as sent; `expand` works as
+  usual. When it is not sure (two copies that differ, the same data told in prose, a page in one field) the result
+  goes on whole. The copy an interface reads is never touched. Not with `--structural`.
+- **The report says what tracetrim does not read**: one suggestion per tool whose data are in those forms.
+- **`tracetrim check WRAPPER TRACES`**: what a wrapper written by hand, or by a model, would remove, and which fields the
+  recorded runs used and would miss. No model, no spend. It gives the numbers of the paper's Study 6
+  (`experiments/v19/wrapper_check.py`). [docs/check.md](docs/check.md).
+- **Changed behaviour: a text the server writes for the model is kept.** Some tools send instructions with the data, the
+  same long text at the top of every result. The agent never writes it again, so learning took it for unused and removed
+  it. It is now kept, and the report names it. `--no-keep-server-text`, `AutoTrim(keep_server_text=False)`: as before.
+  None of the study's agents has such a field: no result of the paper changes.
+
 ## 1.8.2 (not released)
 
 - **Fixed: a tool with an interface keeps its structured copy whole.** Tools of MCP Apps and of apps in ChatGPT draw an

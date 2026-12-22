@@ -1,0 +1,38 @@
+{
+ "C4": {
+  "study": {
+   "minified": 103366,
+   "after": 32573,
+   "calls_with_a_loss": 78
+  },
+  "check_study_detection": {
+   "minified": 103366,
+   "after": 32573,
+   "calls_with_a_loss": 78
+  },
+  "check_today": {
+   "minified": 103366,
+   "after": 32573,
+   "calls_with_a_loss": 81
+  },
+  "same": true
+ },
+ "C2": {
+  "study": {
+   "minified": 479838,
+   "after": 388583,
+   "calls_with_a_loss": 16
+  },
+  "check_study_detection": {
+   "minified": 479838,
+   "after": 388583,
+   "calls_with_a_loss": 16
+  },
+  "check_today": {
+   "minified": 479838,
+   "after": 388583,
+   "calls_with_a_loss": 18
+  },
+  "same": true
+ }
+}

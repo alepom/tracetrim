@@ -55,7 +55,7 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import costs, definitions, evidence, grounding, languages, store, turns
+from . import costs, definitions, evidence, grounding, languages, results, store, turns
 from .contract import FULL, FULL_CHEAPER, KINDS, Observation, ToolCall, ToolResult
 from .engine import EXPAND, Engine, expand_tool, for_notice, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
 from .evidence import Adaptive
@@ -179,7 +179,7 @@ class Learner:
                  adaptive: Adaptive | None = None, protect_ids: str = "all", learning: str = "1.1",
                  compact: bool = True, keep_positions: bool = True, durable_closes: bool = True,
                  relearn_at_start: bool = True, keep_fields: dict[str, list[str]] | None = None,
-                 keep_foreign_text: bool = False, prices: dict | None = None):
+                 keep_foreign_text: bool = False, prices: dict | None = None, keep_server_text: bool = True):
         """`idle_seconds`: the pause after which the integration closes a run
         by itself (the proxy does; a function-calling loop closes its own
         runs, and passes None). Only used to count runs that an answer closed
@@ -209,6 +209,9 @@ class Learner:
         if not isinstance(keep_foreign_text, bool):
             raise ValueError(f"keep_foreign_text is True or False, not {keep_foreign_text!r}")
         self.keep_foreign_text = keep_foreign_text
+        # 1.9, on by default: a text the server writes for the model, the same in every call, is not removed
+        # (tracetrim.results.server_texts); False restores the rules of 1.8.
+        self.keep_server_text = keep_server_text
         self.protect_ids = protect_mode(protect_ids)
         if self.protect_ids == "none":
             raise ValueError('protect_ids: "all" or "record" in automatic mode')
@@ -972,8 +975,12 @@ class Learner:
             called = [{c.tool for c in t.calls} for t in traces] if complete else []
             d["definitions"] = definitions.summarise(published, called, self.count, self.min_runs)
             d["definitions"]["unit"] = self._unit()
+        d["unread"] = results.unread(traces, self.count)
         sugg = rp.suggestions(d)
         config, projection = rp.build_config(d, sugg, usages, "report.projection.json", training=training)
+        if self.keep_server_text:
+            d["server_texts"] = results.keep_server_texts(projection, traces)
+            sugg = rp.with_server_texts(sugg, d)
         # What the engine serves, so that the config read back elsewhere (`proxy --config`, `tracetrim apply`)
         # serves the same; keep_positions only when off, so that a config at the defaults is the file of 1.1.3.
         config["compact"] = self.compact
@@ -1072,6 +1079,7 @@ class Learner:
                           # defaults are the same file; `tracetrim promotions` reads it back.
                           **({"protect_ids": self.protect_ids} if self.protect_ids != "all" else {}),
                           **({"learning": self.learning} if self.learning != "1.1" else {}),
+                          **({} if self.keep_server_text else {"keep_server_text": False}),
                           "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
         projection.save(self.dir / "report.projection.json")
@@ -1355,6 +1363,9 @@ class AutoTrim:
     the input price) lets the report give the share of the cost that goes to tool results, the most trimming can
     save, rather than the share of the input. It needs `usage` for every model response (tracetrim.costs). Since 1.7.
 
+    `keep_server_text=False` lets learning remove also a long text at the top of a result, the same in every call:
+    words of the tool for the model, kept since 1.9 (tracetrim.results.server_texts).
+
     `keep_foreign_text=True` keeps the free-text fields the policy would remove while they are written in another
     language than the agent's answers: an agent that translates a text writes it in other words, and usage detection
     cannot see that it used it (tracetrim.languages). Off by default: it changes what the model receives. Off, the
@@ -1366,10 +1377,11 @@ class AutoTrim:
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
                  keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None,
-                 keep_foreign_text: bool = False):
+                 keep_foreign_text: bool = False, keep_server_text: bool = True):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields,
-                                     keep_foreign_text=keep_foreign_text, prices=prices),
+                                     keep_foreign_text=keep_foreign_text, prices=prices,
+                                     keep_server_text=keep_server_text),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
                              text_preview=text_preview, keep_fields=keep_fields, notice=notice)

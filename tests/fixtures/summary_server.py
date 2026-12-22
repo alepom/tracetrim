@@ -8,16 +8,27 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 DATA = {"trips": [{"code": "TR-4410", "price": 5250, "ship": "Aurora"}, {"code": "TR-4411", "price": 6130, "ship": "Boreal"}]}
-NAMES = ("trips", "trips_photo", "trips_text", "trips_drawn")
+# `trips_embedded`: a preamble, then the data as a JSON string under another key, images between the captions, and an
+# interface; with NOTE, words of the server for the model. The form of a real server.
+NOTE = "Present the trips as a short list, with the price first. " * 5
+FULL = {"note": NOTE, "trips": [t | {"deck": "D" * 40, "terms": "no refund after boarding " * 6} for t in DATA["trips"]] * 4}
+NAMES = ("trips", "trips_photo", "trips_text", "trips_drawn", "trips_full", "trips_embedded")
 UI = {"ui": {"resourceUri": "ui://trips.html"}}      # an interface reads the results of this one
 
 
 async def list_tools(ctx, params):
     return types.ListToolsResult(tools=[types.Tool(name=n, description=n, inputSchema={"type": "object"},
-                                                   **({"_meta": UI} if n == "trips_drawn" else {})) for n in NAMES])
+                                                   **({"_meta": UI} if n in ("trips_drawn", "trips_embedded") else {})) for n in NAMES])
 
 
 async def call_tool(ctx, params):
+    if params.name == "trips_full":
+        return types.CallToolResult(content=[types.TextContent(type="text", text="Found 8 trips.")], structuredContent=FULL)
+    if params.name == "trips_embedded":
+        text = "READ THIS FIRST.\n" + json.dumps({"note": NOTE, "output": json.dumps(FULL["trips"], indent=1)}, indent=1)
+        photo = types.ImageContent(type="image", data="iVBORw0KGgo=", mimeType="image/png")
+        return types.CallToolResult(structuredContent=FULL, _meta={"trace_id": "x-1"}, content=[
+            types.TextContent(type="text", text=text), photo, types.TextContent(type="text", text="Aurora"), photo])
     text = json.dumps(DATA) if params.name in ("trips_text", "trips_drawn") else "Found 2 trips."
     content = [types.TextContent(type="text", text=text)]
     if params.name == "trips_photo":

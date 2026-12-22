@@ -572,6 +572,8 @@ LABELS: dict[str, dict] = {
 
 ACTIONS: dict[str, dict[str, str]] = {
     "es": {
+        "read_structured": "Prueba `tracetrim proxy --structured`, desactivada por defecto, y compara: tracetrim aprende de estos resultados y los recorta donde están los datos. La parte que lee una interfaz nunca se toca.",
+        "review_server_text": "Lee este texto una vez: es del servidor y llega a tu modelo tal cual. Para que el aprendizaje lo quite, `--no-keep-server-text`:",
         "trim": "La configuración generada aplica la proyección prudente a esta herramienta.",
         "expand": "La configuración generada activa `expand` para esta herramienta, así un campo oculto se puede recuperar.",
         "unescape": "La configuración generada reserializa cada salida JSON en UTF-8.",
@@ -592,6 +594,8 @@ ACTIONS: dict[str, dict[str, str]] = {
         "collect_traces": "Reúne más ejecuciones de la misma tarea y vuelve a generar el informe.",
     },
     "fr": {
+        "read_structured": "Essayez `tracetrim proxy --structured`, désactivée par défaut, et comparez : tracetrim apprend de ces résultats et les réduit là où sont les données. La partie lue par une interface n'est jamais touchée.",
+        "review_server_text": "Lisez ce texte une fois : il vient du serveur et arrive tel quel à votre modèle. Pour laisser l'apprentissage le retirer, `--no-keep-server-text` :",
         "trim": "La configuration générée applique la projection prudente à cet outil.",
         "expand": "La configuration générée active `expand` pour cet outil : un champ masqué peut être récupéré.",
         "unescape": "La configuration générée resérialise chaque sortie JSON en UTF-8.",
@@ -612,6 +616,8 @@ ACTIONS: dict[str, dict[str, str]] = {
         "collect_traces": "Rassemblez d'autres exécutions de la même tâche, puis générez à nouveau le rapport.",
     },
     "zh": {
+        "read_structured": "试用 `tracetrim proxy --structured`（默认关闭）并作比较：tracetrim 会从这些结果中学习，并在数据所在之处裁剪。界面读取的部分绝不改动。",
+        "review_server_text": "请阅读一次这段文本：它来自服务器，并原样到达您的模型。若要让学习将其删除，请使用 `--no-keep-server-text`：",
         "trim": "生成的配置对该工具应用谨慎投影。",
         "expand": "生成的配置为该工具开启 `expand`，被隐藏的字段可以取回。",
         "unescape": "生成的配置把每个 JSON 输出重新序列化为 UTF-8。",
@@ -728,6 +734,24 @@ def suggestion(rule: str, lang: str, v: dict) -> str:
                 f"而约 {p(v['earlier'])} 的调用在发出它的那一轮之前就已具备参数（估计值：仅限标识符）。tracetrim skill 的策略层级"
                 f"可能减少轮次：在一个这样工作的模型上，它把一个任务的轮次中位数从 17 降到 6（`docs/measures-v04.md`，E3）；"
                 f"在已经会合并调用的模型上则没有变化。")
+    if rule == "unread-data":
+        c = v["calls"]
+        return (f"{calls(c, lang)} a `{v['tool']}` {'envió' if c == 1 else 'enviaron'} los datos fuera del texto JSON que "
+                f"tracetrim lee: solo en `structuredContent`, junto a imágenes o dentro de un texto más largo "
+                f"({n(v['tokens'])} tokens de datos). Llegan enteros al modelo, y de ahí no se aprende nada." if es else
+                f"{calls(c, lang)} à `{v['tool']}` {'a' if c == 1 else 'ont'} envoyé les données hors du texte JSON que "
+                f"tracetrim lit : seulement dans `structuredContent`, à côté d'images ou dans un texte plus long "
+                f"({n(v['tokens'])} jetons de données). Elles arrivent entières au modèle, et rien n'en est appris." if fr else
+                f"对 `{v['tool']}` 的 {calls(c, lang)}把数据放在 tracetrim 读取的 JSON 文本之外：仅在 `structuredContent` 中、"
+                f"与图片放在一起，或嵌在更长的文本里（{n(v['tokens'])} 个数据令牌）。它们完整地到达模型，也无从学习。")
+    if rule == "server-text":
+        t, f = v["tool"], v["field"]
+        return (f"`{t}` envía en `{f}` un texto largo, igual en cada llamada: palabras del servidor para el modelo, no "
+                "datos. El agente nunca las reescribe, así que parecen inútiles; se mantienen." if es else
+                f"`{t}` envoie dans `{f}` un texte long, identique à chaque appel : des mots du serveur pour le modèle, pas "
+                "des données. L'agent ne les réécrit jamais, elles semblent donc inutiles ; elles sont conservées." if fr else
+                f"`{t}` 在 `{f}` 中发送一段较长的文本，每次调用都相同：这是服务器写给模型的话，而不是数据。代理从不重写它，"
+                "因此看起来没有用处；它会被保留。")
     if rule == "definitions":
         k, total, runs, shown = v["never"], v["offered"], v["runs"], v["shown"]
         if es:

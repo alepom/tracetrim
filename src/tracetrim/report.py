@@ -311,6 +311,15 @@ def suggestions(d: dict) -> list[dict]:
             "richiesta dell'utente, che tracetrim non vede; i valori non trovati anche in esecuzioni senza filtro qui "
             "non sono contati.")
 
+    for u in d.get("unread") or []:
+        add("unread-data", "saving", u["tool"], u,
+            f"{_calls(u['calls'], 'en')} to `{u['tool']}` sent {'its' if u['calls'] == 1 else 'their'} data outside the "
+            f"JSON text that tracetrim reads: only in `structuredContent`, beside images, or inside a longer text "
+            f"({_n(u['tokens'], 'en')} tokens of data). They reach the model whole, and nothing is learned from them.",
+            f"{_calls(u['calls'], 'it')} a `{u['tool']}` {'ha' if u['calls'] == 1 else 'hanno'} mandato i dati fuori dal "
+            f"testo JSON che tracetrim legge: solo in `structuredContent`, accanto a immagini, o dentro un testo più "
+            f"lungo ({_n(u['tokens'], 'it')} token di dati). Arrivano al modello interi, e da lì non si impara nulla.")
+
     defs = d.get("definitions")
     if defs and defs.get("suggest"):
         k, n, runs = len(defs["never_called"]), defs["offered"], defs["runs"]
@@ -338,6 +347,22 @@ def suggestions(d: dict) -> list[dict]:
         x["action"] = _action(x, d)
     order = {"warning": 0, "risk": 1, "saving": 2, "quick-win": 3, "review": 4, "limit": 5}
     return sorted(out, key=lambda s: order[s["level"]])
+
+
+def with_server_texts(sugg: list[dict], d: dict) -> list[dict]:
+    """The suggestions plus one per text of a server that learning would have removed and that is kept (1.9): known
+    only once the projection is built."""
+    out = list(sugg)
+    for x in d.get("server_texts") or []:
+        v = {"tool": x["tool"], "field": x["field"]}
+        out.append({"rule": "server-text", "level": "review", "tool": x["tool"],
+                    "en": f"`{x['tool']}` sends a long text in `{x['field']}`, the same in every call: words of the server for "
+                          "the model, not data. The agent never writes them again, so they look unused; they are kept.",
+                    "it": f"`{x['tool']}` manda in `{x['field']}` un testo lungo, uguale in ogni chiamata: parole del server "
+                          "per il modello, non dati. L'agente non le riscrive mai, quindi sembrano inutili; vengono tenute.",
+                    **{lang: i18n.suggestion("server-text", lang, v) for lang in i18n.EXTRA},
+                    "action": {"kind": "manual", "type": "review_server_text", "tool": x["tool"], "fields": [x["field"]]}})
+    return out
 
 
 def _action(s: dict, d: dict) -> dict:
@@ -373,6 +398,9 @@ def _action(s: dict, d: dict) -> dict:
         runs = [r for r in d["grounding"]["runs"] if r.get("suspect")]
         return {"kind": "manual", "type": "check_values",
                 "runs": [f"{r['run']}: {', '.join(r['suspect'])}" for r in runs[:DEFINITIONS_LIST_MAX]]}
+    if s["rule"] == "unread-data":
+        # Manual, always: the option changes what the model receives (off by default since 1.9).
+        return {"kind": "manual", "type": "read_structured", "tool": tool}
     if s["rule"] == "strategy":
         # Manual, always: the strategy is instructions for the model, and whether
         # to give them is the choice of who writes the agent's prompts.
@@ -401,6 +429,10 @@ ACTION_TEXT = {
                      "Tool mai chiamati, con i token della loro definizione. Disattiva nell'host quelli che a questo agente non servono; tracetrim non lo fa:"),
     "check_values": ("Read these answers against the tool outputs of their run. If a value was made up, stop trimming the tool it should have come from (remove it from the config) or keep that field: tracetrim does not change anything by itself:",
                      "Rileggi queste risposte confrontandole con gli output dei tool della loro esecuzione. Se un valore è inventato, smetti di filtrare il tool da cui sarebbe dovuto arrivare (toglilo dalla configurazione) o tieni quel campo: tracetrim non cambia nulla da solo:"),
+    "read_structured": ("Try `tracetrim proxy --structured`, off by default, and compare: tracetrim then learns from these results and trims them where the data are. The part an interface reads is never touched.",
+                        "Prova `tracetrim proxy --structured`, spenta di default, e confronta: tracetrim impara da questi risultati e li taglia dove stanno i dati. La parte letta da un'interfaccia non viene mai toccata."),
+    "review_server_text": ("Read this text once: it is the server's, and it reaches your model as it is. To let learning remove it, `--no-keep-server-text`:",
+                           "Leggi una volta questo testo: è del server, e arriva al tuo modello così com'è. Per lasciare che l'apprendimento lo tolga, `--no-keep-server-text`:"),
     "collect_traces": ("Collect more runs of the same task, then generate the report again.",
                        "Raccogli altre esecuzioni dello stesso compito, poi rigenera il report."),
 }

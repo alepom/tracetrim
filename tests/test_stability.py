@@ -137,6 +137,7 @@ def test_the_python_api_keeps_its_names():
 # -- command line --------------------------------------------------------------------
 
 COMMANDS = {
+    "check": ["--json", "--strict"],
     "compare": ["--a", "--b", "--json", "--html"],
     "learn": [], "apply": [], "measure": [], "report": ["--tools", "--keep-foreign-text"], "promotions": ["--revert"], "skill": ["--strategy"],
     "init": ["--host", "--file", "--scope", "--workdir", "--name", "--exclude", "--http", "--write", "--force", "--undo", "--no-check"],

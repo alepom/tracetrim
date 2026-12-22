@@ -32,8 +32,8 @@ were measured off by default and ship on, with `text_preview=0`.
 
 ## Command line
 
-**Stable**: the commands `learn`, `apply`, `measure`, `report`, `proxy`, `promotions`, `skill` and
-`init`, with the options their `--help` lists, and their meaning. New options may be added.
+**Stable**: the commands `learn`, `apply`, `measure`, `report`, `proxy`, `promotions`, `skill`, `init` and, since 1.9,
+`check`, with the options their `--help` lists, and their meaning. New options may be added.
 
 **Not stable**: the log lines on standard error, the layout of `report.html`, and the wording of the
 report's suggestions. They are written for people, and they improve. The lines of `--log-client` are

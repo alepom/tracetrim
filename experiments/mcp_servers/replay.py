@@ -1,6 +1,6 @@
 """tracetrim's proxy in front of recorded answers of real MCP servers: does it handle them? (no model, no spend)
 
-  python -m experiments.mcp_servers.replay             # results/mcp_servers/replay.json
+  python -m experiments.mcp_servers.replay             # results/mcp_servers/replay.json, with and without --structured
 
 Why: until 1.8 the proxy had been tried on servers that return JSON as text. Real servers also return prose, several
 blocks, images beside the data, and data only in `structuredContent`. Each recorded server is served again by
@@ -35,6 +35,7 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 
 from experiments.paths import ROOT
 from tracetrim.grounding import attributable
+from tracetrim.results import _embedded, _open
 from tracetrim.usage import leaves
 
 RAW = ROOT / "out/mcp_servers"
@@ -69,6 +70,22 @@ def flat(v) -> dict[str, list]:
 
 def text_of(r) -> str:
     return "".join(b.get("text", "") for b in r["content"] if b["type"] == "text")
+
+
+def copies(r) -> list:
+    """The data an answer holds, wherever they are: the JSON of its text, or the one inside it with its strings of
+    JSON opened, and the structured copy."""
+    out, whole = [], as_json(text_of(r))
+    if whole is not None:
+        out.append(whole)
+    else:
+        for b in r["content"]:
+            at = _embedded(b["text"].split("\n[trimmed] ")[0]) if b["type"] == "text" else None
+            if at:
+                v = at[2]
+                out.append({k: (o if (o := _open(x)) is not None else x) for k, x in v.items()} if isinstance(v, dict) else v)
+                break
+    return out + ([r["structuredContent"]] if "structuredContent" in r else [])
 
 
 def data_of(r):
@@ -107,14 +124,15 @@ def dump(x) -> dict:
     return x.model_dump(mode="json", by_alias=True, exclude_none=True)
 
 
-async def one(path: Path, gate) -> dict:
+async def one(path: Path, gate, structured: bool) -> dict:
     rec = json.loads(path.read_text())
     calls = [c for c in rec["calls"] if "result" in c]
     work = Path(tempfile.mkdtemp(prefix=f"tt-{path.stem}-"))
     up = f"{sys.executable} -W ignore {ROOT / 'experiments/mcp_servers/recorded_server.py'} {path}"
     params = StdioServerParameters(command=sys.executable, cwd=str(ROOT), env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
                                    args=["-W", "ignore", "-m", "tracetrim.cli", "proxy", "--upstream-cmd", up, "--quiet",
-                                         "--auto", str(work), "--min-runs", "2"])
+                                         "--auto", str(work), "--min-runs", "2",
+                                         *(["--structured"] if structured else [])])
     answer, _ = quote([c["result"] for c in calls])
     out = {"server": rec["server"], "kind": rec["kind"], "calls": []}
     slowest = 0.0
@@ -159,12 +177,19 @@ async def judge(s, call, learned, got) -> dict:
         (as_json(text_of(learned)) == as_json(text_of(sent)) if x["text_is_json"] else text_of(learned) == text_of(sent))
     x["blocks_kept"] = [b for b in got["content"] if b["type"] != "text"] == [b for b in sent["content"] if b["type"] != "text"]
     if m:
-        x["subset"] = got_json is not None and subset(got_json, as_json(text_of(sent))) and \
-            (st_got is None or subset(st_got, st_sent))
-        x["copies_agree"] = st_sent is None or st_got is not None and as_json(text_of(sent)) == st_sent and \
+        a, b = copies(got), copies(sent)
+        x["subset"] = len(a) == len(b) and all(subset(g, s) for g, s in zip(a, b))
+        # Tokens of the text of the answer, where a host that shows the model the text saves.
+        x["text_tokens_after"] = tokens(text)
+        x["copies_agree"] = as_json(text_of(sent)) is None or st_sent is None or st_got is not None and as_json(text_of(sent)) == st_sent and \
             set(flat(got_json)) == set(flat(st_got)) or as_json(text_of(sent)) != st_sent
-        full = flat(as_json(text_of(sent)))
-        hidden = sorted(p for p in full if len(full[p]) > len(flat(got_json).get(p, [])))
+        # In a text that embeds the data the names may differ: the structured copy has those of `expand`.
+        base = as_json(text_of(sent)) if as_json(text_of(sent)) is not None else st_sent
+        left = got_json if as_json(text_of(sent)) is not None else st_got
+        full = flat(base)
+        if left == base:                     # an interface reads it, so it came whole: the copy in the text says
+            left = {k: v for k, v in zip(base, a[0].values())} if isinstance(a[0], dict) and len(a[0]) == len(base) else a[0]
+        hidden = sorted(p for p in full if len(full[p]) > len(flat(left).get(p, [])))
         back = text_of(dump(await s.call_tool("expand", {"call_id": m[1], "fields": hidden})))
         parsed = as_json(back)
         x["hidden_fields"] = len(hidden)
@@ -174,9 +199,10 @@ async def judge(s, call, learned, got) -> dict:
     return x
 
 
-async def run_all(paths) -> list[dict]:
-    gate = asyncio.Semaphore(4)
-    return await asyncio.gather(*(one(p, gate) for p in paths))
+async def run_all(paths) -> dict:
+    gate = asyncio.Semaphore(8)
+    got = await asyncio.gather(*(one(p, gate, s) for s in (False, True) for p in paths))
+    return {"default": got[:len(paths)], "structured": got[len(paths):]}
 
 
 def main(argv=None):
@@ -190,13 +216,18 @@ def main(argv=None):
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n")
     tests = ("whole_while_learning", "blocks_kept", "subset", "copies_agree", "expand_gives_back")
-    print(f"{'server':12} {'calls':>5} {'readable':>8} {'trimmed':>7} {'failed checks':32} {'false alarms':>12} {'slowest':>8}")
-    for r in res:
+    for mode, servers in res.items():
+        print(f"\n{mode}\n{'server':12} {'calls':>5} {'trimmed':>7} {'failed checks':32} {'false alarms':>12} {'slowest':>8}")
+        table(servers, tests)
+    print(f"written {a.out}")
+
+
+def table(servers, tests):
+    for r in servers:
         bad = [f"{t}:{n}" for t in tests if (n := sum(1 for c in r["calls"] if c.get(t) is False))]
-        print(f"{r['server']:12} {len(r['calls']):>5} {sum(c['readable'] for c in r['calls']):>8} "
+        print(f"{r['server']:12} {len(r['calls']):>5} "
               f"{sum(c['trimmed'] for c in r['calls']):>7} {', '.join(bad) or '-':32} "
               f"{r['false_alarms']:>5} of {r['values_checked']:<4} {r['slowest_call_seconds']:>7.2f}s")
-    print(f"written {a.out}")
 
 
 if __name__ == "__main__":
