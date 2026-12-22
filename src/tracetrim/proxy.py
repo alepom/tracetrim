@@ -232,7 +232,7 @@ def structured_apart(text: str, structured):
     try:
         if json.loads(text) == structured:
             return None
-    except ValueError:
+    except (ValueError, RecursionError):
         pass
     # A copy that only wraps the text ({"result": the text}) adds nothing.
     if isinstance(structured, dict) and len(structured) == 1 and next(iter(structured.values())) == text:
@@ -240,12 +240,12 @@ def structured_apart(text: str, structured):
     return structured
 
 
-def kept_aside(content, text: str, apart, is_drawn: bool) -> str | None:
+def kept_aside(content, text: str, apart, is_drawn: bool, only_copy: bool = False) -> str | None:
     """What keeps the data of a result from being read or trimmed (contract.ToolResult.aside)."""
     kinds = {getattr(c, "type", "text") for c in content}
     if "resource" in kinds:
         return "resource"                    # a file in the result: it may hold the data again
-    if is_drawn and apart is not None:
+    if is_drawn and (apart is not None or only_copy):
         return "interface"
     return "image" if kinds - {"text"} and isinstance(parse_output(text), (dict, list)) else None
 
@@ -873,6 +873,8 @@ def _server(o: Options):
             return None                      # another encoding of the output: there is no JSON to put back
         if any(getattr(c, "type", "") == "resource" for c in content):
             return None                      # a file in the result may hold the data again
+        if is_drawn and structured is None:
+            return None                      # an interface reads the text: the only copy there is
         found = results.read(texts, structured)
         if found is None or (is_drawn and found.form == "sentence"):
             return None                      # an interface reads the only copy there is
@@ -919,7 +921,9 @@ def _server(o: Options):
             res = beside_the_text(call, r, content, structured, session, live, (server, name) in drawn)
             if res is not None:
                 return res
-        if is_error or any(getattr(c, "type", "text") != "text" for c in content):
+        # A tool with an interface and no structured copy: the interface reads the text, so it goes whole too (1.9).
+        only_copy = (server, name) in drawn and structured is None
+        if is_error or only_copy or any(getattr(c, "type", "text") != "text" for c in content):
             # Passed back exactly as sent, and still recorded: errors are
             # what the report's error analysis is about.
             text_part = "".join(getattr(c, "text", "") or "" for c in content if getattr(c, "type", "") == "text")
@@ -928,7 +932,7 @@ def _server(o: Options):
             if is_error and not note.lower().startswith("error"):
                 note = "Error: " + note
             apart = structured_apart(text_part, structured)
-            aside = None if is_error else kept_aside(content, text_part, apart, (server, name) in drawn)
+            aside = None if is_error else kept_aside(content, text_part, apart, (server, name) in drawn, only_copy)
             if rec:
                 rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": note,
                                       **({} if apart is None else {"beside": apart}),

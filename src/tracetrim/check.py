@@ -47,12 +47,15 @@ def load_wrapper(path: str | Path) -> dict[str, list[str]]:
     return tools
 
 
-def _forms(payload, comma_grouping: bool = True) -> set:
-    """Every form in which a value can be read in an output: the words of its texts, its numbers."""
+def _forms(payload, comma_grouping: bool = True, normalize: bool = True) -> set:
+    """Every form in which a value can be read in an output: the words of its texts, its numbers and, with
+    `normalize`, a date or a link in the forms an agent rewrites it in."""
     out: set = set()
     for _, v in leaves(payload):
         if isinstance(v, str):
             out |= ngrams(words(v))
+            if normalize:
+                out.update(transformed_keys(v))
         out.update(keys_of(v, comma_grouping))
     return out
 
@@ -63,8 +66,8 @@ def _bare(form: tuple[str, ...]) -> str:
 
 
 def _short(form: tuple[str, ...]) -> tuple[str, ...]:
-    """The same amount as JSON writes the number: 4821.50 -> 4821.5."""
-    return (re.sub(r"([.,]\d)0$", r"\1", form[0]),) if len(form) == 1 else form
+    """The same amount as JSON writes the number: 4821.50 -> 4821.5, 4821.00 -> 4821."""
+    return (re.sub(r"([.,][1-9])0$|[.,]00$", r"\1", form[0]),) if len(form) == 1 else form
 
 
 def check(wrapper: dict[str, list[str]], traces, count, *, normalize: bool = True, comma_grouping: bool = True) -> dict:
@@ -108,7 +111,7 @@ def check(wrapper: dict[str, list[str]], traces, count, *, normalize: bool = Tru
             t["minified"] += count(whole)
             t["after"] += count(left)
             kept_payload = parse_output(left)
-            kept = _forms(kept_payload, comma_grouping) if isinstance(kept_payload, (dict, list)) else set()
+            kept = _forms(kept_payload, comma_grouping, normalize) if isinstance(kept_payload, (dict, list)) else set()
             readable.append(kept)
             gone = {}
             for path, value in leaves(c.payload):

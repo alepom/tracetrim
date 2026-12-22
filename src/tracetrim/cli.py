@@ -71,10 +71,9 @@ def cmd_learn(a):
     traces, usages = _read(a.traces, a.v01, a.learning)
     p = learn(usages, a.mode, a.source, a.unseen, protect_ids=_protect(a))
     if not (a.no_keep_server_text or a.v01 or a.learning == "1.0"):
-        from . import measure, results
-        for x in results.keep_server_texts(p, traces, measure.tokenizer()):
-            print(f"kept: {x['tool']} {x['field']}, a text of the server ({x['tokens']} tokens in these runs; "
-                  "--no-keep-server-text removes it)")
+        from . import results
+        for x in results.keep_server_texts(p, traces, len):          # no tokenizer: learning needs none
+            print(f"kept: {x['tool']} {x['field']}, a text of the server (--no-keep-server-text removes it)")
     p.save(a.output)
     fields = sum(len(v) for v in p.keep.values())
     print(f"{a.output}: {len(p.keep)} tools, {fields} fields kept ({a.mode}, source={a.source})")

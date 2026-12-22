@@ -77,7 +77,9 @@ def test_the_form_the_agent_wrote_is_no_loss(tmp_path, capsys):
     q = runs_of(tmp_path, "b", call("t", {"amount_cents": 482150, "n": 1}), {"kind": "message", "text": "It costs 4,821.50 euros."})
     n = runs_of(tmp_path, "c", call("t", {"amount_cents": 482150, "eur": 4821.5}), {"kind": "message", "text": "It costs 4,821.50 euros."})
     w = str(wrapper(tmp_path, {"t": ["eur", "n"]}))
-    main(["check", w, p, n, "--strict"])
+    r = runs_of(tmp_path, "d", call("t", {"amount_cents": 482100, "eur": 4821}), {"kind": "message", "text": "It costs 4,821.00 euros."})
+    day = runs_of(tmp_path, "e", call("t", {"created": 1772582400, "eur": "2026-03-04"}), {"kind": "message", "text": "Paid on 4 March 2026."})
+    main(["check", w, p, n, r, day, "--strict"])
     with pytest.raises(SystemExit):
         main(["check", w, q, "--strict"])
 

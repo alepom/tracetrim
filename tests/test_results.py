@@ -77,6 +77,7 @@ def test_unread_counts_what_the_option_would_read():
     side = json.dumps(FULL)
     assert unread([trace("Found 8 trips.", beside=side, aside="interface")], len) == []      # its only copy stays whole
     assert unread([trace("", beside=side), trace("Error: no", beside=side)], len) == []
+    assert unread([trace("[non-text content: image]", beside=side)], len) == []     # no text: nowhere to say it was cut
     assert unread([trace(side, aside="image")], len)[0]["calls"] == 1 and unread([trace(side, aside="resource")], len) == []
 
 
@@ -96,12 +97,15 @@ def test_two_equal_lists_keep_their_names():
 def test_a_long_text_around_the_data_may_tell_them_again():
     text = json.dumps(DATA) + "\n" + "TR-4410 Aurora 5250. " * 20
     assert read([text], DATA) is None
+    assert read([json.dumps(DATA), "a caption"], None) and read([json.dumps(DATA), "TR-4410 Aurora 5250. " * 20], None) is None
 
 
 def test_hostile_texts_are_left_alone_and_quickly():
     deep = "[" * 200_000
     assert read([deep], DATA) is None and read(["x " + deep], FULL) is None and server_texts([trace(deep, deep)]) == {}
     assert unread([trace(deep, beside=json.dumps(FULL))], len) == []
+    from tracetrim.proxy import structured_apart
+    assert structured_apart(deep, DATA) == DATA
     import time
     text = '{"a": ' * 15 + "[" + "1," * 1_500_000                 # 3 MB, never closed
     start = time.perf_counter()
@@ -183,6 +187,39 @@ def test_json_beside_an_image_without_a_structured_copy(tmp_path):
     last = runs("trips_json_photo", "--structured", "--auto", str(tmp_path / "on"), "--min-runs", "2")[4]
     assert [c.type for c in last.content] == ["text", "image"] and last.structured_content is None
     assert "[trimmed] call_id=" in last.content[0].text and "terms" not in last.content[0].text.split("\n[trimmed]")[0] and "5250" in last.content[0].text
+
+
+@pytest.mark.parametrize("option", [[], ["--structured"]])
+def test_the_only_copy_an_interface_reads_stays_whole(tmp_path, option):
+    out = runs("trips_drawn_only", *option, "--auto", str(tmp_path), "--min-runs", "2")
+    assert json.loads(out[4].content[0].text) == FULL | {"asked": "east"}
+    assert load(tmp_path / "traces/run-0001.jsonl").calls[0].aside == "interface"
+
+
+def test_learning_needs_no_tokenizer_and_the_rules_of_1_0_keep_no_text(tmp_path, monkeypatch, capsys):
+    from tracetrim import measure
+    from tracetrim.auto import AutoTrim
+    from tracetrim.cli import main
+
+    def absent():
+        raise SystemExit("no tokenizer")
+    p = tmp_path / "r.jsonl"
+    p.write_text("\n".join(json.dumps(e) for e in [
+        {"kind": "call", "tool": "t", "arguments": {"q": q}, "output": json.dumps({"note": NOTE, "rows": [{"code": f"TR-{q}"}]})}
+        for q in (4410, 4411)] + [{"kind": "message", "text": "It is TR-4410, then TR-4411."}]) + "\n")
+    monkeypatch.setattr(measure, "tokenizer", absent)
+    main(["learn", str(p), "-o", str(tmp_path / "p.json")])
+    assert "note" in Projection.load(tmp_path / "p.json").keep["t"] and "a text of the server" in capsys.readouterr().out
+    monkeypatch.undo()
+    for rules, kept in (("1.1", True), ("1.0", False)):
+        main(["learn", str(p), "-o", str(tmp_path / "p.json"), "--learning", rules])
+        assert ("note" in Projection.load(tmp_path / "p.json").keep["t"]) is kept
+        trim = AutoTrim(tmp_path / rules, 2, learning=rules)
+        for a, b in ((4410, 4411), (4412, 4413)):
+            for q in (a, b):
+                trim.output("t", {"q": q}, json.dumps({"note": NOTE, "rows": [{"code": f"TR-{q}"}]}))
+            trim.done(f"It is TR-{a}, then TR-{b}.")
+        assert ("note" in Projection.load(tmp_path / rules / "report.projection.json").keep["t"]) is kept
 
 
 def test_an_interface_with_a_sentence_gets_no_advice(tmp_path):

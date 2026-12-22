@@ -133,6 +133,8 @@ def _whole(texts: list[str]) -> Reading | None:
     n, data = found[0]
     if is_page(data) or not _containers(data):
         return None
+    if sum(map(len, texts)) - len(texts[n]) > SENTENCE_SHARE * len(dumps(data, True)):
+        return None                                  # as in `read`: so many words may tell the data again
     return Reading("embedded", data, n, (0, len(texts[n])), data, True)
 
 
@@ -161,11 +163,11 @@ def read(texts: list[str], structured) -> Reading | None:
 def unread(traces, count) -> list[dict]:
     """Per tool, the recorded calls whose fields the proxy passed on without reading them, heaviest first: what
     `--structured` would learn from and trim. `beside` of the trace holds a structured copy, `aside` what keeps a result
-    whole: with "image", JSON beside images; with "interface", a sentence alone cannot be trimmed; "resource", never."""
+    whole: with "image", JSON beside images; with "interface", only a copy in the text can be trimmed; "resource", never."""
     found: dict[str, list[int]] = {}
     for t in traces:
         for e in t.calls:
-            if e.output[:5].lower() == "error" or e.aside == "resource":
+            if e.output[:5].lower() == "error" or e.output.startswith("[non-text content") or e.aside == "resource":
                 continue
             data = parse_output(e.beside) if e.beside else None
             found_in = (read([e.output], data) if isinstance(data, (dict, list)) else

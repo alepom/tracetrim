@@ -986,7 +986,7 @@ class Learner:
             pass
         sugg = rp.suggestions(d)
         config, projection = rp.build_config(d, sugg, usages, "report.projection.json", training=training)
-        if self.keep_server_text:
+        if self.keep_server_text and self.learning != "1.0":
             d["server_texts"] = results.keep_server_texts(projection, traces, self.count)
             sugg = rp.with_server_texts(sugg, d)
         # What the engine serves, so that the config read back elsewhere (`proxy --config`, `tracetrim apply`)
