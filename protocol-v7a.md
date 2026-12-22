@@ -1,6 +1,6 @@
 # Protocol v7a · Does the share of tool results predict whether trimming pays?
 
-**DRAFT of 22 December 2026: not approved, not frozen. No run is made before the author approves it.**
+**Approved by the author and frozen on 22 December 2026, before any run (`protocol-v7a.lock`).**
 
 ## Why
 
@@ -64,4 +64,4 @@ that fails twice for infrastructure is missing; above 10% of the slots, the anal
 
 ## Deviations
 
-None: not frozen.
+None at the freeze; any later one is written in the report of the campaign, not here.
