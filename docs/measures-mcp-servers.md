@@ -1,0 +1,51 @@
+# tracetrim in front of real MCP servers
+
+Recorded on 22 December 2026 from twelve public remote MCP servers that answer with no account: 40 read-only calls,
+409,551 tokens. No model was called. Servers and calls were chosen before any answer was read
+(`experiments/mcp_servers/calls.json`); three commercial services are not named, because their terms have not been
+checked. The answers stay in `out/` (git-ignored): only counts and field names are here.
+
+```bash
+python -m experiments.mcp_servers.collect        # records the answers, once
+python -m experiments.mcp_servers.composition    # results/mcp_servers/composition.json
+python -m experiments.mcp_servers.replay         # results/mcp_servers/replay.json
+```
+
+## Where the data of an answer are
+
+| Form | Answers | Tokens | Share | What tracetrim 1.8 does |
+|---|---:|---:|---:|---|
+| JSON in the text | 19 | 221,206 | 54.0% | reads, learns, trims |
+| fields only in `structuredContent` | 4 | 18,344 | 4.5% | passes them whole; records only the text |
+| images beside the data | 3 | 96,870 | 23.7% | passes the whole answer as it is |
+| prose | 14 | 73,131 | 17.9% | passes it whole: no fields to trim |
+
+Until now the proxy had been tried on servers that write JSON in the text. In 7 answers of 40, 28.1% of the tokens,
+there are fields that it does not reach.
+
+## What holds, and what does not
+
+The recorded answers were served again behind the real proxy in automatic mode, two runs to learn and one trimmed.
+On every answer: the data arrive whole while learning; a trimmed answer holds only what the server sent; text and
+structured copy lose the same fields; `expand` gives back every hidden field; images arrive as sent. The slowest call,
+an answer of 107,559 tokens, took under 0.2 seconds in the proxy.
+
+**A defect: false alarms.** When the fields are only in `structuredContent`, tracetrim records the text alone. If the
+agent then cites a price that is in the structured part, the report says that no tool output contains it. It happened
+for all the numbers and codes cited from two servers (4 of 4 and 6 of 6).
+
+## What the answers are made of
+
+JSON texts written compactly weigh 15.3% less, with nothing removed. Thirteen answers carry the same data twice, as
+text and as `structuredContent`; whether the model pays for both depends on the host.
+
+In the heaviest answers one field takes most of the weight: the list of authors, 97% of the values in an answer on five
+scientific articles; the offers of each hotel, 79% to 81% in three answers.
+
+This describes answers, not waste. Without an agent and a task, no field can be called useless.
+
+## Limits
+
+Few calls per server, chosen by hand, on one day: these shares describe these 40 answers, not MCP servers in general.
+One of the five articles has a very long list of authors. The answers that close the replayed runs are made by a script:
+they test the handling, and say nothing about which fields an agent uses.

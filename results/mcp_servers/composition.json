@@ -1,0 +1,700 @@
+{
+ "answers": 40,
+ "servers": 12,
+ "tokens": 409551,
+ "by_form": {
+  "prose": {
+   "answers": 14,
+   "tokens": 73131
+  },
+  "json": {
+   "answers": 19,
+   "tokens": 221206
+  },
+  "structured only": {
+   "answers": 4,
+   "tokens": 18344
+  },
+  "with images": {
+   "answers": 3,
+   "tokens": 96870
+  }
+ },
+ "json_text_tokens": 221206,
+ "json_minified_tokens": 187447,
+ "answers_with_the_same_data_twice": 13,
+ "rows": [
+  {
+   "server": "code-search",
+   "kind": "code",
+   "tool": "searchGitHub",
+   "form": "prose",
+   "tokens": 3150,
+   "text_tokens": 3150,
+   "same_data_twice": false
+  },
+  {
+   "server": "code-search",
+   "kind": "code",
+   "tool": "searchGitHub",
+   "form": "prose",
+   "tokens": 2246,
+   "text_tokens": 2246,
+   "same_data_twice": false
+  },
+  {
+   "server": "code-search",
+   "kind": "code",
+   "tool": "searchGitHub",
+   "form": "prose",
+   "tokens": 1823,
+   "text_tokens": 1823,
+   "same_data_twice": false
+  },
+  {
+   "server": "docs-a",
+   "kind": "documentation",
+   "tool": "microsoft_docs_search",
+   "form": "json",
+   "tokens": 4590,
+   "text_tokens": 4590,
+   "same_data_twice": true,
+   "minified_tokens": 4277,
+   "kinds": {
+    "names and structure": 69,
+    "values": 95,
+    "long text": 3894,
+    "addresses": 219,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "results[].content",
+    "share_of_values": 0.9253802281368821
+   }
+  },
+  {
+   "server": "docs-a",
+   "kind": "documentation",
+   "tool": "microsoft_code_sample_search",
+   "form": "json",
+   "tokens": 2541,
+   "text_tokens": 2541,
+   "same_data_twice": true,
+   "minified_tokens": 2292,
+   "kinds": {
+    "names and structure": 81,
+    "values": 106,
+    "long text": 1852,
+    "addresses": 253,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "results[].codeSnippet",
+    "share_of_values": 0.6426956128448665
+   }
+  },
+  {
+   "server": "docs-a",
+   "kind": "documentation",
+   "tool": "microsoft_docs_fetch",
+   "form": "prose",
+   "tokens": 6660,
+   "text_tokens": 6660,
+   "same_data_twice": false
+  },
+  {
+   "server": "docs-b",
+   "kind": "documentation",
+   "tool": "aws___search_documentation",
+   "form": "json",
+   "tokens": 2355,
+   "text_tokens": 2355,
+   "same_data_twice": false,
+   "minified_tokens": 2355,
+   "kinds": {
+    "names and structure": 80,
+    "values": 75,
+    "long text": 2005,
+    "addresses": 195,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "content.result[].context",
+    "share_of_values": 0.8813186813186813
+   }
+  },
+  {
+   "server": "docs-b",
+   "kind": "documentation",
+   "tool": "aws___list_regions",
+   "form": "json",
+   "tokens": 745,
+   "text_tokens": 745,
+   "same_data_twice": false,
+   "minified_tokens": 745,
+   "kinds": {
+    "names and structure": 236,
+    "values": 509,
+    "long text": 0,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "content.result[].region_id",
+    "share_of_values": 0.5127701375245579
+   }
+  },
+  {
+   "server": "docs-b",
+   "kind": "documentation",
+   "tool": "aws___get_regional_availability",
+   "form": "json",
+   "tokens": 4419,
+   "text_tokens": 4419,
+   "same_data_twice": false,
+   "minified_tokens": 4419,
+   "kinds": {
+    "names and structure": 2687,
+    "values": 1341,
+    "long text": 390,
+    "addresses": 0,
+    "null or empty": 1
+   },
+   "heaviest": {
+    "field": "content.result",
+    "share_of_values": 1.0
+   }
+  },
+  {
+   "server": "docs-c",
+   "kind": "documentation",
+   "tool": "read_wiki_structure",
+   "form": "prose",
+   "tokens": 308,
+   "text_tokens": 308,
+   "same_data_twice": false
+  },
+  {
+   "server": "docs-c",
+   "kind": "documentation",
+   "tool": "read_wiki_contents",
+   "form": "prose",
+   "tokens": 43030,
+   "text_tokens": 43030,
+   "same_data_twice": false
+  },
+  {
+   "server": "docs-d",
+   "kind": "documentation",
+   "tool": "search_cloudflare_documentation",
+   "form": "structured only",
+   "tokens": 7556,
+   "text_tokens": 7133,
+   "same_data_twice": false,
+   "minified_tokens": 7556,
+   "kinds": {
+    "names and structure": 193,
+    "values": 293,
+    "long text": 6792,
+    "addresses": 278,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "results[].text",
+    "share_of_values": 0.9300556838245281
+   }
+  },
+  {
+   "server": "docs-d",
+   "kind": "documentation",
+   "tool": "search_cloudflare_documentation",
+   "form": "structured only",
+   "tokens": 8137,
+   "text_tokens": 7631,
+   "same_data_twice": false,
+   "minified_tokens": 8137,
+   "kinds": {
+    "names and structure": 188,
+    "values": 238,
+    "long text": 7448,
+    "addresses": 263,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "results[].text",
+    "share_of_values": 0.936973204176626
+   }
+  },
+  {
+   "server": "docs-e",
+   "kind": "documentation",
+   "tool": "search_openai_docs",
+   "form": "json",
+   "tokens": 4313,
+   "text_tokens": 4313,
+   "same_data_twice": false,
+   "minified_tokens": 4313,
+   "kinds": {
+    "names and structure": 504,
+    "values": 724,
+    "long text": 2878,
+    "addresses": 186,
+    "null or empty": 21
+   },
+   "heaviest": {
+    "field": "hits[]._highlightResult",
+    "share_of_values": 0.5460750853242321
+   }
+  },
+  {
+   "server": "docs-e",
+   "kind": "documentation",
+   "tool": "list_openai_docs",
+   "form": "json",
+   "tokens": 4285,
+   "text_tokens": 4285,
+   "same_data_twice": false,
+   "minified_tokens": 4285,
+   "kinds": {
+    "names and structure": 1753,
+    "values": 1519,
+    "long text": 0,
+    "addresses": 838,
+    "null or empty": 175
+   },
+   "heaviest": {
+    "field": "hits[]._highlightResult",
+    "share_of_values": 0.20418641390205372
+   }
+  },
+  {
+   "server": "docs-e",
+   "kind": "documentation",
+   "tool": "list_api_endpoints",
+   "form": "json",
+   "tokens": 8140,
+   "text_tokens": 8140,
+   "same_data_twice": false,
+   "minified_tokens": 7460,
+   "kinds": {
+    "names and structure": 168,
+    "values": 2599,
+    "long text": 0,
+    "addresses": 4693,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "urls",
+    "share_of_values": 0.6423477783872737
+   }
+  },
+  {
+   "server": "huggingface",
+   "kind": "catalogue",
+   "tool": "hub_repo_details",
+   "form": "prose",
+   "tokens": 643,
+   "text_tokens": 643,
+   "same_data_twice": false
+  },
+  {
+   "server": "huggingface",
+   "kind": "catalogue",
+   "tool": "hub_repo_details",
+   "form": "prose",
+   "tokens": 1549,
+   "text_tokens": 1549,
+   "same_data_twice": false
+  },
+  {
+   "server": "huggingface",
+   "kind": "catalogue",
+   "tool": "hub_repo_details",
+   "form": "prose",
+   "tokens": 1204,
+   "text_tokens": 1204,
+   "same_data_twice": false
+  },
+  {
+   "server": "pubmed",
+   "kind": "open data",
+   "tool": "search_articles",
+   "form": "json",
+   "tokens": 213,
+   "text_tokens": 213,
+   "same_data_twice": true,
+   "minified_tokens": 174,
+   "kinds": {
+    "names and structure": 10,
+    "values": 59,
+    "long text": 105,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "query_translation",
+    "share_of_values": 0.6402439024390244
+   }
+  },
+  {
+   "server": "pubmed",
+   "kind": "open data",
+   "tool": "get_article_metadata",
+   "form": "json",
+   "tokens": 1318,
+   "text_tokens": 1318,
+   "same_data_twice": true,
+   "minified_tokens": 1091,
+   "kinds": {
+    "names and structure": 127,
+    "values": 331,
+    "long text": 633,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "important_legal_notice",
+    "share_of_values": 0.3392116182572614
+   }
+  },
+  {
+   "server": "pubmed",
+   "kind": "open data",
+   "tool": "get_article_metadata",
+   "form": "json",
+   "tokens": 107559,
+   "text_tokens": 107559,
+   "same_data_twice": true,
+   "minified_tokens": 104399,
+   "kinds": {
+    "names and structure": 1951,
+    "values": 2678,
+    "long text": 99770,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "articles[].authors",
+    "share_of_values": 0.9701604716539123
+   }
+  },
+  {
+   "server": "pubmed",
+   "kind": "open data",
+   "tool": "find_related_articles",
+   "form": "json",
+   "tokens": 671,
+   "text_tokens": 671,
+   "same_data_twice": true,
+   "minified_tokens": 439,
+   "kinds": {
+    "names and structure": 0,
+    "values": 514,
+    "long text": 0,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "linksets[].linksetdbs",
+    "share_of_values": 0.9824902723735408
+   }
+  },
+  {
+   "server": "pubmed",
+   "kind": "open data",
+   "tool": "convert_article_ids",
+   "form": "json",
+   "tokens": 185,
+   "text_tokens": 185,
+   "same_data_twice": true,
+   "minified_tokens": 120,
+   "kinds": {
+    "names and structure": 34,
+    "values": 86,
+    "long text": 0,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "response-date",
+    "share_of_values": 0.16279069767441862
+   }
+  },
+  {
+   "server": "travel-a",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "json",
+   "tokens": 8604,
+   "text_tokens": 8604,
+   "same_data_twice": true,
+   "minified_tokens": 6019,
+   "kinds": {
+    "names and structure": 1876,
+    "values": 3914,
+    "long text": 0,
+    "addresses": 213,
+    "null or empty": 16
+   },
+   "heaviest": {
+    "field": "itineraries[].outbound",
+    "share_of_values": 0.7525947381124789
+   }
+  },
+  {
+   "server": "travel-a",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "json",
+   "tokens": 12191,
+   "text_tokens": 12191,
+   "same_data_twice": true,
+   "minified_tokens": 8565,
+   "kinds": {
+    "names and structure": 2569,
+    "values": 5784,
+    "long text": 0,
+    "addresses": 211,
+    "null or empty": 1
+   },
+   "heaviest": {
+    "field": "itineraries[].outbound",
+    "share_of_values": 0.40627084723148765
+   }
+  },
+  {
+   "server": "travel-a",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "json",
+   "tokens": 7618,
+   "text_tokens": 7618,
+   "same_data_twice": true,
+   "minified_tokens": 5289,
+   "kinds": {
+    "names and structure": 1773,
+    "values": 3287,
+    "long text": 0,
+    "addresses": 213,
+    "null or empty": 16
+   },
+   "heaviest": {
+    "field": "itineraries[].outbound",
+    "share_of_values": 0.7406143344709898
+   }
+  },
+  {
+   "server": "travel-b",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "with images",
+   "tokens": 31960,
+   "text_tokens": 31960,
+   "same_data_twice": false,
+   "minified_tokens": 25649,
+   "kinds": {
+    "names and structure": 2825,
+    "values": 4172,
+    "long text": 643,
+    "addresses": 18009,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "accommodations[].deals",
+    "share_of_values": 0.8064318261479144
+   }
+  },
+  {
+   "server": "travel-b",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "with images",
+   "tokens": 33862,
+   "text_tokens": 33862,
+   "same_data_twice": false,
+   "minified_tokens": 27328,
+   "kinds": {
+    "names and structure": 2898,
+    "values": 4532,
+    "long text": 643,
+    "addresses": 19255,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "accommodations[].deals",
+    "share_of_values": 0.8131805157593123
+   }
+  },
+  {
+   "server": "travel-b",
+   "kind": "commerce",
+   "tool": "tool 2",
+   "form": "with images",
+   "tokens": 31048,
+   "text_tokens": 31048,
+   "same_data_twice": false,
+   "minified_tokens": 25012,
+   "kinds": {
+    "names and structure": 2660,
+    "values": 4308,
+    "long text": 643,
+    "addresses": 17401,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "accommodations[].deals",
+    "share_of_values": 0.7895490336435218
+   }
+  },
+  {
+   "server": "travel-b",
+   "kind": "commerce",
+   "tool": "tool 3",
+   "form": "json",
+   "tokens": 398,
+   "text_tokens": 398,
+   "same_data_twice": true,
+   "minified_tokens": 398,
+   "kinds": {
+    "names and structure": 121,
+    "values": 91,
+    "long text": 186,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "system_message",
+    "share_of_values": 0.6714801444043321
+   }
+  },
+  {
+   "server": "travel-c",
+   "kind": "commerce",
+   "tool": "tool 1",
+   "form": "json",
+   "tokens": 47792,
+   "text_tokens": 47792,
+   "same_data_twice": true,
+   "minified_tokens": 28855,
+   "kinds": {
+    "names and structure": 7407,
+    "values": 21448,
+    "long text": 0,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "ports[].name",
+    "share_of_values": 0.43962140992167104
+   }
+  },
+  {
+   "server": "travel-c",
+   "kind": "commerce",
+   "tool": "tool 3",
+   "form": "json",
+   "tokens": 3269,
+   "text_tokens": 3269,
+   "same_data_twice": true,
+   "minified_tokens": 1952,
+   "kinds": {
+    "names and structure": 622,
+    "values": 1330,
+    "long text": 0,
+    "addresses": 0,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "connectedDestinations.ports[].name",
+    "share_of_values": 0.4857142857142857
+   }
+  },
+  {
+   "server": "travel-c",
+   "kind": "commerce",
+   "tool": "tool 5",
+   "form": "structured only",
+   "tokens": 1312,
+   "text_tokens": 10,
+   "same_data_twice": false,
+   "minified_tokens": 1312,
+   "kinds": {
+    "names and structure": 725,
+    "values": 409,
+    "long text": 0,
+    "addresses": 178,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "foundDirectItinerariesForTrip[].segments",
+    "share_of_values": 0.7410562180579217
+   }
+  },
+  {
+   "server": "travel-c",
+   "kind": "commerce",
+   "tool": "tool 4",
+   "form": "structured only",
+   "tokens": 1339,
+   "text_tokens": 30,
+   "same_data_twice": false,
+   "minified_tokens": 1339,
+   "kinds": {
+    "names and structure": 415,
+    "values": 703,
+    "long text": 0,
+    "addresses": 221,
+    "null or empty": 0
+   },
+   "heaviest": {
+    "field": "days[].sailings",
+    "share_of_values": 0.8798701298701299
+   }
+  },
+  {
+   "server": "wikidata",
+   "kind": "open data",
+   "tool": "search_items",
+   "form": "prose",
+   "tokens": 790,
+   "text_tokens": 790,
+   "same_data_twice": false
+  },
+  {
+   "server": "wikidata",
+   "kind": "open data",
+   "tool": "get_statements",
+   "form": "prose",
+   "tokens": 3905,
+   "text_tokens": 3905,
+   "same_data_twice": false
+  },
+  {
+   "server": "wikidata",
+   "kind": "open data",
+   "tool": "get_statements",
+   "form": "prose",
+   "tokens": 6887,
+   "text_tokens": 6887,
+   "same_data_twice": false
+  },
+  {
+   "server": "wikidata",
+   "kind": "open data",
+   "tool": "get_statement_values",
+   "form": "prose",
+   "tokens": 892,
+   "text_tokens": 892,
+   "same_data_twice": false
+  },
+  {
+   "server": "wikidata",
+   "kind": "open data",
+   "tool": "execute_sparql",
+   "form": "prose",
+   "tokens": 44,
+   "text_tokens": 44,
+   "same_data_twice": false
+  }
+ ]
+}

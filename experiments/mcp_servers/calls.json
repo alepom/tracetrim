@@ -1,0 +1,43 @@
+{
+  "_what": "Public remote MCP servers that answer with no account, and the read-only calls recorded from each. Chosen on 2026-12-22, before any answer was read: neutral queries, a few calls per server, no tool that books, sends or changes anything. The commercial services are in out/mcp_servers_commerce.json (git-ignored) until their terms are checked: the results call them travel-a, -b and -c.",
+  "servers": {
+    "wikidata": {"url": "https://wd-mcp.wmcloud.org/mcp", "kind": "open data", "calls": [
+      ["search_items", {"query": "Bologna"}],
+      ["get_statements", {"entity_id": "Q1891"}],
+      ["get_statements", {"entity_id": "Q1891", "include_external_ids": true}],
+      ["get_statement_values", {"entity_id": "Q1891", "property_id": "P1082"}],
+      ["execute_sparql", {"sparql": "SELECT ?item ?itemLabel ?population WHERE { ?item wdt:P31 wd:Q747074; wdt:P131 wd:Q16157; wdt:P1082 ?population. SERVICE wikibase:label { bd:serviceParam wikibase:language 'it,en'. } } ORDER BY DESC(?population) LIMIT 30", "K": 30}]]},
+    "pubmed": {"url": "https://pubmed.mcp.claude.com/mcp", "kind": "open data", "calls": [
+      ["search_articles", {"query": "sleep deprivation working memory", "max_results": 10}],
+      ["get_article_metadata", {"pmids": ["35486828"]}],
+      ["get_article_metadata", {"pmids": ["35486828", "33264556", "31978945", "32109013", "29860986"]}],
+      ["find_related_articles", {"pmids": ["35486828"], "max_results": 10}],
+      ["convert_article_ids", {"ids": ["35486828", "33264556"], "id_type": "pmid"}]]},
+    "huggingface": {"url": "https://huggingface.co/mcp", "kind": "catalogue", "calls": [
+      ["hub_repo_details", {"repo_ids": ["openai/gpt-oss-120b"]}],
+      ["hub_repo_details", {"repo_ids": ["sentence-transformers/all-MiniLM-L6-v2", "google-bert/bert-base-uncased"]}],
+      ["hub_repo_details", {"repo_ids": ["stanfordnlp/imdb"], "repo_type": "dataset", "operations": ["overview", "dataset_structure"]}]]},
+    "code-search": {"url": "https://mcp.grep.app", "kind": "code", "calls": [
+      ["searchGitHub", {"query": "structuredContent", "language": ["Python"]}],
+      ["searchGitHub", {"query": "useOptimistic(", "language": ["TSX"]}],
+      ["searchGitHub", {"query": "def test_", "repo": "pallets/flask"}]]},
+    "docs-a": {"url": "https://learn.microsoft.com/api/mcp", "kind": "documentation", "calls": [
+      ["microsoft_docs_search", {"query": "Azure Functions timeout limits"}],
+      ["microsoft_code_sample_search", {"query": "read a blob", "language": "python"}],
+      ["microsoft_docs_fetch", {"url": "https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale"}]]},
+    "docs-b": {"url": "https://knowledge-mcp.global.api.aws", "kind": "documentation", "calls": [
+      ["aws___search_documentation", {"search_phrase": "Lambda timeout quota", "limit": 8}],
+      ["aws___list_regions", {}],
+      ["aws___get_regional_availability", {"resource_type": "product", "regions": ["eu-south-1"]}]]},
+    "docs-c": {"url": "https://mcp.deepwiki.com/mcp", "kind": "documentation", "calls": [
+      ["read_wiki_structure", {"repoName": "pallets/flask"}],
+      ["read_wiki_contents", {"repoName": "pallets/itsdangerous"}]]},
+    "docs-d": {"url": "https://docs.mcp.cloudflare.com/mcp", "kind": "documentation", "calls": [
+      ["search_cloudflare_documentation", {"query": "Workers CPU time limit"}],
+      ["search_cloudflare_documentation", {"query": "R2 storage classes"}]]},
+    "docs-e": {"url": "https://developers.openai.com/mcp", "kind": "documentation", "calls": [
+      ["search_openai_docs", {"query": "function calling strict mode"}],
+      ["list_openai_docs", {"limit": 25}],
+      ["list_api_endpoints", {}]]}
+  }
+}
