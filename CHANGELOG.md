@@ -6,12 +6,14 @@ later versions add ways to use the library, and were checked end to end, not eva
 
 ## 1.8.2 (not released)
 
-**Nothing the model receives changes.**
-
+- **Fixed: a tool with an interface keeps its structured copy whole.** Tools of MCP Apps and of apps in ChatGPT draw an
+  interface from `structuredContent`. The proxy trimmed that copy together with the text, and a missing field could
+  break what the person sees. It now trims the text only. In a host that gives the model the structured copy too, the
+  model then receives those fields again: the only change to what the model receives in this release.
 - **Fixed: false alarms of the check on the answer.** Many MCP servers write a sentence in the text ("Found 2 trips.")
   and send the data only in `structuredContent`, which some hosts give to the model. The proxy recorded the text alone,
   so the report said that the prices and codes the agent cited were in no tool output. The structured copy is now
-  recorded too, as `"structured"` in the trace, when the text does not carry the same data, and the check reads it.
+  recorded too, as `"beside"` in the trace, when the text does not carry the same data, and the check reads it.
   Learning and trimming still read the text only. Found by putting the proxy in front of recorded answers of twelve
   public servers: [docs/measures-mcp-servers.md](docs/measures-mcp-servers.md).
 

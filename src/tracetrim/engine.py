@@ -639,7 +639,7 @@ class Engine:
         if self.learner is None:
             return Observation(result.output) if result.verbatim else self.trimmer.observe(call.tool, result.output)
         index = self.learner.call(call.tool, call.arguments, result.output, call.turn, session_key=call.session_key,
-                                  structured=result.structured)
+                                  beside=result.beside)
         if result.verbatim:
             return Observation(result.output)
         policy = self.policy                     # the one this result is filtered with (Learner.observed)

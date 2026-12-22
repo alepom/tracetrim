@@ -8,15 +8,17 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 DATA = {"trips": [{"code": "TR-4410", "price": 5250, "ship": "Aurora"}, {"code": "TR-4411", "price": 6130, "ship": "Boreal"}]}
-NAMES = ("trips", "trips_photo", "trips_text")
+NAMES = ("trips", "trips_photo", "trips_text", "trips_drawn")
+UI = {"ui": {"resourceUri": "ui://trips.html"}}      # an interface reads the results of this one
 
 
 async def list_tools(ctx, params):
-    return types.ListToolsResult(tools=[types.Tool(name=n, description=n, inputSchema={"type": "object"}) for n in NAMES])
+    return types.ListToolsResult(tools=[types.Tool(name=n, description=n, inputSchema={"type": "object"},
+                                                   **({"_meta": UI} if n == "trips_drawn" else {})) for n in NAMES])
 
 
 async def call_tool(ctx, params):
-    text = json.dumps(DATA) if params.name == "trips_text" else "Found 2 trips."
+    text = json.dumps(DATA) if params.name in ("trips_text", "trips_drawn") else "Found 2 trips."
     content = [types.TextContent(type="text", text=text)]
     if params.name == "trips_photo":
         content.append(types.ImageContent(type="image", data="iVBORw0KGgo=", mimeType="image/png"))

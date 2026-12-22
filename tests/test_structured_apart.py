@@ -56,7 +56,7 @@ def test_only_what_the_text_does_not_carry_is_recorded(tmp_path):
     for tool, kept in (("trips", True), ("trips_photo", True), ("trips_text", False)):
         run(tool, "--record", str(tmp_path / f"{tool}.jsonl"))
         call = json.loads((tmp_path / f"{tool}.jsonl").read_text().splitlines()[0])
-        assert (call.get("structured") == DATA) is kept, tool
+        assert (call.get("beside") == DATA) is kept, tool
 
 
 def test_structured_apart():
@@ -71,4 +71,19 @@ def test_a_trace_without_the_key_reads_as_before(tmp_path):
     p.write_text('{"kind": "call", "tool": "trips", "arguments": {}, "output": "Found 2 trips."}\n'
                  + json.dumps({"kind": "message", "text": ANSWER}) + "\n")
     t = load(p)
-    assert t.calls[0].structured is None and unsupported(t)[1] == ["4410", "5250", "4411", "6130", "7777"]
+    assert t.calls[0].beside is None and unsupported(t)[1] == ["4410", "5250", "4411", "6130", "7777"]
+
+
+def test_the_structured_copy_an_interface_reads_is_left_whole(tmp_path):
+    from tracetrim.projection import Projection
+    seen = {"trips[].code", "trips[].price", "trips[].ship"}
+    tools = ("trips_text", "trips_drawn")
+    Projection("prudent", "full", {t: {"trips[].code", "trips[].price"} for t in tools}, {t: seen for t in tools}).save(
+        tmp_path / "p.json")
+    (tmp_path / "c.json").write_text(json.dumps({"format": "tracetrim/config@1", "projection": "p.json", "compact": True,
+                                                 "tools": {t: {"trim": "prudent"} for t in tools}}))
+    plain, drawn = (run(t, "--config", str(tmp_path / "c.json")) for t in tools)
+    for r in (plain, drawn):
+        assert "Aurora" not in r.content[0].text and "TR-4410" in r.content[0].text
+    assert "ship" not in json.dumps(plain.structured_content)
+    assert drawn.structured_content == DATA

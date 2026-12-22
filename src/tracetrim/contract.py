@@ -54,7 +54,7 @@ class ToolResult:
     verbatim: bool = False
     # Data the server sent beside the text and that the text does not carry (MCP's `structuredContent`), or None.
     # Recorded for the check on the answer only (1.8.2): learning and trimming read `output`.
-    structured: object = None
+    beside: object = None
 
 
 @dataclass(frozen=True)

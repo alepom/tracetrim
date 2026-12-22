@@ -209,6 +209,15 @@ def transport_for(name: str, spec: dict):
                                               cwd=spec.get("cwd")))
 
 
+def has_ui(tool) -> bool:
+    """Does the tool draw an interface from its results (MCP Apps, apps in ChatGPT)? The interface reads
+    `structuredContent`: a field removed there could break what the person sees, so that copy is left whole (1.8.2)."""
+    meta = getattr(tool, "meta", None) or {}
+    ui = meta.get("ui")
+    return bool((isinstance(ui, dict) and ui.get("resourceUri")) or meta.get("ui/resourceUri")
+                or meta.get("openai/outputTemplate"))
+
+
 def structured_apart(text: str, structured):
     """The structured copy of a result when it holds data its text does not carry, else None. MCP asks servers to
     write the same JSON in the text, but a sentence ("Found 2 trips.") with the data in `structuredContent` is common,
@@ -704,6 +713,7 @@ def _server(o: Options):
                 f"appear{'s' if one else ''} in no tool output of the run: {shown} (see the report)")
 
     routes: dict[str, tuple[str, str]] = {}
+    drawn: set[tuple[str, str]] = set()          # the tools whose results an interface reads (`has_ui`)
 
     @asynccontextmanager
     async def upstream(_server):
@@ -743,6 +753,8 @@ def _server(o: Options):
         listed = dict(zip(sessions, pages))
         routes.clear()
         routes.update(route_names({n: [t.name for t in ts] for n, ts in listed.items()}))
+        drawn.clear()
+        drawn.update((n, t.name) for n, ts in listed.items() for t in ts if has_ui(t))
         exposed = {v: k for k, v in routes.items()}
         return [t.model_copy(update={"name": exposed[(n, t.name)]}) for n, ts in listed.items() for t in ts]
 
@@ -863,18 +875,18 @@ def _server(o: Options):
             apart = structured_apart(text_part, structured)
             if rec:
                 rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": note,
-                                      **({} if apart is None else {"structured": apart})}, ensure_ascii=False) + "\n")
+                                      **({} if apart is None else {"beside": apart})}, ensure_ascii=False) + "\n")
                 rec.flush()
-            seen = engine.observe(call, ToolResult(note, verbatim=True, structured=apart))
+            seen = engine.observe(call, ToolResult(note, verbatim=True, beside=apart))
             live.call(params.name, note, note, seen.sizes)
             return r                     # exactly as the server sent it, metadata included
         raw = "".join(getattr(c, "text", "") or "" for c in content)
         apart = structured_apart(raw, structured)
         if rec:
             rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": raw,
-                                  **({} if apart is None else {"structured": apart})}, ensure_ascii=False) + "\n")
+                                  **({} if apart is None else {"beside": apart})}, ensure_ascii=False) + "\n")
             rec.flush()
-        obs = engine.observe(call, ToolResult(raw, structured=apart))
+        obs = engine.observe(call, ToolResult(raw, beside=apart))
         if isolated:
             isolated.remember(session, obs.call_id)
         text = obs.text
@@ -883,7 +895,8 @@ def _server(o: Options):
             # Nothing trimmed: the server's result goes back untouched,
             # structured content and metadata included.
             return r
-        if structured is not None and engine.policy is not None and obs.exposure == FILTERED:
+        if (structured is not None and engine.policy is not None and obs.exposure == FILTERED
+                and (server, name) not in drawn):
             # The structured copy is trimmed like the text, or it would carry
             # back everything the projection removed. A result passed whole on
             # purpose (sampled, or cheaper whole) keeps it whole as well.
