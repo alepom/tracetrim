@@ -68,8 +68,13 @@ def _protect(a):
 
 
 def cmd_learn(a):
-    _, usages = _read(a.traces, a.v01, a.learning)
+    traces, usages = _read(a.traces, a.v01, a.learning)
     p = learn(usages, a.mode, a.source, a.unseen, protect_ids=_protect(a))
+    if not (a.no_keep_server_text or a.v01 or a.learning == "1.0"):
+        from . import measure, results
+        for x in results.keep_server_texts(p, traces, measure.tokenizer()):
+            print(f"kept: {x['tool']} {x['field']}, a text of the server ({x['tokens']} tokens in these runs; "
+                  "--no-keep-server-text removes it)")
     p.save(a.output)
     fields = sum(len(v) for v in p.keep.values())
     print(f"{a.output}: {len(p.keep)} tools, {fields} fields kept ({a.mode}, source={a.source})")
@@ -165,8 +170,9 @@ def cmd_report(a):
     out.parent.mkdir(parents=True, exist_ok=True)
     cfg_path, proj_path = out.with_suffix(".config.json"), out.with_suffix(".projection.json")
     config, projection = rp.build_config(d, sugg, usages, proj_path.name)
-    d["server_texts"] = results.keep_server_texts(projection, traces)
-    sugg = rp.with_server_texts(sugg, d)
+    if not (a.no_keep_server_text or a.v01 or a.learning == "1.0"):
+        d["server_texts"] = results.keep_server_texts(projection, traces, _measure.tokenizer())
+        sugg = rp.with_server_texts(sugg, d)
     # 1.8: free-text fields the config's projection removes while written in another language than the answers.
     from . import languages, measure
     trimmed = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"}
@@ -206,7 +212,7 @@ def cmd_check(a):
         print(json.dumps(r, indent=2, ensure_ascii=False))
     else:
         print(check.text(r))
-    if a.strict and r["runs_with_a_loss"]:
+    if a.strict and (r["runs_with_a_loss"] or r["runs_without_an_answer"] == r["runs"]):
         raise SystemExit(1)
 
 
@@ -379,6 +385,7 @@ def cmd_promotions(a):
                                       # The pause of the report's note on runs followed by calls (REVISIONE-18b, 4).
                                       idle_seconds=config.get("auto", {}).get("idle_seconds"),
                                       relearn_at_start=False)
+                    learner.structured = config.get("auto", {}).get("structured") is True
                     try:
                         from .costs import check_prices
                         learner.prices = check_prices((report.get("costs") or {}).get("prices"))
@@ -505,6 +512,10 @@ def main(argv=None):
                    help="which identifying fields are kept whatever the usage: all (every field named like an id, the default) or record (ids and links of the record itself, names and titles at any depth; since 1.1)")
     s.add_argument("--learning", choices=("1.1", "1.0"), default="1.1",
                    help="the learning rules: 1.1 (the default) or 1.0, the rules of tracetrim 1.0 (negative numbers never found, a long text cancelled by one piece written before the call, the report measured without compact JSON)")
+    server_text = dict(action="store_true",
+                       help="remove also the texts a server writes for the model, the same in every call, when the "
+                            "agent does not use them (kept since 1.9)")
+    s.add_argument("--no-keep-server-text", **server_text)
     s.set_defaults(func=cmd_learn)
 
     s = sub.add_parser("apply", help="trim one tool output read from stdin")
@@ -566,6 +577,7 @@ def main(argv=None):
                    help="in the config written next to the report, keep the free-text fields the projection would "
                         "remove while they are written in another language than the answers (since 1.8; off by "
                         "default, the report names those fields either way)")
+    s.add_argument("--no-keep-server-text", **server_text)
     s.set_defaults(func=cmd_report)
 
     s = sub.add_parser("check", help="what a hand-written wrapper would remove, and what the agent would miss, on recorded runs",
@@ -630,7 +642,7 @@ def main(argv=None):
                         "default, the report names those fields either way). Needs --auto")
     s.add_argument("--structured", action="store_true",
                    help="also learn from and trim results whose data are not the JSON of their text: only in "
-                        "`structuredContent`, beside images, or inside a longer text (since 1.9; off by default, since "
+                        "`structuredContent`, in a JSON text beside images, or both there and inside a longer text (since 1.9; off by default, since "
                         "it changes what the model receives; the report says when there are any)")
     s.add_argument("--no-keep-server-text", action="store_true",
                    help="let learning remove also the texts a server writes for the model, the same in every call "

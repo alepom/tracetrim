@@ -7,6 +7,8 @@ docs/measures-mcp-servers.md):
 - `embedded`: the same data twice, in `structuredContent` and inside the text, after a preamble or as a JSON string
   under some key. One copy trimmed alone would save nothing: the other would carry everything back.
 
+Images beside a text that is JSON are a third case: the text is read, the images stay.
+
 `read` recognises them and gives the data as one JSON output, which the engine learns from and trims like any other;
 `Reading.write` puts the trimmed data back where they were. When it is not sure (two copies that differ, a text that
 tells the same data in prose, a page wrapped in one field) it says nothing, and the result goes on as the server sent
@@ -34,6 +36,7 @@ def is_page(data) -> bool:
 def _embedded(text: str):
     """(start, end, value) of the first JSON object or list with something in it inside a text, or None."""
     decoder, tried = json.JSONDecoder(), 0
+    budget = 2 * len(text) + 10_000              # characters: failed readings of a huge text must not hold the proxy
     for i, ch in enumerate(text):
         if ch not in "{[":
             continue
@@ -41,11 +44,16 @@ def _embedded(text: str):
         if tried > STARTS_TRIED:
             return None
         try:
-            value, n = decoder.raw_decode(text[i:])
-        except ValueError:
+            value, end = decoder.raw_decode(text, i)
+        except json.JSONDecodeError as e:
+            budget -= max(e.pos - i, 0)
+            if budget < 0:
+                return None
             continue
+        except RecursionError:                   # thousands of nested brackets: not data
+            return None
         if isinstance(value, (dict, list)) and value:
-            return i, i + n, value
+            return i, end, value
     return None
 
 
@@ -54,7 +62,7 @@ def _open(value):
     if isinstance(value, str) and value[:1] in "{[" or isinstance(value, str) and value.lstrip()[:1] in ("{", "["):
         try:
             v = json.loads(value)
-        except ValueError:
+        except (ValueError, RecursionError):
             return None
         return v if isinstance(v, (dict, list)) else None
     return None
@@ -70,7 +78,8 @@ def _match(value, data):
     wanted = [k for k, v in data.items() if isinstance(v, (dict, list)) and v]
     found = {}
     for k in wanted:
-        for name, v in value.items():
+        # The same name first: two equal lists must not swap theirs.
+        for name, v in sorted(value.items(), key=lambda x: x[0] != k):
             if name not in found and (v == data[k] or _open(v) == data[k]):
                 found[name] = (k, isinstance(v, str))
                 break
@@ -102,7 +111,8 @@ class Reading:
             for k, v in self.value.items():
                 if k in self.names:
                     key, as_text = self.names[k]
-                    new[k] = dumps(trimmed.get(key), compact) if as_text else trimmed.get(key)
+                    if key in trimmed:       # removed whole: absent, never `null`, which would read as "none"
+                        new[k] = dumps(trimmed[key], compact) if as_text else trimmed[key]
                 elif not (k in self.data and self.data[k] == v and k not in trimmed):
                     new[k] = v           # a value both copies carry goes away from both
         a, b = self.span
@@ -110,32 +120,58 @@ class Reading:
         return out
 
 
+def _containers(data) -> bool:
+    """Something worth a cut: an object or a list inside the data, not a few values."""
+    return any(isinstance(v, (dict, list)) and v for v in (data.values() if isinstance(data, dict) else data))
+
+
+def _whole(texts: list[str]) -> Reading | None:
+    """The one block that is JSON, beside images and captions, when there is no structured copy."""
+    found = [(n, d) for n, t in enumerate(texts) if isinstance(d := parse_output(t), (dict, list)) and d]
+    if len(found) != 1:
+        return None
+    n, data = found[0]
+    if is_page(data) or not _containers(data):
+        return None
+    return Reading("embedded", data, n, (0, len(texts[n])), data, True)
+
+
 def read(texts: list[str], structured) -> Reading | None:
-    """The data of a result whose text is not JSON, or None: nothing to read, or not sure."""
+    """The data of a result whose text is not JSON alone, or None: nothing to read, or not sure."""
+    if structured is None:
+        return _whole(texts)
     if not isinstance(structured, (dict, list)) or not structured or not texts or is_page(structured):
         return None
-    if not any(isinstance(v, (dict, list)) and v for v in (structured.values() if isinstance(structured, dict)
-                                                           else structured)):
-        return None                                  # a few values: nothing worth a cut
+    if not _containers(structured):
+        return None
+    said, size = sum(map(len, texts)), len(dumps(structured, True))
     for n, text in enumerate(texts):
         at = _embedded(text)
         if at is not None:
             names = _match(at[2], structured)
             if names is not None:
+                if said - (at[1] - at[0]) > SENTENCE_SHARE * size:
+                    return None                      # so many words around it may tell the data again
                 return Reading("embedded", structured, n, at[:2], at[2], names)
-    if sum(map(len, texts)) <= SENTENCE_SHARE * len(dumps(structured, True)):
+    if said and said <= SENTENCE_SHARE * size:
         return Reading("sentence", structured)
     return None
 
 
 def unread(traces, count) -> list[dict]:
-    """Per tool, the recorded calls whose fields the proxy passed on without reading them (`beside` of the trace holds
-    a structured copy that `read` recognises), heaviest first: what `--structured` would learn from and trim."""
+    """Per tool, the recorded calls whose fields the proxy passed on without reading them, heaviest first: what
+    `--structured` would learn from and trim. `beside` of the trace holds a structured copy, `aside` what keeps a result
+    whole: with "image", JSON beside images; with "interface", a sentence alone cannot be trimmed; "resource", never."""
     found: dict[str, list[int]] = {}
     for t in traces:
         for e in t.calls:
+            if e.output[:5].lower() == "error" or e.aside == "resource":
+                continue
             data = parse_output(e.beside) if e.beside else None
-            if isinstance(data, (dict, list)) and read([e.output], data) is not None:
+            found_in = (read([e.output], data) if isinstance(data, (dict, list)) else
+                        _whole([e.output]) if e.aside == "image" else None)
+            if found_in is not None and not (found_in.form == "sentence" and e.aside == "interface"):
+                data = found_in.data
                 n = found.setdefault(e.tool, [0, 0])
                 n[0] += 1
                 n[1] += count(dumps(data, True))
@@ -147,10 +183,10 @@ SERVER_TEXT = 200                # characters: from here a string is a text, not
 
 def server_texts(traces) -> dict[str, set[str]]:
     """{tool: fields} that hold a text the server writes for the model: a long string at the top of the result, beside
-    the data, word for word the same in every call that has it (two at least). The agent never writes it again, so
-    learning would take it for unused; but how to present the results, or a condition of use, is not a field of the
-    data (1.9)."""
-    texts: dict[tuple[str, str], list[str]] = {}
+    the data, word for word the same in every call that has it, while the request and the rest of the result change: the
+    same page read twice is still a page. The agent never writes it again, so learning would take it for unused; but how
+    to present the results, or a condition of use, is not a field of the data (1.9)."""
+    texts: dict[tuple[str, str], list[tuple[str, str, str]]] = {}
     for t in traces:
         for e in t.calls:
             data = parse_output(e.output)
@@ -158,19 +194,24 @@ def server_texts(traces) -> dict[str, set[str]]:
                 continue
             for k, v in data.items():
                 if isinstance(v, str) and len(v) >= SERVER_TEXT:
-                    texts.setdefault((e.tool, k), []).append(v)
+                    rest = dumps({x: y for x, y in data.items() if x != k}, True)
+                    texts.setdefault((e.tool, k), []).append((v, e.text, rest))
     out: dict[str, set[str]] = {}
     for (tool, k), seen in texts.items():
-        if len(seen) >= 2 and len(set(seen)) == 1:
+        values, requests, rests = (set(x) for x in zip(*seen))
+        if len(values) == 1 and len(requests) >= 2 and len(rests) >= 2:
             out.setdefault(tool, set()).add(k)
     return out
 
 
-def keep_server_texts(projection, traces) -> list[dict]:
-    """Keep those fields in a projection; returns the ones it would have removed, for the report."""
+def keep_server_texts(projection, traces, count) -> list[dict]:
+    """Keep those fields in a projection; returns the ones it would have removed, with their tokens in the recorded
+    calls, for the report: its expected savings are measured before, as if they went."""
     kept = []
+    size = lambda tool, f: sum(count(d[f]) for t in traces for e in t.calls if e.tool == tool       # noqa: E731
+                               and isinstance(d := parse_output(e.output), dict) and isinstance(d.get(f), str))
     for tool, fields in sorted(server_texts(traces).items()):
         if tool in projection.keep:
-            kept += [{"tool": tool, "field": f} for f in sorted((fields & projection.seen.get(tool, set())) - projection.keep[tool])]
+            kept += [{"tool": tool, "field": f, "tokens": size(tool, f)} for f in sorted((fields & projection.seen.get(tool, set())) - projection.keep[tool])]
             projection.keep[tool] = projection.keep[tool] | fields
     return kept

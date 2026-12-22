@@ -55,6 +55,9 @@ class ToolResult:
     # Data the server sent beside the text and that the text does not carry (MCP's `structuredContent`), or None.
     # Recorded for the check on the answer only (1.8.2): learning and trimming read `output`.
     beside: object = None
+    # What keeps the proxy from reading or trimming the data, recorded so that the report advises `--structured` only
+    # where it helps (1.9): "image", "interface", "resource", or None.
+    aside: str | None = None
 
 
 @dataclass(frozen=True)

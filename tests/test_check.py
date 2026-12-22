@@ -49,6 +49,45 @@ def test_a_second_copy_is_no_loss_and_strict_fails_on_a_loss(tmp_path, run, caps
     assert e.value.code == 1
 
 
+def runs_of(tmp_path, name, *events):
+    p = tmp_path / name / "run-0001.jsonl"
+    p.parent.mkdir()
+    p.write_text("\n".join(json.dumps(e) for e in events) + "\n")
+    return str(p)
+
+
+def call(tool, data):
+    return {"kind": "call", "tool": tool, "arguments": {}, "output": data if isinstance(data, str) else json.dumps(data)}
+
+
+def test_runs_are_counted_one_by_one_and_an_absent_answer_is_said(tmp_path, capsys):
+    w, answer = str(wrapper(tmp_path, {"t": ["id"]})), {"kind": "message", "text": "It is Ada Verdi."}
+    one = call("t", {"id": "in_1", "name": "Ada Verdi"})
+    a, b, c = runs_of(tmp_path, "a", one, answer), runs_of(tmp_path, "b", one, answer), runs_of(tmp_path, "c", one)
+    main(["check", w, a, b, c, "--json"])
+    r = json.loads(capsys.readouterr().out)
+    assert (r["runs"], r["runs_with_a_loss"], r["runs_without_an_answer"]) == (3, 2, 1)
+    with pytest.raises(SystemExit):                       # nothing to check against is not a pass
+        main(["check", w, c, "--strict"])
+    assert "1 of 1 runs do not end with the agent's answer" in capsys.readouterr().out
+
+
+def test_the_form_the_agent_wrote_is_no_loss(tmp_path, capsys):
+    p = runs_of(tmp_path, "a", call("t", {"amount_cents": 482150, "eur": "4821.50"}), {"kind": "message", "text": "It costs 4,821.50 euros."})
+    q = runs_of(tmp_path, "b", call("t", {"amount_cents": 482150, "n": 1}), {"kind": "message", "text": "It costs 4,821.50 euros."})
+    n = runs_of(tmp_path, "c", call("t", {"amount_cents": 482150, "eur": 4821.5}), {"kind": "message", "text": "It costs 4,821.50 euros."})
+    w = str(wrapper(tmp_path, {"t": ["eur", "n"]}))
+    main(["check", w, p, n, "--strict"])
+    with pytest.raises(SystemExit):
+        main(["check", w, q, "--strict"])
+
+
+def test_patterns_of_a_tool_in_prose_are_not_a_typo(tmp_path, capsys):
+    main(["check", str(wrapper(tmp_path, {"t": ["id"]})), runs_of(tmp_path, "a", call("t", "just words"), {"kind": "message", "text": "ok"})])
+    out = capsys.readouterr().out
+    assert "a typo" not in out and "Not JSON, so left whole and not checked: `t` (1 of 1 calls)" in out
+
+
 @pytest.mark.parametrize("content", ["[]", "{}", '{"tools": {"t": "a"}}', '{"tools": {"t": ["**"]}}', "no"])
 def test_what_is_not_a_wrapper_is_refused(tmp_path, run, content):
     p = tmp_path / "bad.json"

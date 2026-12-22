@@ -57,13 +57,15 @@ def test_the_same_json_inside_a_text():
 
 # ---------------------------------------------------------------- the texts of a server
 
-def trace(*outputs, beside=None):
-    return Trace("t", [Event("call", "{}", "t", o, beside=beside) for o in outputs] + [Event("message", "done")])
+def trace(*outputs, beside=None, aside=None, same=False):
+    return Trace("t", [Event("call", json.dumps({"q": 0 if same else i}), "t", o, beside=beside, aside=aside) for i, o in enumerate(outputs)] + [Event("message", "done")])
 
 
 def test_server_texts_are_the_same_in_every_call():
     one, two = json.dumps({"note": NOTE, "rows": [1]}), json.dumps({"note": NOTE, "rows": [2]})
     assert server_texts([trace(one, two)]) == {"t": {"note"}}
+    assert server_texts([trace(one, two, same=True)]) == {}                        # the same request again
+    assert server_texts([trace(one, one)]) == {}                                   # the same result again: a page is data
     assert server_texts([trace(one)]) == {}                                        # once is not enough to tell
     assert server_texts([trace(one, json.dumps({"note": NOTE + "!", "rows": [2]}))]) == {}   # it changes: data
     assert server_texts([trace(json.dumps({"note": NOTE}), json.dumps({"note": NOTE}))]) == {}   # nothing beside it
@@ -72,6 +74,39 @@ def test_server_texts_are_the_same_in_every_call():
 def test_unread_counts_what_the_option_would_read():
     assert unread([trace("Found 8 trips.", beside=json.dumps(FULL))], len)[0]["calls"] == 1
     assert unread([trace("Found 8 trips."), trace(json.dumps(FULL))], len) == []
+    side = json.dumps(FULL)
+    assert unread([trace("Found 8 trips.", beside=side, aside="interface")], len) == []      # its only copy stays whole
+    assert unread([trace("", beside=side), trace("Error: no", beside=side)], len) == []
+    assert unread([trace(side, aside="image")], len)[0]["calls"] == 1 and unread([trace(side, aside="resource")], len) == []
+
+
+def test_a_container_removed_whole_is_absent_not_null():
+    data = {"trips": [{"code": "A", "x": 1}], "facets": [{"n": 1}], "more": {"a": 1}}
+    text = json.dumps({"n": 1, "trips": data["trips"], "facets_json": json.dumps(data["facets"]), "more": data["more"]})
+    out = read([text], data).write([text], {"trips": [{"code": "A"}]}, "")[0]
+    assert json.loads(out) == {"n": 1, "trips": [{"code": "A"}]}
+
+
+def test_two_equal_lists_keep_their_names():
+    data = {"a": [{"x": 1}], "b": [{"x": 1}]}
+    text = json.dumps({"b": [{"x": 1}], "a": [{"x": 1}], "v": 1})
+    assert json.loads(read([text], data).write([text], {"a": [{"x": 1}]}, "")[0]) == {"a": [{"x": 1}], "v": 1}
+
+
+def test_a_long_text_around_the_data_may_tell_them_again():
+    text = json.dumps(DATA) + "\n" + "TR-4410 Aurora 5250. " * 20
+    assert read([text], DATA) is None
+
+
+def test_hostile_texts_are_left_alone_and_quickly():
+    deep = "[" * 200_000
+    assert read([deep], DATA) is None and read(["x " + deep], FULL) is None and server_texts([trace(deep, deep)]) == {}
+    assert unread([trace(deep, beside=json.dumps(FULL))], len) == []
+    import time
+    text = '{"a": ' * 15 + "[" + "1," * 1_500_000                 # 3 MB, never closed
+    start = time.perf_counter()
+    read([text], DATA)
+    assert time.perf_counter() - start < 2
 
 
 # ---------------------------------------------------------------- behind the proxy
@@ -90,13 +125,14 @@ def session(args, steps):
 
 
 def runs(tool, *args):
+    ask = [(tool, {"q": q}) for q in ("north", "south", "east")]
     done = ("tracetrim_done", {"answer": "TR-4410 costs 5250, TR-4411 costs 6130 on the Aurora and the Boreal."})
-    return session(args, [(tool, {}), done] * 2 + [(tool, {})])
+    return session(args, [ask[0], done, ask[1], done, ask[2]])
 
 
 def test_off_by_default_and_the_report_says_what_it_does_not_read(tmp_path):
     out = runs("trips_full", "--auto", str(tmp_path), "--min-runs", "2")
-    assert out[4].content[0].text == "Found 8 trips." and out[4].structured_content == FULL
+    assert out[4].content[0].text == "Found 8 trips." and out[4].structured_content == FULL | {"asked": "east"}
     rep = json.loads((tmp_path / "report.json").read_text())
     [s] = [s for s in rep["suggestions"] if s["rule"] == "unread-data"]
     assert s["tool"] == "trips_full" and s["action"]["type"] == "read_structured" and all(s[x] for x in ("en", "it", "es", "fr", "zh"))
@@ -104,20 +140,21 @@ def test_off_by_default_and_the_report_says_what_it_does_not_read(tmp_path):
 
 def test_data_beside_a_sentence_are_learned_from_and_trimmed(tmp_path):
     out = runs("trips_full", "--structured", "--auto", str(tmp_path), "--min-runs", "2")
-    for whole in (out[0], out[2]):
-        assert whole.content[0].text == "Found 8 trips." and whole.structured_content == FULL
+    for whole, asked in ((out[0], "north"), (out[2], "south")):
+        assert whole.content[0].text == "Found 8 trips." and whole.structured_content == FULL | {"asked": asked}
     text, data = out[4].content[0].text, out[4].structured_content
     assert text.startswith("Found 8 trips.\n[trimmed] call_id=") and "trips[].terms" in text or "trips[]" in text
     assert "terms" not in json.dumps(data) and [t["price"] for t in data["trips"]] == [5250, 6130] * 4
     # the words of the server stay, and the report names them
     assert data["note"] == NOTE
     rep = json.loads((tmp_path / "report.json").read_text())
-    assert rep["server_texts"] == [{"tool": "trips_full", "field": "note"}] and not rep["unread"]
+    [x] = rep["server_texts"]
+    assert (x["tool"], x["field"]) == ("trips_full", "note") and x["tokens"] > 50 and rep["auto"]["structured"] is True and not rep["unread"]
     page = (tmp_path / "report.html").read_text()
     assert "words of the server" in page and "parole del server" in page
     # the trace holds the data, and the sentence beside them
     t = load(tmp_path / "traces/run-0001.jsonl")
-    assert json.loads(t.calls[0].output) == FULL and t.calls[0].beside == "Found 8 trips."
+    assert json.loads(t.calls[0].output) == FULL | {"asked": "north"} and t.calls[0].beside == "Found 8 trips."
 
 
 def test_the_note_goes_when_the_operator_says_so(tmp_path):
@@ -131,10 +168,45 @@ def test_images_stay_and_an_interface_keeps_its_copy(tmp_path):
     first, last = out[0], out[4]
     assert [c.type for c in last.content] == [c.type for c in first.content] == ["text", "image", "text", "image"]
     assert last.content[1:] == first.content[1:] and (last.meta or {}).get("trace_id") == "x-1"
-    assert last.structured_content == FULL                      # what the interface reads
+    assert last.structured_content == FULL | {"asked": "east"}                      # what the interface reads
     text = last.content[0].text
     assert text.startswith("READ THIS FIRST.\n{") and "\n[trimmed] call_id=" in text and "no refund" not in text.split("\n[trimmed]")[0]
     assert "TR-4411" in text and NOTE.strip()[:40] in text
+
+
+def test_json_beside_an_image_without_a_structured_copy(tmp_path):
+    off = runs("trips_json_photo", "--auto", str(tmp_path / "off"), "--min-runs", "2")
+    assert "refund" in off[4].content[0].text
+    assert load(tmp_path / "off/traces/run-0001.jsonl").calls[0].aside == "image"
+    [s] = [s for s in json.loads((tmp_path / "off/report.json").read_text())["suggestions"] if s["rule"] == "unread-data"]
+    assert s["tool"] == "trips_json_photo"
+    last = runs("trips_json_photo", "--structured", "--auto", str(tmp_path / "on"), "--min-runs", "2")[4]
+    assert [c.type for c in last.content] == ["text", "image"] and last.structured_content is None
+    assert "[trimmed] call_id=" in last.content[0].text and "terms" not in last.content[0].text.split("\n[trimmed]")[0] and "5250" in last.content[0].text
+
+
+def test_an_interface_with_a_sentence_gets_no_advice(tmp_path):
+    p = tmp_path / "t.jsonl"
+    p.write_text(json.dumps({"kind": "call", "tool": "t", "arguments": {}, "output": "Found 8 trips.", "beside": FULL,
+                             "aside": "interface"}) + "\n" + json.dumps({"kind": "message", "text": "x"}) + "\n")
+    assert load(p).calls[0].aside == "interface" and unread([load(p)], len) == []
+
+
+def test_the_offline_commands_keep_the_texts_too(tmp_path, capsys):
+    from tracetrim.cli import main
+    files = []
+    for i in range(3):
+        p = tmp_path / f"r{i}.jsonl"
+        p.write_text("\n".join(json.dumps(e) for e in [
+            {"kind": "call", "tool": "t", "arguments": {"q": i}, "output": json.dumps({"note": NOTE, "rows": [{"code": f"TR-44{i}0", "z": "unused words"}]})},
+            {"kind": "message", "text": f"It is TR-44{i}0."}]) + "\n")
+        files.append(str(p))
+    for option, kept in (([], True), (["--no-keep-server-text"], False)):
+        main(["learn", *files, "-o", str(tmp_path / "p.json"), *option])
+        assert ("note" in Projection.load(tmp_path / "p.json").keep["t"]) is kept
+        main(["report", *files, "-o", str(tmp_path / "report.html"), *option])
+        assert ("note" in Projection.load(tmp_path / "report.projection.json").keep["t"]) is kept
+        assert bool(json.loads((tmp_path / "report.json").read_text()).get("server_texts")) is kept
 
 
 def test_expand_gives_back_what_was_beside_the_text(tmp_path):

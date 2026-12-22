@@ -212,6 +212,8 @@ class Learner:
         # 1.9, on by default: a text the server writes for the model, the same in every call, is not removed
         # (tracetrim.results.server_texts); False restores the rules of 1.8.
         self.keep_server_text = keep_server_text
+        # Set by a proxy with `--structured`: what it reads now needs no suggestion, though older traces show it unread.
+        self.structured = False
         self.protect_ids = protect_mode(protect_ids)
         if self.protect_ids == "none":
             raise ValueError('protect_ids: "all" or "record" in automatic mode')
@@ -397,8 +399,9 @@ class Learner:
 
     # -- observation ------------------------------------------------------
     def call(self, tool: str, arguments: dict, output: str, turn: int | None = None,
-             *, session_key: str | None = None, beside=None) -> int:
-        """Record a call of the open run; return its position in the run. `beside`: see contract.ToolResult."""
+             *, session_key: str | None = None, beside=None, aside: str | None = None) -> int:
+        """Record a call of the open run; return its position in the run. `beside`, `aside`: see
+        contract.ToolResult."""
         with self.lock:
             if not self.arrivals_reported:
                 self.arrived(time.time())
@@ -406,6 +409,8 @@ class Learner:
             e = {"kind": "call", "tool": tool, "arguments": arguments, "output": output}
             if beside is not None:
                 e["beside"] = beside
+            if aside is not None:
+                e["aside"] = aside
             if turn is not None:
                 e["turn"] = turn             # calls of one turn do not use each other's outputs
             self.events.append(e)
@@ -975,11 +980,14 @@ class Learner:
             called = [{c.tool for c in t.calls} for t in traces] if complete else []
             d["definitions"] = definitions.summarise(published, called, self.count, self.min_runs)
             d["definitions"]["unit"] = self._unit()
-        d["unread"] = results.unread(traces, self.count)
+        try:
+            d["unread"] = [] if self.structured else results.unread(traces, self.count)
+        except Exception:                    # noqa: BLE001 - a measure, as the two above
+            pass
         sugg = rp.suggestions(d)
         config, projection = rp.build_config(d, sugg, usages, "report.projection.json", training=training)
         if self.keep_server_text:
-            d["server_texts"] = results.keep_server_texts(projection, traces)
+            d["server_texts"] = results.keep_server_texts(projection, traces, self.count)
             sugg = rp.with_server_texts(sugg, d)
         # What the engine serves, so that the config read back elsewhere (`proxy --config`, `tracetrim apply`)
         # serves the same; keep_positions only when off, so that a config at the defaults is the file of 1.1.3.
@@ -1080,6 +1088,7 @@ class Learner:
                           **({"protect_ids": self.protect_ids} if self.protect_ids != "all" else {}),
                           **({"learning": self.learning} if self.learning != "1.1" else {}),
                           **({} if self.keep_server_text else {"keep_server_text": False}),
+                          **({"structured": True} if self.structured else {}),
                           "updated": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
         projection.save(self.dir / "report.projection.json")

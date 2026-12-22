@@ -240,6 +240,16 @@ def structured_apart(text: str, structured):
     return structured
 
 
+def kept_aside(content, text: str, apart, is_drawn: bool) -> str | None:
+    """What keeps the data of a result from being read or trimmed (contract.ToolResult.aside)."""
+    kinds = {getattr(c, "type", "text") for c in content}
+    if "resource" in kinds:
+        return "resource"                    # a file in the result: it may hold the data again
+    if is_drawn and apart is not None:
+        return "interface"
+    return "image" if kinds - {"text"} and isinstance(parse_output(text), (dict, list)) else None
+
+
 def _expand_vars(x):
     if isinstance(x, str):
         return os.path.expandvars(x)
@@ -497,6 +507,7 @@ def _server(o: Options):
                        relearn_at_start=not o.background_relearn)
                if o.auto_dir else None)
     if learner:
+        learner.structured = o.structured
         learner.arrivals_reported = True         # on arrival, before any wait (`call_tool`)
     # `--structural` overrides the config: "toon" or "headroom" after the
     # projection (or alone, when there is no config yet).
@@ -860,6 +871,8 @@ def _server(o: Options):
             return None                      # the text is the data: read as always
         if engine.policy is not None and engine.policy.structural:
             return None                      # another encoding of the output: there is no JSON to put back
+        if any(getattr(c, "type", "") == "resource" for c in content):
+            return None                      # a file in the result may hold the data again
         found = results.read(texts, structured)
         if found is None or (is_drawn and found.form == "sentence"):
             return None                      # an interface reads the only copy there is
@@ -882,7 +895,7 @@ def _server(o: Options):
         new = iter(found.write(texts, trimmed, line, compact))
         blocks = [c.model_copy(update={"text": next(new)}) if getattr(c, "type", "") == "text" else c for c in content]
         meta = getattr(r, "meta", None)
-        return types.CallToolResult(content=blocks, structuredContent=structured if is_drawn else trimmed,
+        return types.CallToolResult(content=blocks, structuredContent=structured if is_drawn or structured is None else trimmed,
                                     **({"_meta": meta} if meta else {}))
 
     async def upstream_call(ctx, params, args, session, live):
@@ -915,20 +928,24 @@ def _server(o: Options):
             if is_error and not note.lower().startswith("error"):
                 note = "Error: " + note
             apart = structured_apart(text_part, structured)
+            aside = None if is_error else kept_aside(content, text_part, apart, (server, name) in drawn)
             if rec:
                 rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": note,
-                                      **({} if apart is None else {"beside": apart})}, ensure_ascii=False) + "\n")
+                                      **({} if apart is None else {"beside": apart}),
+                                  **({} if aside is None else {"aside": aside})}, ensure_ascii=False) + "\n")
                 rec.flush()
-            seen = engine.observe(call, ToolResult(note, verbatim=True, beside=apart))
+            seen = engine.observe(call, ToolResult(note, verbatim=True, beside=apart, aside=aside))
             live.call(params.name, note, note, seen.sizes)
             return r                     # exactly as the server sent it, metadata included
         raw = "".join(getattr(c, "text", "") or "" for c in content)
         apart = structured_apart(raw, structured)
+        aside = kept_aside(content, raw, apart, (server, name) in drawn)
         if rec:
             rec.write(json.dumps({"kind": "call", "tool": params.name, "arguments": args, "output": raw,
-                                  **({} if apart is None else {"beside": apart})}, ensure_ascii=False) + "\n")
+                                  **({} if apart is None else {"beside": apart}),
+                                  **({} if aside is None else {"aside": aside})}, ensure_ascii=False) + "\n")
             rec.flush()
-        obs = engine.observe(call, ToolResult(raw, beside=apart))
+        obs = engine.observe(call, ToolResult(raw, beside=apart, aside=aside))
         if isolated:
             isolated.remember(session, obs.call_id)
         text = obs.text

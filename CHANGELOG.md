@@ -10,8 +10,9 @@ What tracetrim does in front of real MCP servers: [docs/measures-mcp-servers.md]
 
 - **`tracetrim proxy --structured`, off by default.** The proxy read one form of result only, a text that is JSON. With
   the option it also learns from and trims data that are only in `structuredContent` ("Found 2 trips." and the trips
-  beside it), beside images, or inside a longer text. Images and words around the data stay as sent; `expand` works as
-  usual. When it is not sure (two copies that differ, the same data told in prose, a page in one field) the result
+  beside it), in a JSON text beside images, or both in `structuredContent` and inside a longer text. Images and words
+  around the data stay as sent; `expand` works as
+  usual. When it is not sure (two copies that differ, the same data told in prose, a page in one field, a file in the result) the result
   goes on whole. The copy an interface reads is never touched. Not with `--structural`.
 - **The report says what tracetrim does not read**: one suggestion per tool whose data are in those forms.
 - **`tracetrim check WRAPPER TRACES`**: what a wrapper written by hand, or by a model, would remove, and which fields the
@@ -19,7 +20,9 @@ What tracetrim does in front of real MCP servers: [docs/measures-mcp-servers.md]
   (`experiments/v19/wrapper_check.py`). [docs/check.md](docs/check.md).
 - **Changed behaviour: a text the server writes for the model is kept.** Some tools send instructions with the data, the
   same long text at the top of every result. The agent never writes it again, so learning took it for unused and removed
-  it. It is now kept, and the report names it. `--no-keep-server-text`, `AutoTrim(keep_server_text=False)`: as before.
+  it. It is now kept, by `learn` and `report` too, and the report names it. Only a text that stays the same while the
+  request and the rest of the result change: a page read twice is data. `--no-keep-server-text`,
+  `AutoTrim(keep_server_text=False)`: as before.
   None of the study's agents has such a field: no result of the paper changes.
 
 ## 1.8.2 (not released)

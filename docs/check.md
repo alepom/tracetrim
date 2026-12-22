@@ -21,11 +21,14 @@ The wrapper says, per tool, the fields to keep:
 It prints the tokens removed per tool, then what to look at:
 
 - **fields the wrapper removes and the runs used later**, with the calls, and in how many the value is in no other
-  result of the run. A value still readable elsewhere in the same result is no loss;
+  result of the run. A value still readable elsewhere in the same result is no loss, nor is one kept in the form the
+  agent wrote (4,821.50, for an amount of 482150 cents);
 - **patterns that match no field**: a typo, or a result with another shape than expected;
-- **results of which nothing is kept**, and tools never called in these runs, which are not checked.
+- **runs that do not end with the agent's answer**: what the answer used cannot be seen there, so a loss may be missed;
+- **results of which nothing is kept**, results that are not JSON, which are left whole, and tools never called in these runs, which are not checked.
 
-`--json` prints the same as JSON. `--strict` exits with status 1 when a used field is lost, for a CI job.
+`--json` prints the same as JSON. `--strict` exits with status 1 when a used field is lost, or when no
+run has an answer to check against, for a CI job.
 
 ## What it does not say
 

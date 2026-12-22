@@ -747,11 +747,14 @@ def suggestion(rule: str, lang: str, v: dict) -> str:
     if rule == "server-text":
         t, f = v["tool"], v["field"]
         return (f"`{t}` envía en `{f}` un texto largo, igual en cada llamada: palabras del servidor para el modelo, no "
-                "datos. El agente nunca las reescribe, así que parecen inútiles; se mantienen." if es else
+                "datos. El agente nunca las reescribe, así que parecen inútiles; se mantienen. "
+                f"Pesan {n(v['tokens'])} tokens en las llamadas leídas, que los ahorros esperados de este informe cuentan como quitados." if es else
                 f"`{t}` envoie dans `{f}` un texte long, identique à chaque appel : des mots du serveur pour le modèle, pas "
-                "des données. L'agent ne les réécrit jamais, elles semblent donc inutiles ; elles sont conservées." if fr else
+                "des données. L'agent ne les réécrit jamais, elles semblent donc inutiles ; elles sont conservées. "
+                f"Elles pèsent {n(v['tokens'])} jetons dans les appels lus, que les économies attendues de ce rapport comptent comme retirés." if fr else
                 f"`{t}` 在 `{f}` 中发送一段较长的文本，每次调用都相同：这是服务器写给模型的话，而不是数据。代理从不重写它，"
-                "因此看起来没有用处；它会被保留。")
+                "因此看起来没有用处；它会被保留。"
+                f"在读取的调用中它占 {n(v['tokens'])} 个 token，本报告的预期节省把它们算作已删除。")
     if rule == "definitions":
         k, total, runs, shown = v["never"], v["offered"], v["runs"], v["shown"]
         if es:

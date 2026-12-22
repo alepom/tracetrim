@@ -32,6 +32,7 @@ class Event:
     turn: int | None = None
     # Calls only: the data a server sent beside the output, as JSON text, when the output does not carry them (1.8.2).
     beside: str | None = None
+    aside: str | None = None   # calls only: "image", "interface" or "resource", see contract.ToolResult (1.9)
 
 
 @dataclass
@@ -81,6 +82,7 @@ def load_jsonl(path: Path) -> Trace:
                 turn=d.get("turn"),
                 beside=st if (st := d.get("beside")) is None or isinstance(st, str)
                 else json.dumps(st, ensure_ascii=False),
+                aside=d.get("aside"),
             ))
         elif kind in ("prompt", "message"):
             text = d.get("text") or ""

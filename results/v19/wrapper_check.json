@@ -31,7 +31,7 @@
   "check_today": {
    "minified": 479838,
    "after": 388583,
-   "calls_with_a_loss": 18
+   "calls_with_a_loss": 16
   },
   "same": true
  }

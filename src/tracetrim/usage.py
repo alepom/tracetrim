@@ -147,7 +147,7 @@ def parse_output(output: str | None):
         return None
     try:
         return json.loads(output)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):       # thousands of nested brackets: not data
         return None
 
 

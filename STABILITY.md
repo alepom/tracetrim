@@ -56,7 +56,9 @@ hold arguments, results, headers, tokens or the values of what a client declares
   - since 1.8, `keep_foreign_text` (`False` by default): keep the free-text fields the policy would remove while
     they are written in another language than the answers (`tracetrim.languages`). It changes what the model
     receives, so it arrives off. The learned config records it, as `"keep_foreign_text": true` and the fields under
-    `"keep_foreign"` (`{tool: [field, ...]}`), and `Policy` keeps them only while `"keep_foreign_text"` is true.
+    `"keep_foreign"` (`{tool: [field, ...]}`), and `Policy` keeps them only while `"keep_foreign_text"` is true;
+  - since 1.9, `keep_server_text` (`True` by default): keep a long text at the top of a result that is the same while
+    the request and the rest of the result change. `False` is written in the config, under `"auto"`.
   - `output`, `expand`, `done`, `offered`, `instructions`, `report`, `expand_tool`, `trimming`, and, since 1.7,
     `usage` (one model response's billed tokens: the provider's usage object or dict, or `input_tokens`,
     `output_tokens`, `cached_tokens`).
@@ -101,7 +103,7 @@ and later, and goes on learning from them.
 | `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn) |
 | `tools.json` | `tracetrim/tools@1` |
 | backup note written by `init` | `tracetrim/init-backup@1` |
-| `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"` and, since 1.8.2, `"beside"` (data the server sent beside the output), then `{"kind": "message", "text"}` |
+| `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"` and, since 1.8.2, `"beside"` (data the server sent beside the output) and, since 1.9, `"aside"` (what keeps the proxy from reading or trimming them: `"image"`, `"interface"`, `"resource"`), then `{"kind": "message", "text"}` |
 | `evidence/run-*.jsonl` | read back by tracetrim; its fields are not a public schema |
 
 **Rules for a format**

@@ -354,12 +354,16 @@ def with_server_texts(sugg: list[dict], d: dict) -> list[dict]:
     only once the projection is built."""
     out = list(sugg)
     for x in d.get("server_texts") or []:
-        v = {"tool": x["tool"], "field": x["field"]}
+        v = {"tool": x["tool"], "field": x["field"], "tokens": x["tokens"]}
         out.append({"rule": "server-text", "level": "review", "tool": x["tool"],
                     "en": f"`{x['tool']}` sends a long text in `{x['field']}`, the same in every call: words of the server for "
-                          "the model, not data. The agent never writes them again, so they look unused; they are kept.",
+                          "the model, not data. The agent never writes them again, so they look unused; they are kept. "
+                          f"They weigh {_n(x['tokens'], 'en')} tokens in the calls read, which the expected savings of this "
+                          "report count as removed.",
                     "it": f"`{x['tool']}` manda in `{x['field']}` un testo lungo, uguale in ogni chiamata: parole del server "
-                          "per il modello, non dati. L'agente non le riscrive mai, quindi sembrano inutili; vengono tenute.",
+                          "per il modello, non dati. L'agente non le riscrive mai, quindi sembrano inutili; vengono tenute. "
+                          f"Pesano {_n(x['tokens'], 'it')} token nelle chiamate lette, che i risparmi attesi di questo report "
+                          "contano come tolti.",
                     **{lang: i18n.suggestion("server-text", lang, v) for lang in i18n.EXTRA},
                     "action": {"kind": "manual", "type": "review_server_text", "tool": x["tool"], "fields": [x["field"]]}})
     return out

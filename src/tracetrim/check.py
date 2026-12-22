@@ -10,7 +10,7 @@ A wrapper says, per tool, the fields to keep:
 
 It is replayed on recorded runs, with no model: each output is cut as the wrapper says, and the fields the run used
 later (tracetrim.usage) are looked for in what is left. A field is lost only if its value can no longer be read in that
-output: a second copy of a value is no loss. In the study a wrapper written from the documentation alone dropped the
+output: a second copy of a value, or the form the agent wrote (4,821.50 for 482150 cents), is no loss. In the study a wrapper written from the documentation alone dropped the
 one field that held the real address of a page (paper, Study 6): this is the check that finds it.
 """
 from __future__ import annotations
@@ -57,13 +57,24 @@ def _forms(payload, comma_grouping: bool = True) -> set:
     return out
 
 
+def _bare(form: tuple[str, ...]) -> str:
+    """A form without its separators: 4,821.50 and 4.821,50 and 4821.50 are one number."""
+    return re.sub(r"\W", "", "".join(form))
+
+
+def _short(form: tuple[str, ...]) -> tuple[str, ...]:
+    """The same amount as JSON writes the number: 4821.50 -> 4821.5."""
+    return (re.sub(r"([.,]\d)0$", r"\1", form[0]),) if len(form) == 1 else form
+
+
 def check(wrapper: dict[str, list[str]], traces, count, *, normalize: bool = True, comma_grouping: bool = True) -> dict:
     """Tokens and losses of a wrapper on recorded runs. Losses are detected as learning detects use, not judged.
     `normalize`, `comma_grouping`: see usage.analyse; both off, the detection of the paper's Study 1."""
     patterns = {tool: [(p, compile_pattern(p)) for p in ps] for tool, ps in wrapper.items()}
     tools: dict[str, dict] = {}
-    matched, lost_in_run = defaultdict(set), []
+    matched, with_a_loss, unanswered = defaultdict(set), 0, 0
     for trace in traces:
+        unanswered += not (trace.events and trace.events[-1].kind == "message")
         pos, first, _ = first_written(trace)
         at = [i for i, e in enumerate(trace.events) if e.kind == "call" and e.output is not None]
         calls = analyse(trace, normalize=normalize, comma_grouping=comma_grouping)
@@ -106,8 +117,10 @@ def check(wrapper: dict[str, list[str]], traces, count, *, normalize: bool = Tru
                     k = plain + (transformed_keys(value, path) if normalize else [])
                     if not written_after(value, k, first, pos[i]):
                         continue                 # the field is used, by another of its values
-                    # The forms the run wrote; written only transformed (a date for a timestamp): the value itself.
-                    k = {x for x in plain if first.get(x, -1) > pos[i]} or set(plain)
+                    # The forms the run wrote; written only transformed (a date for a timestamp): the value itself, or that form.
+                    wrote = {_bare(x) for x in k if first.get(x, -1) > pos[i]}
+                    k = {x for x in plain if first.get(x, -1) > pos[i]} or \
+                        {*plain, *(y for x in k if _bare(x) in wrote for y in (x, _short(x)))}
                     if not (k & kept):
                         gone.setdefault(path, []).append(k)
             if gone:
@@ -115,20 +128,21 @@ def check(wrapper: dict[str, list[str]], traces, count, *, normalize: bool = Tru
                 t["lost"].update(gone.keys())
                 losses.append((c.tool, gone))
         everywhere = set().union(*readable) if readable else set()
+        with_a_loss += bool(losses)
         for tool, gone in losses:
             nowhere = [p for p, forms in gone.items() if any(not (f & everywhere) for f in forms)]
             tools[tool]["lost_nowhere_else"].update(nowhere)
-            lost_in_run.append(trace.name)
     called = set(tools)
+    read = {n for n, t in tools.items() if t["unread_calls"] < t["calls"]}       # no field to match in prose
     for name, t in tools.items():
         t["lost"] = [{"field": f, "calls": n, "calls_with_no_other_copy_in_the_run": t["lost_nowhere_else"].get(f, 0)}
                      for f, n in t["lost"].most_common()]
         del t["lost_nowhere_else"]
-    return {"runs": len(traces), "runs_with_a_loss": len(set(lost_in_run)),
+    return {"runs": len(traces), "runs_with_a_loss": with_a_loss, "runs_without_an_answer": unanswered,
             "minified": sum(t["minified"] for t in tools.values()), "after": sum(t["after"] for t in tools.values()),
             "tools": tools,
             "patterns_that_match_nothing": {tool: [p for p, _ in ps if p not in matched[tool]] for tool, ps in patterns.items()
-                                            if tool in called and any(p not in matched[tool] for p, _ in ps)},
+                                            if tool in read and any(p not in matched[tool] for p, _ in ps)},
             "tools_never_called": sorted(set(patterns) - called), "tools_not_in_the_wrapper": sorted(called - set(patterns))}
 
 
@@ -140,6 +154,9 @@ def text(r: dict) -> str:
         out.append(f"{name[:38]:38} {t['calls']:>5} {t['minified']:>9,} {t['after']:>9,} {share(t['after'], t['minified']):>8} "
                    f"{t['calls_with_a_loss'] if t['in_wrapper'] else 'not in the wrapper':>18}")
     lost = [(n, x) for n, t in r["tools"].items() for x in t["lost"]]
+    if r["runs_without_an_answer"]:
+        out += ["", f"{r['runs_without_an_answer']} of {r['runs']} runs do not end with the agent's answer: what the answer used "
+                    "cannot be seen there, so a loss may be missed. Record the answer too (`tracetrim_done`)."]
     if lost:
         out += ["", "Fields the wrapper removes and the runs used later:"]
         out += [f"  {n} · {x['field']}: {x['calls']} calls" + (f", {k} with no other copy in the run"
@@ -152,6 +169,9 @@ def text(r: dict) -> str:
     empty = [f"`{n}` ({t['empty_calls']} calls)" for n, t in r["tools"].items() if t["empty_calls"]]
     if empty:
         out.append(f"\nOf some results the wrapper keeps nothing: {', '.join(empty)}")
+    prose = [f"`{n}` ({t['unread_calls']} of {t['calls']} calls)" for n, t in r["tools"].items() if t["in_wrapper"] and t["unread_calls"]]
+    if prose:
+        out.append(f"\nNot JSON, so left whole and not checked: {', '.join(prose)}")
     if r["tools_never_called"]:
         out.append(f"\nNever called in these runs, so not checked: {', '.join(r['tools_never_called'])}")
     out.append("\nA loss is detected, as learning detects use: a value that reappears by chance counts, a field used only to "
