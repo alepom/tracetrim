@@ -34,8 +34,8 @@ for the two models and the two stages.
 ## Measures (`experiments/v7a/analysis.py`, written before any run; per model, the code of v5b's analysis)
 
 - **Primary, per model:** cost per run of T over R, repetitions of a task averaged first, 95% bootstrap interval over
-  tasks (10,000 draws, seed 261201, as in v5b). «T costs less» if the upper bound is below 1, «T costs more» if the lower bound is above 1, «no
-  difference shown» otherwise.
+  tasks (10,000 draws, seed 261201, as in v5b). «T costs less» if the upper bound is below 1, «T costs more» if the
+  lower bound is above 1, «no difference shown» otherwise.
 - **The prediction holds** for a model if its predicted ratio is inside the interval. It is **useful** if, besides, the
   side of 1 is the right one wherever the interval excludes 1.
 - **Quality:** runs passing every gate, per arm. T is «not worse» if it passes no fewer than R minus 2, out of 20.
@@ -54,13 +54,13 @@ for the two models and the two stages.
 
 Four models, three of one family; one simulated case; the line rests on two points. In Study 5 the T arm of the first
 model had no text previews. R and T are not interleaved, unlike v5b: the prediction must come before T, and a change
-of the provider between the two stages, hours apart, would weigh on the ratio. The two new models have the same prices for input and output, and cached input at a
-twentieth of the input price, against a tenth for `gemini-3.8-flash`.
+of the provider between the two stages, hours apart, would weigh on the ratio. The two new models have the same prices
+for input and output, and cached input at a twentieth of the input price, against a tenth for `gemini-3.8-flash`.
 
 ## Stop rules
 
-Private caps, entry `v7a` of `experiments/caps.local.json`, shared by the two models; no amount in versioned files. A run that fails twice for
-infrastructure is missing; above 10% of the slots, the analysis says so.
+Private caps, entry `v7a` of `experiments/caps.local.json`, shared by the two models; no amount in versioned files. A run
+that fails twice for infrastructure is missing; above 10% of the slots, the analysis says so.
 
 ## Deviations
 
