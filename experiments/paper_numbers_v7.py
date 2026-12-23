@@ -149,6 +149,34 @@ def macros(m, GEN: Path) -> None:
                       + sum(len(x["T"]) for x in closing["by_task"].values()) + closing["T_over_R"]["pairs"] + retry["runs"]
                       + sum(sum(x["runs"].values()) for x in ci_runs.values())))
 
+    # ---- what the review of version 7 asked for (results/v10a/shares.json, "context")
+    x = extra["context"]
+    m("SsevHardShareFlash", share(x["share_on_hard_billing"]["flash"], 0))
+    m("SsevHardShareGpt", share(x["share_on_hard_billing"]["gpt"], 0))
+    m("SsevFixedBillSeq", f3(x["fixed_as_the_sequence"]["C4"]["ratio"]))
+    m("SsevFixedCiSeq", f3(x["fixed_as_the_sequence"]["C5"]["ratio"]))
+    assert [x["fixed_as_the_sequence"][k]["runs"] for k in ("C4", "C5")] == [gpt[k]["runs_after_learning"] for k in ("C4", "C5")]
+    pair("LearnFlash", x["learning_runs"]["flash"])
+    pair("LearnHyd", x["learning_runs"]["hydrogen"])
+    sent = ci_runs["flash"]["arms"]
+    m("SsevSentL", _q(sent["L"]["tokens_sent"], 2))
+    m("SsevSentA", _q(sent["A"]["tokens_sent"], 2))
+    m("SsevHardTrimmedCost", f3(x["flash_sequence_after_learning"]["trimmed"]["cost_over_R"]))
+    m("SsevHardWholeCost", f3(x["flash_sequence_after_learning"]["whole"]["cost_over_R"]))
+    m("SsevHardWholeN", str(x["flash_sequence_after_learning"]["whole"]["runs"]))
+    assert x["flash_sequence_after_learning"]["trimmed"]["runs"] == 10
+    pair("ValuesOrd", x["values_on_ordinary_tasks"])
+    lo, hi = sorted(x["share_on_the_real_server"].values())
+    m("SsevServerShareMin", share(lo, 0))
+    m("SsevServerShareMax", share(hi, 0))
+    whole_short, whole_long = (extra["cache"]["flash R"][f"missed_after_a_{z}_request"] for z in ("short", "long"))
+    assert whole_short[0] == 0
+    m("SsevCacheWholeShort", str(whole_short[1]))
+    m("SsevCacheWholeLongMissed", str(whole_long[0]))
+    m("SsevCacheWholeLong", str(whole_long[1]))
+    m("SsevClosingCut", share(1 - closing["primary_T_over_T_always"]["point"], 0))
+    m("SsevServerShort", f"{pub['T_over_R']['point']:.2f}")
+
     # ---- the table that puts models and tasks side by side
     fixed, rows = extra["gpt_fixed_projection"], extra["rows"]
     pair("FixedBill", fixed["C4"])

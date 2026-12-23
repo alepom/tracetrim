@@ -20,7 +20,8 @@ author's review. No independent human rater read every answer, and no agreement 
   misdiagnosed a ticket in two of three runs).
 \item \textbf{One model.} All runs of Studies 1 and 2 used \texttt{gpt-5.6-terra} at default parameters. Whether other models use
   tool outputs differently, or read projected and TOON-encoded outputs differently, is untested in these two studies;
-  Part~D and Study~5 ran projected (never TOON-encoded) outputs with \texttt{\SfiveModel}.
+  Part~D and Study~5 ran projected (never TOON-encoded) outputs with \texttt{\SfiveModel}, and Study~7 with
+  that model, \texttt{\SsevHydrogen} and \texttt{\SsevHelium}.
 \item \textbf{Replay is not a live loop.} Phases B and Study 2 replay a fixed sequence of calls up to the final
   answer; in a live loop a projected output can also change which calls come next. Phase C measured the live loop
   on two cases only.
@@ -105,8 +106,9 @@ author's review. No independent human rater read every answer, and no agreement 
 \item \textbf{Study 7.} The two sets of tasks differ in more than the share of tool results, and with the Gemini models they were not run
   in the same mode: a fixed projection on the ordinary billing tasks, automatic mode on CI triage (only \texttt{\SfiveGPTModel} has both on both). The comparison was
   put together after the results, and three models on two sets of tasks are few. The CI triage tasks are ten, on one simulated repository, written, like the
-  library, by an AI agent, with one or two runs per task and arm; quality there is what the gates check, and no judge read the answers. The sequences are two per model on CI triage and one in v9a, so they
-  describe automatic mode rather than estimate its effect. Promotion, an option of the library, was on in all of them. Arms of
+  library, by an AI agent, with one or two runs per task and arm; quality there is what the gates check, and no judge read the answers. The sequences are two per model on CI triage and one per model in v9a, one of
+  them continued in v9b, so they
+  describe automatic mode rather than estimate its effect. Promotion, off by default in the library, was on in all of them: the saving on CI triage was not measured with the default settings. Arms of
   v9a, parts A and B, are compared with runs of earlier campaigns; \SsevAgainRuns{} runs of the oldest, repeated, cost \SsevAgain{} times the first ones
   \SsevAgainCI. The real server is one, with \SsevServerTasks{} tasks and one model, and no saving was established on it. The billed input that guides the brake is known to the
   library in an agent's own loop, not to the proxy. What the cache served depends on the provider, and the prices are the list prices of December 2026.

@@ -67,7 +67,7 @@ from the documentation alone dropped the field that held a page's real address. 
 the projection removes a free-text field written in another language than the answer, which usage detection cannot
 see when the agent translates it. \textbf{Study~7}, added in version~7, returns to the question Study~5 left open, whether the
 model or the task decides if trimming pays, in \SsevRuns{} live runs under four more frozen protocols. On billing tasks two more models paid
-more, as the second one had. On CI triage tasks, where tool results are most of the cost, two of those same models saved
+more, as the second one had. On CI triage tasks, where tool results are most of the cost, two of these three Gemini models saved
 (\SsevCiFlash{} and \SsevCiHyd{} times the cost of complete outputs), in automatic mode and with every gate passed. The study also measures what automatic mode
 does where trimming does not pay, and finds, on a server that took no part in development, a cost of the proxy's own making, since reduced.
 
@@ -92,5 +92,4 @@ cost of a run that bounds, under stated conditions, what trimming tool outputs c
 from per-turn billed usage before trimming anything, and a check of a free token count against billing; (x) an
 offline comparison with wrappers written by hand, blind and by a developer who reads the outputs, which says where a
 wrapper is enough and what learning adds; (xi) a measure of the fields an agent may translate, with a check the
-library now runs on every report; (xii) a live comparison of the same models on two sets of tasks, which ties the saving to the
-share of tool results in the cost, and a brake that lets automatic mode stop where trimming does not pay.
+library now runs on every report; (xii) a live comparison of the same models on two sets of tasks, which relates the saving to the share of tool results in the cost, and a brake that lets automatic mode stop where trimming does not pay.

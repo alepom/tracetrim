@@ -221,7 +221,7 @@ def transport_for(name: str, spec: dict):
 
 def has_ui(tool) -> bool:
     """Does the tool draw an interface from its results (MCP Apps, apps in ChatGPT)? The interface reads
-    `structuredContent`: a field removed there could break what the person sees, so that copy is left whole (1.8.2)."""
+    `structuredContent`: a field removed there could break what the person sees, so that copy is left whole (1.9)."""
     meta = getattr(tool, "meta", None) or {}
     ui = meta.get("ui")
     return bool((isinstance(ui, dict) and ui.get("resourceUri")) or meta.get("ui/resourceUri")
@@ -231,7 +231,7 @@ def has_ui(tool) -> bool:
 def structured_apart(text: str, structured):
     """The structured copy of a result when it holds data its text does not carry, else None. MCP asks servers to
     write the same JSON in the text, but a sentence ("Found 2 trips.") with the data in `structuredContent` is common,
-    and some hosts give the model both: the values the agent cites from there are the server's (1.8.2)."""
+    and some hosts give the model both: the values the agent cites from there are the server's (1.9)."""
     if structured is None:
         return None
     try:
@@ -497,7 +497,7 @@ def _server(o: Options):
     from mcp import ClientSession, types
     from mcp.server.lowlevel import Server
 
-    from .auto import DONE, DONE_REPLY, LIGHT, Learner, Run
+    from .auto import DONE, DONE_REPLY, LIGHT, SAME_TASK, Learner, Run
     from .clientlog import ClientLog, SessionKeys
     from .evidence import Adaptive
 
@@ -777,10 +777,15 @@ def _server(o: Options):
         drawn.clear()
         drawn.update((n, t.name) for n, ts in listed.items() for t in ts if has_ui(t))
         exposed = {v: k for k, v in routes.items()}
-        return [t.model_copy(update={"name": exposed[(n, t.name)]}) for n, ts in listed.items() for t in ts]
+        out = [t.model_copy(update={"name": exposed[(n, t.name)]}) for n, ts in listed.items() for t in ts]
+        schemas.clear()
+        schemas.update((t.name, t.input_schema) for t in out)
+        return out
 
     known: set[bytes] = set()                # the open transport sessions, when they are isolated
-    unasked: set[bytes | None] = set()       # `--closing light`: those whose last listing had no tracetrim_done
+    offered: dict[bytes | None, bool] = {}   # `--closing light`: whether their last listing had tracetrim_done
+    last_reply, serving = [0.0], [0]         # without isolated sessions: when the last call ended, those in progress
+    schemas: dict[str, dict] = {}            # by exposed name, for the SDK (see `Server` below)
 
     def transport_key(connection):
         """The key of an isolated session; its run is closed when the client ends it."""
@@ -791,31 +796,35 @@ def _server(o: Options):
 
             def ended():
                 known.discard(key)
-                unasked.discard(key)
+                offered.pop(key, None)
                 isolated.ended(key)
             at_exit.callback(ended)
         return key
 
-    async def offers_done(ctx) -> bool:
-        """Whether this listing has `tracetrim_done`. With `--closing light` a client that lists the tools again starts
-        another task: a run that was not asked for its answer ends here, so that its calls are never taken for those of
-        a run that is (a client with one session for every task, or none)."""
+    def offers_done(ctx) -> bool:
+        """Whether this listing has `tracetrim_done`. With `--closing light` a run that was not asked for its answer must
+        never be continued by one that is: the calls of two tasks would be learned from as one. So while a run is open
+        the answer to a listing stays the same (some clients list before every turn of the model). Only a client that
+        lists again after a pause is taken to start another task: the run it left open is closed by the next call, or by
+        the sweeper, as after a long pause, and never by the listing, which must not wait for a relearning."""
         if o.closing != LIGHT:
             return True
         key = transport_key(getattr(ctx.session, "_connection", None)) if isolated else None
-        if key in unasked:
-            session = isolated.sessions.get(key) if isolated else None
-            if session and session.run.events:
-                async with isolated.request(session, closing=True):
-                    with learner.use_run(session.run):
-                        await close_idle(session)
-            elif not isolated and learner.events:
-                await close_idle()
-            if background is not None:
-                await background.settled()
-        wanted = learner.wants_answer()
-        (unasked.discard if wanted else unasked.add)(key)
-        return wanted
+        session = isolated.sessions.get(key) if isolated else None
+        run = session.run if session else None if isolated else learner.run
+        left = None
+        if run is not None and run.events and key in offered:     # not a client that calls before it lists
+            asked = offered[key]
+            quiet = (asyncio.get_running_loop().time() - session.activity if session else time.time() - last_reply[0])
+            if asked or (session.pending if session else serving[0]) or quiet < SAME_TASK:
+                return asked
+            left = run
+            if session:
+                isolated.ended(key)
+            else:
+                last_call[0] = float("-inf")
+        offered[key] = learner.wants_answer(left)
+        return offered[key]
 
     async def list_tools(ctx, params):
         up = await upstream_tools(ctx.lifespan_context["sessions"])
@@ -831,7 +840,7 @@ def _server(o: Options):
                 await background.settled()        # recorded after the relearning in progress, which reads the list
             if learner.finish_pending():
                 await relearn_now(quiet=True)
-            if await offers_done(ctx):
+            if offers_done(ctx):
                 tools.append(types.Tool(**DONE))
             # The list as published, for the report's section on tool definitions. A record
             # that fails costs the section, never the listing.
@@ -865,7 +874,12 @@ def _server(o: Options):
                         await close_idle(session)
                 with learner.use_run(session.run):
                     return await handle_tool(ctx, params, session, session.live)
-        return await handle_tool(ctx, params, None, live)
+        serving[0] += 1
+        try:
+            return await handle_tool(ctx, params, None, live)
+        finally:
+            serving[0] -= 1
+            last_reply[0] = time.time()
 
     async def handle_tool(ctx, params, session, live):
         args = params.arguments or {}
@@ -902,6 +916,10 @@ def _server(o: Options):
                         await background.settled()    # served after the relearning of that closing, as without
                 # After any wait: the next call measures the client's pause, never the relearning (REVISIONE-14b-bis).
                 last_call[0] = time.time()
+            if learner and o.closing == LIGHT:
+                # Sampling learns from the answer: a run that will not have one gets none (`Learner.sample`).
+                key = session.key if isolated else None
+                learner.run.answer_expected = offered.get(key, True)
             # No await since `settled`: from here until it is recorded, a relearning waits for this call.
             with background.call() if background is not None else nullcontext():
                 return await upstream_call(ctx, params, args, session, live)
@@ -1023,6 +1041,9 @@ def _server(o: Options):
     skill_done = learner is not None and o.closing != LIGHT
     server = Server("tracetrim-proxy", version=VERSION, lifespan=upstream, on_list_tools=list_tools,
                     on_call_tool=call_tool,
+                    # Without it the SDK asks `list_tools`, before every call with arguments, for the tool's schema
+                    # (protocol 2026-07-28): a listing no client made, taken for the start of another task.
+                    get_tool_input_schema=schemas.get,
                     # One sentence, for hosts that show a server's instructions and do not load skills.
                     instructions=skill.pointer(done=skill_done) if publish else None)
     if o.log_client:

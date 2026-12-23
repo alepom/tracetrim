@@ -235,3 +235,25 @@ def test_a_number_in_a_text_is_the_same_however_it_is_grouped(said, source):
     out = json.dumps({"abstract": f"We studied {source} adults."})
     assert grounding.unsupported(trace(f"A study of {said} adults.", [out])) == (1, [])
     assert grounding.unsupported(trace(f"A study of {said[:-1]}9 adults.", [out]))[1] == ([] if said[-1] == "9" else [said[:-1] + "9"])
+
+
+@pytest.mark.parametrize("source, said, reported", [
+    ("take 2 500 mg tablets", "2500", ["2500"]),          # a space may not group: the review of 1.9
+    ("1 500 g of flour", "1500", ["1500"]),
+    ("sizes 12 345 678", "12345678", ["12345678"]),
+    ("a cohort of 153 902 people", "153,902", []),         # it does when the answer groups the number too
+    ("a cohort of 153,902 people", "153 902", []),
+    ("a cohort of 153902 people", "153\u202f902", []),
+    ("a cohort of 153902 people", "153'902", []),
+    ("a cohort of 153902 people", "153 903", ["153", "903"]),
+    ("a balance of 6,582.50 euros", "6582.50", []),
+    ("a balance of 6582.50 euros", "6.582,50", []),
+    ("a balance of 6,582.50 euros", "6582.75", ["6582.75"])])
+def test_where_the_groups_of_a_number_are_doubtful(source, said, reported):
+    for out in (json.dumps({"text": source}), source):
+        assert grounding.unsupported(trace(f"It is {said} here.", [out]))[1] == reported
+
+
+def test_two_columns_of_a_table_are_not_a_grouped_number():
+    assert grounding.unsupported(trace("Order 12345.", ["id,qty\n12,345\n13,100"]))[1] == ["12345"]
+    assert grounding.unsupported(trace("12345 orders.", ["there were 12,345 orders"]))[1] == []

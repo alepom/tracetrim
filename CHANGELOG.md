@@ -32,7 +32,10 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
 - **A run ends with its session**: with `--isolate-sessions`, a client that closes its HTTP session closes its open run at
   once, not after the pause.
 - **Fixed: false alarms on grouped numbers.** The check on the answer reported `6,582` when the text of the source had
-  `6582`, and `153,902` when it had `153 902`.
+  `6582`, and `153,902` when it had `153 902`, or the other way round. A space between digits counts as grouping only when the answer groups the
+  number too: `2 500 mg tablets` does not make `2500` right.
+- **The proxy no longer lists its servers' tools before every call.** On protocol 2026-07-28 the MCP SDK looks the tool's schema up before
+  each call with arguments, and asked our listing for it.
 - **A saving with two Gemini models** (protocol v10a): on the CI triage tasks, where tool results are most of the cost, automatic mode cost
   0.881 [0.845, 0.922] times complete outputs with `gemini-3.8-flash` and 0.746 [0.694, 0.793] with `gemini-4-hydrogen`, with every gate passed ([docs/measures-v10a.md](docs/measures-v10a.md)).
 - **Two more models measured** (protocol v7a): with `gemini-4-hydrogen` and `gemini-helium` trimming lost no gate and cost
@@ -57,13 +60,10 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   request and the rest of the result change: a page read twice is data. `--no-keep-server-text`,
   `AutoTrim(keep_server_text=False)`: as before.
   None of the study's agents has such a field: no result of the paper changes.
-
-## 1.8.2 (not released)
-
 - **Fixed: a tool with an interface keeps its structured copy whole.** Tools of MCP Apps and of apps in ChatGPT draw an
   interface from `structuredContent`. The proxy trimmed that copy together with the text, and a missing field could
   break what the person sees. It now trims the text only. In a host that gives the model the structured copy too, the
-  model then receives those fields again: the only change to what the model receives in this release.
+  model then receives those fields again.
 - **Fixed: false alarms of the check on the answer.** Many MCP servers write a sentence in the text ("Found 2 trips.")
   and send the data only in `structuredContent`, which some hosts give to the model. The proxy recorded the text alone,
   so the report said that the prices and codes the agent cited were in no tool output. The structured copy is now

@@ -54,7 +54,9 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)*)\s?(?:%|per ?cento|percent)", re.I)
 # The same number grouped in thousands, or not: an answer writes `6,582` or `153 902` where a text of the outputs has
 # `6582` or `153,902` (1.9). The numbers of a JSON result are compared as numbers (`close`); these are inside texts.
-_GROUPED = re.compile(r"(?<![\w.,])[1-9]\d{0,2}(?:([.,'\u2019 \u00a0\u202f])\d{3})(?:\1\d{3})*(?![\w]|[.,]\d)")
+_GROUPED = re.compile(r"(?<![\w.,])([1-9]\d{0,2}(?:([.,'\u2019 \u00a0\u202f])\d{3})(?:\2\d{3})*)(?:(?!\2)[.,](\d{1,2}))?"
+                      r"(?![\w]|[.,]\d)")
+_SPLIT = " \u00a0\u202f'\u2019"           # separators at which `_WORD` cuts a number into pieces
 TOLERANCE = 0.05          # a rounding: within 5% of a value of the outputs
 
 
@@ -65,14 +67,28 @@ def _body(text: str) -> str:
     return split_notice(text)[0]
 
 
-def ungrouped(text: str) -> set[str]:
-    """The digits of the numbers this text writes in groups of thousands: `6,582` gives `6582`."""
-    return {"".join(ch for ch in m[0] if ch.isdigit()) for m in _GROUPED.finditer(text)}
+def _joined(m: re.Match) -> str:
+    return "".join(ch for ch in m[1] if ch.isdigit()) + (f".{m[3]}" if m[3] else "")
 
 
-def support(texts) -> tuple[set[str], list[float]]:
-    """Every word under which a value of these outputs or arguments can reappear, and their numbers."""
+def ungrouped(text: str, table: bool = False) -> set[str]:
+    """The numbers this text writes in groups of thousands, without the groups: `6,582.50` gives `6582.50`. Not those a
+    plain space may only seem to group (`2 500 mg tablets`): see `spaced`. `table`: a text that is not JSON, where a
+    line that is only `12,345` may be two columns."""
+    lines = {line.strip() for line in text.split("\n")} if table else ()
+    return {_joined(m) for m in _GROUPED.finditer(text) if m[2] != " " and not (m[2] == "," and m[0] in lines)}
+
+
+def spaced(text: str) -> set[str]:
+    """The numbers a plain space groups: a value for an answer that groups it too, `153,902`, never for `153902`."""
+    return {_joined(m) for m in _GROUPED.finditer(text) if m[2] == " "}
+
+
+def support(texts, grouped: set[str] | None = None) -> tuple[set[str], list[float]]:
+    """Every word under which a value of these outputs or arguments can reappear, and their numbers. `grouped`: filled
+    with the numbers their texts group with a space (`spaced`)."""
     out: set[str] = set()
+    grouped = set() if grouped is None else grouped
     numbers: list[float] = []
     for text in texts:
         if text is None:
@@ -88,11 +104,13 @@ def support(texts) -> tuple[set[str], list[float]]:
                 if isinstance(v, str):
                     out.update(words(v))
                     out.update(ungrouped(v))
+                    grouped.update(spaced(v))
                 elif isinstance(v, (int, float)) and not isinstance(v, bool):
                     numbers.append(float(v))
         else:
             out.update(words(text))
-            out.update(ungrouped(text))
+            out.update(ungrouped(text, table=True))
+            grouped.update(spaced(text))
     return out, numbers
 
 
@@ -139,15 +157,24 @@ def answer_of(trace: Trace) -> str:
 def unsupported(trace: Trace) -> tuple[int, list[str]]:
     """(attributable values in the answer, those no output or argument of the run contains), in order, once each."""
     # Compared as usage detection compares (lower case), listed as the agent wrote them.
-    values = [w for w in _WORD.findall(answer_of(trace)) if attributable(w)]
+    answer = answer_of(trace)
+    values = [w for w in _WORD.findall(answer) if attributable(w)]
     if not values:
         return 0, []
     # The structured copy too, when it was recorded: many servers write "Found 2 trips." and send the prices there.
+    grouped: set[str] = set()
     known, numbers = support([e.output for e in trace.calls] + [e.beside for e in trace.calls if e.beside]
-                             + [e.text for e in trace.events if e.kind == "call"])
-    percents = set(_PERCENT.findall(answer_of(trace)))
-    missing = list(dict.fromkeys(w for w in values
-                                 if w.lower() not in known and not ungrouped(w) & known and not close(w, numbers, percent=w in percents)))
+                             + [e.text for e in trace.events if e.kind == "call"], grouped)
+    percents = set(_PERCENT.findall(answer))
+
+    def whole(m: re.Match) -> str:
+        """`153 902` in the answer is one number when the outputs have it: its pieces are not values of their own."""
+        n = _joined(m)
+        return " " if m[2] in _SPLIT and (n in known or n in grouped or close(n, numbers)) else m[0]
+    values_apart = [w for w in _WORD.findall(_GROUPED.sub(whole, answer)) if attributable(w)]
+    missing = list(dict.fromkeys(w for w in values_apart
+                                 if w.lower() not in known and not ungrouped(w) & (known | grouped)
+                                 and not close(w, numbers, percent=w in percents)))
     return len(values), missing
 
 

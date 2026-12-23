@@ -178,10 +178,15 @@ again. tracetrim needs the answer to learn, not to trim. So the tool is in the l
 
 What to know:
 
-- A run not asked for its answer ends when the client lists the tools again, when its session ends (`--isolate-sessions`), after the
-  pause, or at shutdown. It counts for the savings and the brake; nothing is learned from it, and its answer is not checked.
+- A run not asked for its answer ends when its session ends (`--isolate-sessions`), after the pause, at shutdown, or at the first call after
+  the client lists the tools again, if it does so 10 seconds or more after its last call: that is taken for another task. A client that lists
+  them before every turn of the model keeps one run, and the same list, for the whole task; two tasks less than 10 seconds apart count as one run. It counts for the savings and the brake; nothing is learned from it, and its answer is not checked.
 - A client that lists the tools once and stays connected for days keeps the list it got. If that was after learning, nothing
   new is learned until it connects again.
+- A run asked for its answer and not closed goes on into the next task, as with `--closing always`, and the two are learned from as one. It can happen a
+  little more often here, since the skill does not remind the agent.
+- With `--sample-rate`, results are sampled only in runs asked for their answer, the only ones that can show whether the field is used: one in 10
+  once learned. If you count on sampling, use `--closing always`.
 - With several clients at the same time over HTTP, use `--isolate-sessions`: without a closing call, only the session says whose run is whose.
 - The published skill does not mention `tracetrim_done`: its description says when to call it. A line in your own prompt that
   asks for it only "if the tool is available", as `tracetrim init` prints, still fits.
@@ -299,7 +304,7 @@ call `expand`.
 | - | - | - |
 | asks the field back and writes it | kept again from run 2 (ordinary learning) | the same; the promotion is on record |
 | asks it back and never writes it | never: after 2 requests the tool is switched off, saving left 11% | `--promote`: kept from run 3, saving left 54% |
-| never asks | never: 10 answers of 10 lack the field | `--sample-rate 0.34`: kept from run 5 to 10 depending on the seed (median 6, twenty seeds) |
+| never asks | never: 10 answers of 10 lack the field | `--sample-rate 0.34`: kept from run 5 to 10 depending on the seed (median 6, twenty seeds), every run closed with its answer |
 
 Before the change the saving on this tool was 61%.
 

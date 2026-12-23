@@ -139,7 +139,7 @@ def test_the_token_counts_in_the_documentation_are_the_measured_ones():
     count = lambda t: len(tiktoken.get_encoding("o200k_base").encode(t))   # noqa: E731
     base, full = count(skill.text()), count(skill.text(strategy=True))
     doc = (Path(__file__).resolve().parent.parent / "docs" / "skill.md").read_text()
-    assert f"| {base} |" in doc and f"| +{full - base} ({full} in all) |" in doc
+    assert f"| {count(skill.text(done=False))}, with the closing {base} |" in doc and f"| +{full - base} ({full} in all) |" in doc
     assert f"({count(skill.skill_md())} and {count(skill.skill_md(strategy=True))})" in doc
     assert f"points to the skill ({count(skill.pointer())} tokens)" in doc
 

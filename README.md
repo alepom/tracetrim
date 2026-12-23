@@ -86,7 +86,7 @@ The report counts affected runs and sessions, counting each session once per aff
 
 Add `--isolate-sessions` to `proxy --http PORT --auto WORKDIR` to keep calls, answers and
 recoverable originals separate for each HTTP transport session. Each session closes with its own
-`tracetrim_done`, on idle expiry (five minutes by default), or on proxy shutdown. The learned
+`tracetrim_done`, when the client ends it, on idle expiry (five minutes by default), or on proxy shutdown. The learned
 policy is shared across sessions. The live HTTP report includes closed runs. This option applies
 only to the automatic HTTP proxy. The function-calling adapter uses its caller's run boundaries.
 

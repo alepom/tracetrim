@@ -136,5 +136,61 @@
     22
    ]
   }
+ },
+ "context": {
+  "share_on_hard_billing": {
+   "gpt": 0.3989,
+   "flash": 0.2571
+  },
+  "fixed_as_the_sequence": {
+   "C4": {
+    "runs": 11,
+    "ratio": 0.849
+   },
+   "C5": {
+    "runs": 14,
+    "ratio": 0.581
+   }
+  },
+  "learning_runs": {
+   "flash": {
+    "pairs": 10,
+    "point": 1.079,
+    "ci95": [
+     1.01,
+     1.138
+    ]
+   },
+   "hydrogen": {
+    "pairs": 10,
+    "point": 1.008,
+    "ci95": [
+     0.922,
+     1.099
+    ]
+   }
+  },
+  "share_on_the_real_server": {
+   "out/v9a/C/traces": 0.3107,
+   "out/v9b/E/traces": 0.2927
+  },
+  "flash_sequence_after_learning": {
+   "trimmed": {
+    "runs": 10,
+    "cost_over_R": 1.087
+   },
+   "whole": {
+    "runs": 9,
+    "cost_over_R": 0.95
+   }
+  },
+  "values_on_ordinary_tasks": {
+   "pairs": 30,
+   "point": 0.981,
+   "ci95": [
+    0.938,
+    1.028
+   ]
+  }
  }
 }

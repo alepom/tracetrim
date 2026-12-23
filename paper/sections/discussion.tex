@@ -22,7 +22,8 @@ consequence is an architecture: learn offline from full traces, review, apply an
 adds a second route, not evaluated in Studies 1 and 2: the proxy offers the agent one more tool, through
 which the agent hands over its final answer, so that the gateway sees complete traces and can learn and apply the
 safe part of a projection on its own. Study 3 measured automatic learning through the function-calling adapter,
-not through the proxy; in the hosts checked, the agent did call that tool.
+not through the proxy; in the hosts checked, the agent did call that tool. Study~7 measured it through the proxy, on one server, and since then the agent is asked for its
+answer only in some runs.
 
 \paragraph{Where usage detection is blind.} The losses we found have one cause: the projection
 removes what the detector cannot see. The agent transforms values (timestamps into dates, cents into euros, URLs
@@ -55,7 +56,7 @@ library implements each step, including an MCP proxy that applies a configuratio
 changes to the agent. Reported savings should also be read against re-serialisation alone, which removes up to \ReserialAi{} of the
 real-API outputs and \ReserialAiv{} of the simulated ones without removing anything, and against a full minifier.
 The report's estimate of the share of tool results says whether to go on: where they are a small part of the cost there is little to
-save, whatever the model (Study~7). Where they are most of it, automatic mode was safe and useful in the runs measured, with the brake as a guard.
+save, whatever the model (Study~7). Where they are most of it, automatic mode lowered the cost with every gate passed in the runs measured, on CI triage only.
 Where a developer who knows the task can look at the tools' outputs, Study~6 suggests starting from a wrapper, or
 keeping the fields the developer knows are needed by hand, and using the library for its report and for the fields
 no one foresaw.
@@ -85,7 +86,8 @@ combine: the unions of Study~6 lost nothing on the primary measure.
 \paragraph{What else Study 3 shows.} Counting what \texttt{expand} sent back, the tool outputs shrank less where the
 agent recovered fields (\SthreeEOneTrimNeti{} against \SthreeEOneTrimBeforei{} before recovery, in the editorial
 plan), and the cost figure already includes that. The two corrections designed for harder cases of adaptation,
-promotion and sampling, were not needed in these runs, and sampling only cost tokens, so both stay off by default.
+promotion and sampling, were not needed in these runs, and sampling only cost tokens, so both stay off by default. Promotion was on in
+the sequences of Study~7 in an agent's own loop, where fields asked back were kept and not asked for again; its own effect was not measured.
 The agent also found a route around a removed field that no part of the library sees, another tool, which on an API
 billed per call has a price. The stricter post-hoc checks confirmed the answers in nearly all cases; the one
 recurring gap, a decline reason missing in billing support, came from the model's choice of which records to list
@@ -146,11 +148,12 @@ smaller than how much the output of a run varied between repetitions of the same
 
 \paragraph{What Study 7 adds: look at the task before the model.} After Study~5 one could read the results as a matter of model family: trimming
 pays with one and not with another. Study~7 does not support that reading. With two Gemini models that did not save on billing tasks, trimming saved on CI triage,
-at \SsevCiFlash{} and \SsevCiHyd{} times the cost of complete outputs. What changed is where the money goes: tool results were
-\SsevShareBillMin{} to \SsevShareBillMax{} of the cost with the Gemini models on the first tasks and \SsevShareCiMin{} to \SsevShareCiMax{} on the second. The model still
+at \SsevCiFlash{} and \SsevCiHyd{} times the cost of complete outputs. What differs most is where the money goes: tool results were
+\SsevShareBillMin{} to \SsevShareBillMax{} of the cost with the Gemini models on the first tasks and \SsevShareCiMin{} to \SsevShareCiMax{} on the second. The mode differed too, a fixed projection on the first and automatic mode on the second. The model still
 matters, in two ways. It decides how much is written, so the same billing tasks had a share of \SfiveShareResultsGptR{} with
 \texttt{\SfiveGPTModel}, enough for a saving. And it decides how the calls are made: an agent that asks for one tool at a time reads the
-same results many times from the provider's cache, at a tenth of the price, and there is less to save. The share is thus a ceiling and a first
-filter, not a forecast; the forecast made from it in v7a failed for one model of two. The second lesson concerns the integration. The
-largest avoidable cost found on a real server was the library's own: one more call to hand over the answer took \SsevClosingShare{} of the run.
+same results many times from the provider's cache, at a small part of the price, and there is less to save. The share is thus a ceiling and a first
+filter, not a forecast; the forecast made from it in v7a failed for one model of two, and where hidden fields are needed trimming can cost
+more even with a larger share (Section~\ref{sec:s7ci}). The second lesson concerns the integration. The
+largest avoidable cost found on a real server was the library's own: one more call to hand over the answer took an estimated \SsevClosingShare{} of the cost of a run.
 A tool that shortens what the agent reads must also count what it makes the agent write.

@@ -76,6 +76,7 @@ DONE_REPLY = "Recorded."     # constant, and terminal: it never asks the model f
 # answer twice and take one more turn: on short runs, more than trimming saves (docs/measures-v9a.md, part C).
 ALWAYS, LIGHT = "always", "light"
 ANSWER_EVERY = 10             # light: once learned, one run in this many is asked for its answer
+SAME_TASK = 10.0              # light: seconds after the last reply within which a new listing is of the same task
 # A tool is switched off when, over at least EXPAND_MIN_CALLS trimmed calls,
 # the agent asked to expand at least EXPAND_MAX_RATE of them.
 EXPAND_MIN_CALLS = 4
@@ -182,6 +183,8 @@ class Run:
     reply_pending: bool = False
     # The reply was `Recorded.`, not an error: a later repeat no longer moves the start of the pause (as up to 1.3).
     confirmed: bool = False
+    # False when nobody asked for this run's answer (the proxy, `--closing light`): sampling would learn nothing.
+    answer_expected: bool = True
 
 
 class Learner:
@@ -593,6 +596,8 @@ class Learner:
         the model whole? Decided by (seed, tool, call number): the same
         sequence in every process, and it goes on where it was after a restart."""
         a = self.adaptive
+        if not self.run.answer_expected:
+            return False
         with self.lock:
             s = self.state["sampling"].setdefault(tool, {"eligible": 0, "sampled": 0, "removed": 0, "added": 0})
             s["eligible"] += 1
@@ -669,6 +674,8 @@ class Learner:
                 with store.collect_close() as files:
                     if counted is not None:
                         self.expanded(counted)
+                        if self.state["unanswered"]:            # that run had no answer: the next is asked for its own
+                            self.state["unanswered"] = ANSWER_EVERY
                     if notes:
                         self._absorb(run, [], notes, None)
                     if sizes:
@@ -697,12 +704,20 @@ class Learner:
             self.state["refused_closings"] += 1
             self._save()
 
-    def wants_answer(self) -> bool:
+    def wants_answer(self, left: Run | None = None) -> bool:
         """`--closing light`: whether the next run should be closed with its answer. While learning, always; then one
         run in ANSWER_EVERY, and the one after a run without an answer in which the agent asked a hidden field back:
-        what is trimmed may no longer fit the tasks, and only an answer shows what they use."""
+        what is trimmed may no longer fit the tasks, and only an answer shows what they use. `left`: a run still open
+        that is about to be closed without its answer, counted as if it were."""
         with self.lock:
-            return self.state["complete_runs"] < self.min_runs or self.state["unanswered"] >= ANSWER_EVERY - 1
+            unanswered = self.state["unanswered"]
+            if left is not None:
+                unanswered = ANSWER_EVERY if self._asked_back(left.notes) else unanswered + 1
+            return self.state["complete_runs"] < self.min_runs or unanswered >= ANSWER_EVERY - 1
+
+    @staticmethod
+    def _asked_back(notes: list[dict]) -> bool:
+        return any(n["kind"] == "expand" and n.get("counts") for n in notes)
 
     def _next_run(self) -> int:
         # Also from the files: if the process died after writing a trace and
@@ -854,8 +869,8 @@ class Learner:
         # A measure: it never stops a closing.
         if not self.durable_closes:
             self._check_grounding(path, complete)
-        asked_back = any(n["kind"] == "expand" and n.get("counts") for n in notes)
-        self.state["unanswered"] = 0 if complete else ANSWER_EVERY if asked_back else self.state["unanswered"] + 1
+        self.state["unanswered"] = (0 if complete else ANSWER_EVERY if self._asked_back(notes)
+                                    else self.state["unanswered"] + 1)
         if complete:
             self.state["complete_runs"] += 1
             self.run.answered_at = time.time()

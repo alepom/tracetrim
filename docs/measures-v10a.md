@@ -18,7 +18,11 @@ cost with trimming:
 | `gemini-4-hydrogen` | 18% | 1.051 | 73% | 0.746 |
 | `gemini-helium` | 14% | 1.124 | - | not run |
 
-Fixed projection on billing and for GPT, automatic mode for the two Gemini models on CI triage. The share is a ceiling and a first filter, not a forecast.
+Fixed projection on billing and for GPT, automatic mode for the two Gemini models on CI triage. The share is a ceiling and a first filter, not a forecast: on the hard
+billing tasks it is 26% with `gemini-3.8-flash`, and trimming cost more there, because hidden fields were needed. And the mode is not the same: automatic mode was not run on the
+ordinary billing tasks with Gemini.
+
+Promotion (`--promote`), off by default, was on in these runs.
 
 ## Stage 1: `gemini-3.8-flash`
 
@@ -34,7 +38,7 @@ its sequence started. It was the first saving measured with a Gemini model.
 | `expand` calls per run | - | 0.4 |
 | Runs passing every gate | 20 of 20 | 20 of 20 |
 
-- First repetition only: 0.866 [0.821, 0.917]. With the 10 learning runs, where nothing is trimmed: 0.949. The learning weighs less the longer the use.
+- First repetition only: 0.866 [0.821, 0.917]. With the 10 learning runs, where results are only written as compact JSON: 0.949; those runs alone cost 1.079 [1.010, 1.138]. The learning weighs less the longer the use.
 - **Why here and not on the billing tasks** (1.06 to 1.32 with the same model and a frozen policy, [measures-v9a.md](measures-v9a.md)): there the output was 73% of the cost of ordinary runs, here 22%.
 - **Why less than the 0.61 of `gpt-5.6-terra`** on the same tasks: Gemini calls the tools nearly one at a time, 13.5 turns against 4, and 82% of its input is read from
   the cache, at a tenth of the price. The input falls by 31%, the part billed at full price by 7%. The cache also starts later: in the trimmed runs, after a request shorter than

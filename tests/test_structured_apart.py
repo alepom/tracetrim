@@ -1,4 +1,4 @@
-"""1.8.2: data that a server sends only in `structuredContent` count as returned by the tool in the check on the answer.
+"""1.9: data that a server sends only in `structuredContent` count as returned by the tool in the check on the answer.
 Until 1.8.1 only the text was recorded: with "Found 2 trips." and the prices beside it, every price the agent cited
 was reported as found in no tool output."""
 import asyncio

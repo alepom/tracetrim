@@ -196,7 +196,7 @@ request of the client; it never holds arguments, results, headers or tokens
 | To know whether | Look for |
 |---|---|
 | the host connects and the tools pass | `initialize` (or `server/discover`), then `tools/list` and a `tools/call` with the name of one of your tools |
-| it calls `tracetrim_done` | a `tools/call` named `tracetrim_done` at the end of the run |
+| it calls `tracetrim_done` | a `tools/call` named `tracetrim_done` at the end of the run, while tracetrim is learning; afterwards it is listed in one run in 10, or in all with `--closing always` |
 | it loads the skill | `io.modelcontextprotocol/skills` among the extensions it declares, then `skills/list` or `skills/get`, or `resources/read` of `skill://tracetrim/SKILL.md` |
 | its model reads the skill anyway | no Skills extension declared, but `resources/list` and then `resources/read` of `skill://tracetrim/SKILL.md` in the middle of a conversation: the model fetched it through the host's tool for MCP resources (Claude Code does this) |
 | `expand` works | after learning has started trimming, a `tools/call` named `expand` (and the report's count of expansions) |

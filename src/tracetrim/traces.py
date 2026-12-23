@@ -30,7 +30,7 @@ class Event:
     # event has one, "after" means a later turn, so that calls emitted together
     # do not count as using each other's outputs.
     turn: int | None = None
-    # Calls only: the data a server sent beside the output, as JSON text, when the output does not carry them (1.8.2).
+    # Calls only: the data a server sent beside the output, as JSON text, when the output does not carry them (1.9).
     beside: str | None = None
     aside: str | None = None   # calls only: "image", "interface" or "resource", see contract.ToolResult (1.9)
 

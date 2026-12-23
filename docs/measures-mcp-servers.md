@@ -24,7 +24,7 @@ Until now the proxy had been tried on servers that write JSON in the text. In 7 
 there are fields that 1.8 does not reach.
 
 **Interfaces.** Five tools of two servers draw an interface from `structuredContent` (MCP Apps, apps in ChatGPT). A field
-removed there could break what the person sees, so that copy is never trimmed (since 1.8.2). The three answers with
+removed there could break what the person sees, so that copy is never trimmed (since 1.9.0). The three answers with
 images are of this kind: `--structured` trims their text, which holds the same data. It saves in a host that gives the
 model the text; a host that gives it the structured copy too sends everything anyway. Which one a host does is seldom
 documented. Of the four answers with fields only in `structuredContent`, one belongs to an interface, and two tell the
@@ -37,9 +37,9 @@ On every answer: the data arrive whole while learning; a trimmed answer holds on
 structured copy lose the same fields; `expand` gives back every hidden field; images arrive as sent. The slowest call,
 an answer of 107,559 tokens, took about 0.2 seconds in the proxy.
 
-**A defect, fixed in 1.8.2: false alarms.** When the fields are only in `structuredContent`, tracetrim 1.8.1 recorded the text alone. If
+**A defect, fixed in 1.9.0: false alarms.** When the fields are only in `structuredContent`, tracetrim 1.8.1 recorded the text alone. If
 the agent then cited a price that is in the structured part, the report said that no tool output contains it. It
-happened for all the numbers and codes cited from two servers (4 of 4 and 6 of 6). With 1.8.2 there is none, and an
+happened for all the numbers and codes cited from two servers (4 of 4 and 6 of 6). With 1.9.0 there is none, and an
 invented value is still reported.
 
 ## What the answers are made of
