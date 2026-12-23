@@ -27,6 +27,11 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   agents asked back was empty or zero. Measured in protocol v9a: trimmed runs cost 0.932 [0.894, 0.973] times those without
   the values, with no loss ([docs/measures-v9a.md](docs/measures-v9a.md)). `--no-hidden-values`,
   `AutoTrim(hidden_values=False)`: as before. With `--config`, off unless the config or `--hidden-values` says so.
+- **Changed behaviour: promotion is on by default.** A hidden field the agent asks for by name in two runs, or asks for and writes in one,
+  is kept from then on. In the five long sequences measured there were 13 promotions, 11 of them of fields never written, which learning alone does not see; replayed
+  without it, the same runs would have received 21%, 7% and 0% more tokens of tool results with three models, mostly because the brake then stops the
+  whole tool (a replay, not live runs). `--no-promote`, `Adaptive(promote=False)`: as before.
+  [docs/adaptive.md](docs/adaptive.md#promotion).
 - **LangGraph without the closing tool**: `TraceTrim(..., done_tool=False)`. `tracetrim_done` makes the model write its answer
   twice; with this option the runs are closed from code, with `close`.
 - **A run ends with its session**: with `--isolate-sessions`, a client that closes its HTTP session closes its open run at

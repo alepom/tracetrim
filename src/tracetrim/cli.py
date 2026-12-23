@@ -9,7 +9,7 @@
   tracetrim proxy   --servers mcp.json | --upstream-cmd "python -m server" | --upstream-url URL [--header K=V]
                     [--config report.config.json | --auto workdir/] [--record traces/session.jsonl]
                     [--skill-strategy] [--no-skill]
-                    [--promote [--promote-runs 2]] [--sample-rate 0.1 [--sample-max-share 0.2] [--sample-seed 0]]
+                    [--no-promote | --promote-runs 2] [--sample-rate 0.1 [--sample-max-share 0.2] [--sample-seed 0]]
                     [--switch-off-runs 2] [--no-brake]
   tracetrim promotions WORKDIR [--revert [TOOL [FIELD]] | --restore TOOL FIELD]
   tracetrim skill   [--strategy] [--no-done] [--write DIR]   (the instructions the proxy publishes as a skill)
@@ -230,7 +230,7 @@ def cmd_proxy(a):
     if a.auto and a.config:
         raise SystemExit("--auto manages its own config: do not pass --config")
     defaults = Adaptive()
-    adaptive = {"--promote": a.promote, "--promote-runs": a.promote_runs != defaults.promote_requested_runs,
+    adaptive = {"--promote": a.promote is True, "--no-promote": a.promote is False, "--promote-runs": a.promote_runs != defaults.promote_requested_runs,
                 "--sample-rate": bool(a.sample_rate), "--sample-max-share": a.sample_max_share != defaults.sample_max_share,
                 "--sample-seed": a.sample_seed != defaults.sample_seed,
                 "--switch-off-runs": a.switch_off_runs != defaults.switch_off_runs, "--no-brake": a.no_brake}
@@ -262,12 +262,13 @@ def cmd_proxy(a):
         raise SystemExit("--hidden-values shows what trimming hides: it needs --auto WORKDIR or --config")
     if a.text_preview and not (a.auto or a.config):
         raise SystemExit("--text-preview shows what trimming hides: it needs --auto WORKDIR or --config")
-    if adaptive["--promote-runs"] and not a.promote:
-        raise SystemExit("--promote-runs sets the threshold of --promote: add --promote")
+    if adaptive["--promote-runs"] and a.promote is False:
+        raise SystemExit("--promote-runs sets the threshold of promotion: remove --no-promote")
+    promote = defaults.promote if a.promote is None else a.promote
     if (adaptive["--sample-max-share"] or adaptive["--sample-seed"]) and not a.sample_rate:
         raise SystemExit("--sample-max-share and --sample-seed set up sampling: add --sample-rate")
     try:
-        Adaptive(promote=a.promote, promote_requested_runs=a.promote_runs, sample_rate=a.sample_rate,
+        Adaptive(promote=promote, promote_requested_runs=a.promote_runs, sample_rate=a.sample_rate,
                  sample_max_share=a.sample_max_share, sample_seed=a.sample_seed, switch_off_runs=a.switch_off_runs)
     except ValueError as e:
         raise SystemExit(f"tracetrim proxy: {e}") from None
@@ -284,7 +285,7 @@ def cmd_proxy(a):
                 breakdown=not a.no_breakdown, log_client=a.log_client, closing=a.closing or "light",
                 isolate_sessions=a.isolate_sessions,
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
-                promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
+                promote=promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
                 switch_off_runs=a.switch_off_runs, brake=not a.no_brake, protect_ids=a.protect_ids, learning=a.learning,
                 sample_max_share=a.sample_max_share, sample_seed=a.sample_seed,
                 servers=load_servers(a.servers) if a.servers else {})
@@ -671,9 +672,9 @@ def main(argv=None):
                         "headers or tokens")
     s.add_argument("--no-skill", action="store_true",
                    help="do not publish the tracetrim skill (MCP Skills): the tool descriptions remain")
-    s.add_argument("--promote", action="store_true",
+    s.add_argument("--promote", action=argparse.BooleanOptionalAction, default=None,
                    help="--auto: keep from then on a field the agent asked back with expand often enough "
-                        "(off by default)")
+                        "(on by default since 1.9; --no-promote turns it off)")
     s.add_argument("--promote-runs", type=int, default=2, metavar="N",
                    help="runs in which a field must be asked for by name before it is promoted (default 2); "
                         "a field reused after recovery is promoted after one")
@@ -687,7 +688,7 @@ def main(argv=None):
                    help="--auto: " + "which identifying fields are kept whatever the usage: all (every field named like an id, the default) or record (ids and links of the record itself, names and titles at any depth; since 1.1)")
     s.add_argument("--switch-off-runs", type=int, default=SWITCH_OFF_RUNS, metavar="N",
                    help="--auto: stop trimming a tool only when its results were expanded in at least N distinct "
-                        f"runs (default {SWITCH_OFF_RUNS}; 1 restores the behaviour up to 0.3.5)")
+                        f"runs (default {SWITCH_OFF_RUNS}; 1, with --no-promote, restores the behaviour up to 0.3.5)")
     s.add_argument("--no-brake", action="store_true",
                    help="--auto: go on trimming a tool even when what the agent asks back with expand costs more than "
                         "trimming saves (since 1.9 it stops, and tries again later); a tool switched off by "

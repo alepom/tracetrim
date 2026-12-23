@@ -147,10 +147,10 @@ def snapshot(work: Path) -> dict:
     return {p.relative_to(work).as_posix(): p.read_bytes() for p in sorted(work.rglob("*")) if p.is_file()}
 
 
-async def sequence(work, on, runs=6, expand_from=3, overlap=False):
+async def sequence(work, on, runs=6, expand_from=3, overlap=False, **kw):
     """`runs` runs; from run `expand_from` on, the agent expands a hidden field of its call. With `overlap` the
     next run starts right after the reply, while the relearning runs."""
-    server, learner = proxy._server(options(work, background_relearn=on))
+    server, learner = proxy._server(options(work, background_relearn=on, **kw))
     async with Client(server) as client:
         for i in range(1, runs + 1):
             out = (await client.call_tool("volumes", {})).content[0].text
@@ -165,20 +165,22 @@ async def sequence(work, on, runs=6, expand_from=3, overlap=False):
     return learner
 
 
+@pytest.mark.parametrize("promote", [False, True])
 @pytest.mark.parametrize("overlap", [False, True])
-def test_at_the_end_every_file_is_byte_identical_to_the_mode_without_the_option(tmp_path, monkeypatch, slow, overlap):
+def test_at_the_end_every_file_is_byte_identical_to_the_mode_without_the_option(tmp_path, monkeypatch, slow, overlap, promote):
     slow["delay"] = 0.2 if overlap else 0.0
     results = {}
     for name, on in (("off", False), ("on", True)):
         deterministic(monkeypatch)
-        learner = asyncio.run(sequence(tmp_path / name, on, overlap=overlap))
+        learner = asyncio.run(sequence(tmp_path / name, on, overlap=overlap, promote=promote))
         results[name] = snapshot(tmp_path / name)
         results[name + "_off"] = learner.state["off"]
     assert results["off"].keys() == results["on"].keys()
     for f in results["off"]:
         assert results["off"][f] == results["on"][f], f
-    # The sequence exercises learning from expand: the tool ends switched off in both modes.
-    assert results["off_off"] == results["on_off"] == ["volumes"]
+    # The sequence exercises learning from expand: without promotion the tool ends switched off in both modes, with it
+    # the field asked for comes back and the tool is still trimmed.
+    assert results["off_off"] == results["on_off"] == ([] if promote else ["volumes"])
 
 
 def test_two_relearnings_never_run_at_once_during_an_isolated_shutdown(tmp_path):

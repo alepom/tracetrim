@@ -4,6 +4,7 @@ The dry run replays a recorded Phase A run of each case with a stub in place
 of the model, so it needs the original study's traces (skipped without them).
 """
 import asyncio
+import functools
 import json
 import sys
 from collections import Counter
@@ -199,7 +200,10 @@ def dry(tmp_path_factory, request):
     traces = request.getfixturevalue("study_traces")
     before = sorted(p.name for p in traces.rglob("*"))
     root = tmp_path_factory.mktemp("dry")
-    metas = asyncio.run(v04.dry_run(root))
+    # The arms of E2 were run when promotion was off by default (it is on since 1.9); v04.py is frozen by its protocol.
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(v04, "Adaptive", functools.partial(v04.Adaptive, promote=False))
+        metas = asyncio.run(v04.dry_run(root))
     return {"root": root, "metas": metas, "where": Where(root), "study_before": before, "study": traces}
 
 

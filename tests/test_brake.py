@@ -196,7 +196,7 @@ def state(d):
 
 
 def test_a_tool_that_does_not_pay_goes_whole_and_is_tried_again(tmp_path):
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     seen = [one(tt, k, ["data[].method"]) is not None for k in range(1, 39)]
     first = seen.index(True) + 1
     assert first == 4 and seen[3:].index(False) == 3                                      # three trimmed runs, then stopped
@@ -211,38 +211,38 @@ def test_a_tool_that_does_not_pay_goes_whole_and_is_tried_again(tmp_path):
 
 
 def test_a_tool_that_pays_again_stays_trimmed(tmp_path):
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     seen = [one(tt, k, ["data[].method"] if k < 10 else ()) is not None for k in range(1, 30)]
     assert all(seen[16:]) and state(tmp_path)["brake"]["list"]["status"] == "on" and state(tmp_path)["off"] == []
 
 
 def test_the_state_survives_a_restart_and_an_old_switch_off_gets_a_trial(tmp_path):
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     for k in range(1, 8):
         one(tt, k, ["data[].method"])
     before = state(tmp_path)
     assert before["off"] == ["list"]
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     assert one(tt, 8) is None and state(tmp_path)["brake"]["list"]["retry_at"] == before["brake"]["list"]["retry_at"]
     old = state(tmp_path)                                             # as 1.8 wrote it: switched off, no brake
     del old["brake"]
     (tmp_path / "state.json").write_text(json.dumps(old))
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     seen = [one(tt, k) is not None for k in range(9, 24)]
     assert seen == [False] * 11 + [True] * 4
 
 
 def test_without_the_brake_nothing_changes(tmp_path):
-    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(brake=False))
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(brake=False, promote=False))
     seen = [one(tt, k, ["data[].method"]) is not None for k in range(1, 30)]
     assert seen == [False] * 3 + [True] * 4 + [False] * 22                                # up to 1.8: off for good
     assert "brake" not in state(tmp_path) and "brake" not in json.loads((tmp_path / "report.json").read_text())
 
 
-@pytest.mark.parametrize("adaptive", [{"brake": False}, {"brake": False, "promote": True}])
+@pytest.mark.parametrize("adaptive", [{"brake": False, "promote": False}, {"brake": False}])
 def test_turning_the_brake_off_trims_again_what_it_stopped(tmp_path, adaptive):
     """Review of 1.9: the tool stayed in the list of those switched off for good, and `--no-brake` froze it."""
-    tt = AutoTrim(tmp_path, min_runs=3)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False))
     for k in range(1, 8):
         one(tt, k, ["data[].method"])
     assert state(tmp_path)["off"] == ["list"] and state(tmp_path)["brake"]["list"]["reason"] == brake.BALANCE
@@ -282,15 +282,15 @@ def test_a_run_open_while_the_cut_is_corrected_does_not_judge_the_new_one(tmp_pa
 
 
 def test_without_the_counts_a_trial_still_ends(tmp_path):
-    tt = AutoTrim(tmp_path, min_runs=3, breakdown=False)
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False), breakdown=False)
     seen = [one(tt, k, ["data[].method"] if k < 10 else ()) is not None for k in range(1, 30)]
     assert seen[3:7] == [True] * 4 and not seen[7]                                        # the switch-off rule
     assert all(seen[18:]) and state(tmp_path)["brake"]["list"]["status"] == "on"
     # And over counts written before: they say nothing of now.
-    tt = AutoTrim(tmp_path / "b", min_runs=3)
+    tt = AutoTrim(tmp_path / "b", min_runs=3, adaptive=Adaptive(promote=False))
     for k in range(1, 7):
         one(tt, k)
-    tt = AutoTrim(tmp_path / "b", min_runs=3, breakdown=False)
+    tt = AutoTrim(tmp_path / "b", min_runs=3, adaptive=Adaptive(promote=False), breakdown=False)
     assert [one(tt, k, ["data[].method"]) is not None for k in range(7, 14)].index(False) <= 4
 
 

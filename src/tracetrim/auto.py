@@ -1472,9 +1472,9 @@ class AutoTrim:
     `strategy=True` adds to `instructions` the optional notes on how to
     organise tool calls (see tracetrim.skill). Off by default.
 
-    `adaptive=Adaptive(promote=True, sample_rate=0.1)` turns on the promotion
-    of fields on evidence and the sampling of unfiltered results
-    (tracetrim.evidence). Both off by default.
+    `adaptive=Adaptive(promote=False)` turns off the promotion of fields on evidence, on by default
+    since 1.9; `Adaptive(sample_rate=0.1)` turns on the sampling of unfiltered results
+    (tracetrim.evidence).
 
     `protect_ids="record"` keeps, whatever the usage, ids and links only when they belong to the
     record itself, and names and titles at any depth; the default, "all", keeps every field named

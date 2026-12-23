@@ -86,8 +86,9 @@ combine: the unions of Study~6 lost nothing on the primary measure.
 \paragraph{What else Study 3 shows.} Counting what \texttt{expand} sent back, the tool outputs shrank less where the
 agent recovered fields (\SthreeEOneTrimNeti{} against \SthreeEOneTrimBeforei{} before recovery, in the editorial
 plan), and the cost figure already includes that. The two corrections designed for harder cases of adaptation,
-promotion and sampling, were not needed in these runs, and sampling only cost tokens, so both stay off by default. Promotion was on in
-the sequences of Study~7 in an agent's own loop, where fields asked back were kept and not asked for again; its own effect was not measured.
+promotion and sampling, were not needed in these runs, and sampling only cost tokens, so it stays off by default. Promotion was needed in
+the sequences of Study~7 in an agent's own loop, where most fields asked back were never written, and it is on by default since release 1.9; its effect was
+replayed on recorded runs, not measured (Section~\ref{sec:s7ci}).
 The agent also found a route around a removed field that no part of the library sees, another tool, which on an API
 billed per call has a price. The stricter post-hoc checks confirmed the answers in nearly all cases; the one
 recurring gap, a decline reason missing in billing support, came from the model's choice of which records to list

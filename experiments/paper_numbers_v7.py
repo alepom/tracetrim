@@ -177,6 +177,15 @@ def macros(m, GEN: Path) -> None:
     m("SsevClosingCut", share(1 - closing["primary_T_over_T_always"]["point"], 0))
     m("SsevServerShort", f"{pub['T_over_R']['point']:.2f}")
 
+    # ---- promotion, replayed (results/v19/promotion_replay.json)
+    promo = load("v19/promotion_replay.json")
+    m("SsevPromo", str(sum(s["promoted_fields"] for s in promo["sequences"].values())))
+    m("SsevPromoRequested", str(sum(s["requested_and_never_written"] for s in promo["sequences"].values())))
+    m("SsevPromoFlash", share(promo["models"]["flash"]["off_over_on"] - 1, 0))
+    m("SsevPromoGpt", share(promo["models"]["gpt"]["off_over_on"] - 1, 0))
+    assert len(promo["sequences"]) == 5 and abs(promo["models"]["hydrogen"]["off_over_on"] - 1) < .001
+    assert all(x["asked_again_over_on"] - x["off_over_on"] < .01 for x in promo["models"].values())       # "a small part of it"
+
     # ---- the table that puts models and tasks side by side
     fixed, rows = extra["gpt_fixed_projection"], extra["rows"]
     pair("FixedBill", fixed["C4"])

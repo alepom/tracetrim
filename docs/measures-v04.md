@@ -213,7 +213,7 @@ a case).
 `results/v04/switch_off.json`): on the ten sequences of E2, one tool was switched off, on the evidence of the
 first run alone. Asking for results expanded in 2 distinct runs, or 3, it would not have been at that point;
 the replay of the rule as run gives back what the ten work directories recorded. Since 0.4.0 the default asks
-for expansions from 2 distinct runs; `--switch-off-runs 1` restores the earlier rule ([adaptive.md](adaptive.md)).
+for expansions from 2 distinct runs; `--switch-off-runs 1` restores the earlier rule (since 1.9 with `--no-brake --no-promote`) ([adaptive.md](adaptive.md)).
 
 **Rows** (`python -m experiments.rows`, `results/v04/rows.json`): of the 10 `expand` requests of E1 and E2 that
 gave nothing back, 7 asked for more rows with an id that did not exist, and 2 named an element by its index,

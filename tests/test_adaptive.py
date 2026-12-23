@@ -160,8 +160,8 @@ def test_a_run_without_answer_still_shows_what_was_asked(tmp_path):
 
 # -- promotion ---------------------------------------------------------------------
 
-def test_promotion_is_off_by_default_and_evidence_is_recorded_all_the_same(tmp_path):
-    tt = learned(tmp_path)
+def test_without_promotion_evidence_is_recorded_all_the_same(tmp_path):
+    tt = learned(tmp_path, promote=False)
     for k in (4, 5):
         run(tt, k, [NOTE])
     assert len(runs_of(tmp_path, NOTE)["requested"]) == 2 and ev(tmp_path)["promotions"] == []
@@ -214,7 +214,7 @@ def test_the_thresholds_are_configurable(tmp_path):
 
 def test_without_promotion_the_whole_tool_is_switched_off_and_with_it_only_the_field_comes_back(tmp_path):
     # The agent needs `refund_note` in every run and never writes its value.
-    plain, targeted = learned(tmp_path / "a"), learned(tmp_path / "b", promote=True)
+    plain, targeted = learned(tmp_path / "a", promote=False), learned(tmp_path / "b")
     for k in range(4, 9):
         run(plain, k, [NOTE])
         run(targeted, k, [NOTE])
@@ -240,7 +240,7 @@ def test_a_field_that_came_back_by_itself_does_not_get_the_tool_switched_off(tmp
     # Found in the dry run of protocol-v04.md, before any paid run: a tool called twice
     # a run, its field asked back and written in run 1 and kept from run 2. After run 2:
     # four filtered results, two expanded, and the tool was switched off for nothing.
-    tt = learned(tmp_path)
+    tt = learned(tmp_path, promote=False)
     assert all(MARK in s for s in twice(tt, 4, [CARRIER], f" Carrier: {newest(4)['carrier']}."))
     assert CARRIER in kept(tmp_path) and ev(tmp_path)["promotions"] == []           # ordinary learning, no promotion
     assert ev(tmp_path)["resumed"] == [{"tool": TOOL, "field": CARRIER, "after": "run-0004",
@@ -256,7 +256,7 @@ def test_a_field_that_came_back_by_itself_does_not_get_the_tool_switched_off(tmp
 
 
 def test_a_tool_that_goes_on_asking_for_other_fields_is_still_switched_off(tmp_path):
-    tt = learned(tmp_path, brake=False)                                             # here the cut still pays: the brake waits
+    tt = learned(tmp_path, brake=False, promote=False)                                             # here the cut still pays: the brake waits
     twice(tt, 4, [CARRIER], f" Carrier: {newest(4)['carrier']}.")                   # settled: the count restarts
     assert state(tmp_path)["off"] == []
     for k in (5, 6):
@@ -279,7 +279,7 @@ def test_a_tool_is_switched_off_on_two_runs_by_default_and_on_one_when_asked(tmp
     # expanded, and the tool stopped being trimmed on the evidence of that run alone. Since 02c the
     # default asks for two runs; switch_off_runs=1 restores the behaviour up to 0.3.5.
     assert Adaptive().switch_off_runs == 2
-    as_before, careful = learned(tmp_path / "a", switch_off_runs=1, brake=False), learned(tmp_path / "b", brake=False)
+    as_before, careful = learned(tmp_path / "a", switch_off_runs=1, brake=False, promote=False), learned(tmp_path / "b", brake=False, promote=False)
     four_calls(as_before, 4)
     four_calls(careful, 4)
     assert state(tmp_path / "a")["off"] == [TOOL] and not as_before.trimming
@@ -294,9 +294,23 @@ def test_a_tool_is_switched_off_on_two_runs_by_default_and_on_one_when_asked(tmp
         Adaptive(switch_off_runs=0)
 
 
+def test_promotion_is_on_by_default_everywhere_and_can_be_turned_off(monkeypatch, tmp_path):
+    from tracetrim import cli, proxy
+    seen = []
+
+    async def serve(o):
+        seen.append(o)
+    monkeypatch.setattr(proxy, "serve", serve)
+    for argv in ([], ["--promote"], ["--no-promote"], ["--promote-runs", "3"]):
+        cli.main(["proxy", "--upstream-cmd", "python -m nothing", "--auto", str(tmp_path / "w"), *argv])
+    assert [(o.promote, o.promote_runs) for o in seen] == [(True, 2), (True, 2), (False, 2), (True, 3)]
+    assert Adaptive().promote and proxy.Options().promote
+    assert AutoTrim(tmp_path / "a").learner.adaptive.promote
+
+
 def test_the_runs_asked_for_are_the_most_any_setting_asks():
     from tracetrim.auto import over_expanded, runs_needed
-    assert runs_needed(Adaptive()) == 2 and runs_needed(Adaptive(switch_off_runs=1)) == 0
+    assert runs_needed(Adaptive()) == 2 and runs_needed(Adaptive(promote=False, switch_off_runs=1)) == 0
     assert runs_needed(Adaptive(promote=True)) == 2 and runs_needed(Adaptive(promote=True, switch_off_runs=1)) == 2
     assert runs_needed(Adaptive(switch_off_runs=3)) == 3 and runs_needed(Adaptive(promote=True, switch_off_runs=3)) == 3
     assert runs_needed(Adaptive(promote=True, promote_requested_runs=4, switch_off_runs=2)) == 4
@@ -309,12 +323,12 @@ def test_an_evidence_file_without_the_newer_key_loads(tmp_path):
 
 
 def test_a_switched_off_tool_is_exposed_whole_and_counted_nowhere(tmp_path):
-    tt = learned(tmp_path)
+    tt = learned(tmp_path, promote=False)
     for k in range(4, 9):
         run(tt, k, [NOTE])
     assert state(tmp_path)["off"] == [TOOL]
     before = state(tmp_path)
-    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(sample_rate=1.0, sample_max_share=10))
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=False, sample_rate=1.0, sample_max_share=10))
     obs = tt.engine.observe(ToolCall(TOOL, args(9)), ToolResult(orders.output(**args(9))))
     assert (obs.exposure, obs.call_id, obs.hidden) == ("full", None, ()) and json.loads(obs.text) == orders.list_orders(**args(9))
     tt.done(answer(9))
@@ -737,7 +751,8 @@ def test_automatic_mode_says_at_start_up_that_it_needs_a_tokenizer(tmp_path, mon
 @pytest.mark.parametrize("argv, message", [
     (["--config", "c.json", "--promote-runs", "3"], "adaptive learning works in automatic mode only"),
     (["--config", "c.json", "--sample-seed", "7"], "adaptive learning works in automatic mode only"),
-    (["--auto", "w", "--promote-runs", "3"], "add --promote"),
+    (["--auto", "w", "--no-promote", "--promote-runs", "3"], "remove --no-promote"),
+    (["--no-promote"], "add --auto WORKDIR"),
     (["--auto", "w", "--sample-max-share", "0.9"], "add --sample-rate"),
     (["--auto", "w", "--sample-rate", "2"], "tracetrim proxy: sample_rate is between 0 and 1"),
 ])

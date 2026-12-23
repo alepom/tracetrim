@@ -22,7 +22,7 @@ whole result is not wanting each field.
 again. It is not proof that the field is useless (reasoning is not visible),
 and nothing is ever removed because of it.
 
-Promotion (opt-in): a field is added to what the projection keeps when
+Promotion (on by default since 1.9, `Adaptive(promote=False)` turns it off): a field is added to what the projection keeps when
   - it was reused after recovery, or used in a sampled result, in at least
     `promote_reused_runs` runs (default 1: the model had it and wrote it), or
   - it was requested by name in at least `promote_requested_runs` runs
@@ -52,8 +52,8 @@ FORMAT = "tracetrim/evidence@1"
 
 @dataclass
 class Adaptive:
-    """What automatic mode does beyond 0.3.5. Off by default, except the switch-off and the brake."""
-    promote: bool = False              # add fields to the projection on evidence
+    """What automatic mode does beyond 0.3.5. On by default: promotion (since 1.9), the switch-off and the brake."""
+    promote: bool = True               # add fields to the projection on evidence; off by default up to 1.8
     promote_requested_runs: int = 2    # runs in which a field was asked for by name
     promote_reused_runs: int = 1       # runs in which it was reused after recovery, or used in a sampled result
     sample_rate: float = 0.0           # share of the calls that would be filtered, passed whole instead

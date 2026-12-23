@@ -202,8 +202,8 @@ Whichever way it is connected:
   they appear only where results were filtered. An agent that no longer sees a field can make one up; on
   the study's runs this check flags the identifiers made up that way, and nothing elsewhere;
 - **it corrects itself**: a tool whose trimmed outputs the agent expands too often is no longer
-  trimmed, and the report says so. Since 0.4, and off unless asked for: `--promote` keeps a single
-  field the agent asked back often enough, before giving up on the tool, and `--sample-rate` passes a
+  trimmed, and the report says so. Before giving up on the tool it keeps the single
+  field the agent asked back in two runs (on by default since 1.9; `--no-promote` turns it off). Off unless asked for: `--sample-rate` passes a
   result whole now and then to see whether the agent uses what is removed
   ([docs/adaptive.md](https://github.com/alepom/tracetrim/blob/master/docs/adaptive.md)). If you know that a field
   matters to the process even when the agent rarely uses it, an invoice memo for instance, keep it by hand

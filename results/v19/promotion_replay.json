@@ -1,0 +1,149 @@
+{
+ "sequences": {
+  "flash 1": {
+   "counted_from_run": 8,
+   "runs": 8,
+   "promoted_fields": 3,
+   "requested_and_never_written": 3,
+   "on": {
+    "tokens": 109809,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   },
+   "off": {
+    "tokens": 133759,
+    "runs_with_a_promoted_field_hidden": 8,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests"
+    ]
+   },
+   "off, asked again": {
+    "tokens": 134490,
+    "runs_with_a_promoted_field_hidden": 8,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests"
+    ]
+   }
+  },
+  "flash 2": {
+   "counted_from_run": 8,
+   "runs": 8,
+   "promoted_fields": 3,
+   "requested_and_never_written": 3,
+   "on": {
+    "tokens": 114368,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   },
+   "off": {
+    "tokens": 138318,
+    "runs_with_a_promoted_field_hidden": 8,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests"
+    ]
+   },
+   "off, asked again": {
+    "tokens": 138809,
+    "runs_with_a_promoted_field_hidden": 8,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests"
+    ]
+   }
+  },
+  "hydrogen 1": {
+   "counted_from_run": 8,
+   "runs": 3,
+   "promoted_fields": 2,
+   "requested_and_never_written": 2,
+   "on": {
+    "tokens": 42124,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   },
+   "off": {
+    "tokens": 42127,
+    "runs_with_a_promoted_field_hidden": 1,
+    "tools_the_brake_stopped": [
+     "gh_list_jobs_for_workflow_run"
+    ]
+   },
+   "off, asked again": {
+    "tokens": 42154,
+    "runs_with_a_promoted_field_hidden": 1,
+    "tools_the_brake_stopped": [
+     "gh_list_jobs_for_workflow_run"
+    ]
+   }
+  },
+  "hydrogen 2": {
+   "counted_from_run": 8,
+   "runs": 3,
+   "promoted_fields": 1,
+   "requested_and_never_written": 0,
+   "on": {
+    "tokens": 42741,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   },
+   "off": {
+    "tokens": 42741,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   },
+   "off, asked again": {
+    "tokens": 42741,
+    "runs_with_a_promoted_field_hidden": 0,
+    "tools_the_brake_stopped": []
+   }
+  },
+  "gpt": {
+   "counted_from_run": 10,
+   "runs": 21,
+   "promoted_fields": 4,
+   "requested_and_never_written": 3,
+   "on": {
+    "tokens": 231603,
+    "runs_with_a_promoted_field_hidden": 6,
+    "tools_the_brake_stopped": []
+   },
+   "off": {
+    "tokens": 248054,
+    "runs_with_a_promoted_field_hidden": 16,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests"
+    ]
+   },
+   "off, asked again": {
+    "tokens": 250035,
+    "runs_with_a_promoted_field_hidden": 12,
+    "tools_the_brake_stopped": [
+     "gh_list_pull_requests",
+     "stripe_search_customers"
+    ]
+   }
+  }
+ },
+ "models": {
+  "flash": {
+   "on": 224177,
+   "off": 272077,
+   "off, asked again": 273299,
+   "off_over_on": 1.214,
+   "asked_again_over_on": 1.219
+  },
+  "hydrogen": {
+   "on": 84865,
+   "off": 84868,
+   "off, asked again": 84895,
+   "off_over_on": 1.0,
+   "asked_again_over_on": 1.0
+  },
+  "gpt": {
+   "on": 231603,
+   "off": 248054,
+   "off, asked again": 250035,
+   "off_over_on": 1.071,
+   "asked_again_over_on": 1.08
+  }
+ }
+}

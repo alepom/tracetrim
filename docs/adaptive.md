@@ -4,21 +4,21 @@ How automatic mode corrects a projection while the agent works: evidence from `e
 fields, sampling without filter. Since 0.4. Everything here was checked by tests and by an offline demo with a
 scripted agent, and then measured on one model in a small experiment: [measures-v04.md](measures-v04.md).
 In short: fields the agent recovers and writes come back by themselves; promotion and sampling made no
-measurable difference there, and what they are for (a value used and never written, a field never asked
-for) did not occur. Both stay off by default.
+measurable difference there, because what they are for (a value used and never written, a field never asked
+for) did not occur. The first did occur later, on CI triage ([below](#promotion)), and promotion is on by default since 1.9.
 
-Promotion and sampling are off unless you turn them on. Evidence is always recorded. The [brake](#the-brake) (since 1.9)
-is on.
+Promotion and the [brake](#the-brake) are on by default, both since 1.9; sampling is off unless you turn it on. Evidence is always recorded.
 
 ```bash
-tracetrim proxy --servers mcp.json --auto tracetrim-data/ --promote --sample-rate 0.1
+tracetrim proxy --servers mcp.json --auto tracetrim-data/ --no-promote            # promotion off, as up to 1.8
+tracetrim proxy --servers mcp.json --auto tracetrim-data/ --sample-rate 0.1       # sampling on
 ```
 
 ```python
 from tracetrim.auto import AutoTrim
 from tracetrim.evidence import Adaptive
 
-tt = AutoTrim("tracetrim-data/", adaptive=Adaptive(promote=True, sample_rate=0.1))
+tt = AutoTrim("tracetrim-data/", adaptive=Adaptive(sample_rate=0.1))        # Adaptive(promote=False): promotion off
 ```
 
 ## What already happened before this work
@@ -73,7 +73,19 @@ When the run closes this becomes evidence, per field and per kind, as the set of
   `[trimmed]` line. It counts against no tool. Until now the reply was `Error: unknown call_id.` and nothing else; in the measures, agents that
   got it had made up or cut short the id, mostly to ask for more rows of a result that was whole.
 
-## Promotion (`--promote`)
+## Promotion
+
+On by default since 1.9; `--no-promote`, `Adaptive(promote=False)`: off, as up to 1.8.
+
+**Why it is on.** In the five long sequences of protocols v9a and v10a promotion was on. There were 13 promotions (the same
+field can appear in two sequences), 11 of them of fields asked for and never written in an answer, which ordinary learning does not see. A replay of the same runs (no model:
+`python -m experiments.v19.promotion_replay`, `results/v19/promotion_replay.json`) shows what the library would have sent
+without it: after the first requests, 21% more tokens of tool results on the two sequences of `gemini-3.8-flash`, 7% more on
+that of `gpt-5.6-terra`, the same on the two of `gemini-4-hydrogen`. Most of it does not come from asking again: without
+promotion the brake sees a tool that is asked back in run after run, and passes it whole; with it, one field comes back and the rest stays hidden.
+What the model would have done is not in a replay, and the effect on the cost of a run was not measured. Behind the proxy, on a real server, promotion was never on in a measure.
+
+A work directory of an earlier version keeps its evidence: fields already asked for often enough are promoted at the first relearning.
 
 A field the projection removes is kept from then on when:
 
@@ -92,8 +104,7 @@ to come back in a second, independent run. Promotion starts once trimming has st
   for everything.
 - **Evidence from more than one run** (`--switch-off-runs N`, `Adaptive(switch_off_runs=N)`; **default
   2**). The expanded results must come from at least N distinct runs: the switch-off is the last resort
-  and waits at least as long as a promotion by request. With `--switch-off-runs 1`, the rule up to 0.3.5,
-  one run is enough: four filtered results of a tool, two of them expanded, and the tool stops being
+  and waits at least as long as a promotion by request. With `--switch-off-runs 1 --no-promote`, the rule up to 0.3.5, one run is enough: four filtered results of a tool, two of them expanded, and the tool stops being
   trimmed when that run closes, the first run included. The larger of this and the runs a promotion needs
   applies. Recalculated offline on the ten sequences of E2 (`python -m experiments.switch_off_recalc`,
   `results/v04/switch_off.json`): one tool was switched off as run, in the first run of a sequence; with 2
@@ -141,7 +152,7 @@ stops trimming the tools for which it does not. The question stays open: later i
 
 | Signal | Stops when | Available |
 | - | - | - |
-| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs (the larger of `--switch-off-runs` and, with `--promote`, `--promote-runs`) | always, unless `--no-breakdown` |
+| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs (the larger of `--switch-off-runs` and, unless `--no-promote`, `--promote-runs`) | always, unless `--no-breakdown` |
 | billed input | the last 10 runs (at least 3) that called the tool, with something trimmed, were billed more input than the last 10 (at least 3) that called it with every result whole, by more than the standard error of the difference | with the billed tokens (`AutoTrim.usage`, LangGraph), unless `--no-breakdown` |
 | `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs. Where the tokens are counted, only if the balance is negative too, so with `--no-breakdown` it is the only one | always |
 
@@ -164,7 +175,7 @@ twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a l
 - The report says which tools are stopped, why, and after which run they are tried again. `state.json` keeps it.
 - `--no-brake`, `Adaptive(brake=False)`: as up to 1.8, only the last rule, whatever the cost, and for good. What the
   brake had stopped is trimmed again at once, and that rule starts counting again: to trim whatever it costs, also give a
-  high `--switch-off-runs`. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake`.
+  high `--switch-off-runs`. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake --no-promote`.
 
 ## The light closing
 
@@ -303,7 +314,7 @@ call `expand`.
 | The agent... | Without the new functions | With |
 | - | - | - |
 | asks the field back and writes it | kept again from run 2 (ordinary learning) | the same; the promotion is on record |
-| asks it back and never writes it | never: after 2 requests the tool is switched off, saving left 11% | `--promote`: kept from run 3, saving left 54% |
+| asks it back and never writes it | never: after 2 requests the tool is switched off, saving left 11% | promotion: kept from run 3, saving left 54% |
 | never asks | never: 10 answers of 10 lack the field | `--sample-rate 0.34`: kept from run 5 to 10 depending on the seed (median 6, twenty seeds), every run closed with its answer |
 
 Before the change the saving on this tool was 61%.

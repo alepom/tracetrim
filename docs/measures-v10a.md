@@ -22,7 +22,7 @@ Fixed projection on billing and for GPT, automatic mode for the two Gemini model
 billing tasks it is 26% with `gemini-3.8-flash`, and trimming cost more there, because hidden fields were needed. And the mode is not the same: automatic mode was not run on the
 ordinary billing tasks with Gemini.
 
-Promotion (`--promote`), off by default, was on in these runs.
+Promotion was on in these runs. It was off by default until 1.8 and is on since 1.9 ([why](adaptive.md#promotion)).
 
 ## Stage 1: `gemini-3.8-flash`
 

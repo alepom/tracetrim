@@ -37,7 +37,7 @@ tools; v9a also used the hard billing tasks of Part~B. A check of the LangGraph 
 designed after Study~5 showed where the cost goes. A \emph{brake} stops trimming a tool when what comes back through
 \texttt{expand}, or the billed input of the runs, says it does not pay, and tries again later. The notice after a trimmed result can
 carry the \emph{values} of hidden fields that are empty, zero or constant, so that the agent need not ask for them. And behind the proxy the agent hands over its answer only
-while the library is learning from it (the \emph{light closing}). \emph{Promotion}, an earlier option that is off by default, was on in the sequences of
+while the library is learning from it (the \emph{light closing}). \emph{Promotion}, an option of earlier versions, is on by default since 1.9. It was on in the sequences of
 Sections~\ref{sec:s7auto} and~\ref{sec:s7ci}, not behind the proxy: it
 keeps from then on a field that was asked back in two runs, or asked back once and then written. The brake's thresholds were chosen on recorded runs of Studies~4 and~5
 and of v7a, so those runs are no evidence for it.
@@ -122,6 +122,12 @@ On these tasks tool results are \SsevShareCiMin{} to \SsevShareCiMax{} of the co
 weigh more, and the two Gemini models went from no saving to a clear one. The share is not the only difference. With the Gemini models the billing runs used a fixed projection learned on other
 tasks and the CI triage runs automatic mode; automatic mode on the ordinary billing tasks was not run with them. Nor is the share enough: on the hard billing tasks it is
 \SsevHardShareFlash{} with \texttt{\SfiveModel}, more than on the ordinary ones, and trimming cost more there, because hidden fields were needed.
+
+\paragraph{What promotion does (a replay, after the results).} Over the five sequences in an agent's own loop there were \SsevPromo{} promotions, \SsevPromoRequested{} of
+them of fields the agent asked for and never wrote, which ordinary learning does not see. Playing the same runs again without promotion, with no
+model, the library would have sent \SsevPromoFlash{} more tokens of tool results with \texttt{\SfiveModel} after the first requests, \SsevPromoGpt{} more with
+\texttt{\SfiveGPTModel}, and the same with \texttt{\SsevHydrogen}. Asking again is a small part of it: with nothing to correct the cut, the brake stops the whole tool.
+For this reason promotion is now on by default. The replay does not say what the model would have done, nor what the runs would have cost.
 
 \paragraph{Why the savings differ.} The shares of the two Gemini models are close (\SsevShareCiFlash{} and
 \SsevShareCiHyd), their savings are not. \texttt{\SsevHydrogen} asks for several tools in one turn and finishes in about

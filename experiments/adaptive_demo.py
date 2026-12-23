@@ -50,7 +50,7 @@ OUT = ROOT / "results" / "checks" / "adaptive_demo.json"
 TOOL = "list_orders"
 MIN_RUNS, LEARN_RUNS, SHIFT_RUNS, LIMIT = 3, 5, 10, 3
 VARIANTS = {"visible": "carrier", "invisible": "refund_note", "lazy": "carrier"}
-ARMS = {"baseline": {}, "promotion": {"promote": True}, "sampling": {"sample_rate": 0.34, "sample_seed": 7},
+ARMS = {"baseline": {"promote": False}, "promotion": {"promote": True}, "sampling": {"promote": False, "sample_rate": 0.34, "sample_seed": 7},
         "promotion+sampling": {"promote": True, "sample_rate": 0.34, "sample_seed": 7}}
 
 
@@ -85,7 +85,7 @@ class Mcp:
     def __init__(self, work, adaptive, call_log=None):
         from mcp.client.stdio import StdioServerParameters
         upstream = f"{sys.executable} -m experiments.simulated.server_orders" + (f" {call_log}" if call_log else "")
-        flags = ["--promote"] * adaptive.promote + ["--promote-runs", str(adaptive.promote_requested_runs)]
+        flags = ["--promote" if adaptive.promote else "--no-promote"] + ["--promote-runs", str(adaptive.promote_requested_runs)]
         if adaptive.sample_rate:
             flags += ["--sample-rate", str(adaptive.sample_rate), "--sample-seed", str(adaptive.sample_seed),
                       "--sample-max-share", str(adaptive.sample_max_share)]

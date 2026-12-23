@@ -8,6 +8,7 @@ import json
 import pytest
 
 from tracetrim.auto import AutoTrim
+from tracetrim.evidence import Adaptive
 from tracetrim.engine import MARK, TEXT_LABEL, Engine, Trimmer
 from tracetrim.projection import Projection
 from tracetrim.runtime import Policy
@@ -123,7 +124,7 @@ def test_a_list_of_values_is_kept_even_when_unseen_fields_are_dropped():
 
 def _learn_then_expand(work):
     import re
-    tt = AutoTrim(work, min_runs=2)
+    tt = AutoTrim(work, min_runs=2, adaptive=Adaptive(promote=False))
     for i in range(2):
         tt.output("t", {"q": i}, output())
         tt.done(f"Fatture in_0, in_1 e in_2, run {i}")
@@ -136,7 +137,7 @@ def _learn_then_expand(work):
 @pytest.mark.parametrize("kept", [False, True])
 def test_requests_for_a_field_kept_by_hand_stop_counting_against_its_tool(tmp_path, kept):
     _learn_then_expand(tmp_path)
-    tt = AutoTrim(tmp_path, min_runs=2, keep_fields={"t": ["data[].memo"]} if kept else None)
+    tt = AutoTrim(tmp_path, min_runs=2, keep_fields={"t": ["data[].memo"]} if kept else None, adaptive=Adaptive(promote=False))
     for i in range(2):
         tt.output("t", {"q": 10 + i}, output())
         tt.done(f"Fatture in_0, in_1 e in_2, run y{i}")

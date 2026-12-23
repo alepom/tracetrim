@@ -154,7 +154,7 @@ class Options:
     idle_seconds: int = 300          # a run without tracetrim_done is closed after this pause
     servers: dict = field(default_factory=dict)   # name -> {command, args, env} | {url, headers}
     # Adaptive learning, with --auto; all off by default (see tracetrim.evidence.Adaptive).
-    promote: bool = False
+    promote: bool = True
     promote_runs: int = 2
     switch_off_runs: int = 2
     brake: bool = True               # 1.9: stop trimming a tool while it does not pay, and try again (tracetrim.brake)

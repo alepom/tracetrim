@@ -139,7 +139,7 @@ def test_a_reverted_foreign_field_is_never_kept(tmp_path):
 def test_requests_for_a_field_kept_for_its_language_are_settled(tmp_path):
     """Option off: the agent asks for the reason in two runs (no promotion). Option on: the next relearning keeps the
     field, records it as resumed, and the tool's counts start again."""
-    tt = learned(tmp_path)
+    tt = learned(tmp_path, adaptive=Adaptive(promote=False))
     for i in (2, 3):
         sent = tt.output("t", {"q": i}, output())
         tt.expand({"call_id": cid(sent), "fields": [FIELD]})
@@ -148,7 +148,7 @@ def test_requests_for_a_field_kept_for_its_language_are_settled(tmp_path):
     assert st["expanded"].get("t")
     del tt
     gc.collect()
-    on = AutoTrim(tmp_path, min_runs=2, keep_foreign_text=True)
+    on = AutoTrim(tmp_path, min_runs=2, keep_foreign_text=True, adaptive=Adaptive(promote=False))
     on.output("t", {"q": 4}, output())
     on.done(ANSWER.format(4))
     ev = json.loads((tmp_path / "evidence.json").read_text())

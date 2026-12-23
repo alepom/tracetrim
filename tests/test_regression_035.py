@@ -189,7 +189,7 @@ def test_a_tool_expanded_too_often_stops_being_trimmed(tmp_path, trimmed, expand
     # Up to 0.3.5 one run was enough to switch a tool off; since 02c the default asks for two
     # runs, and switch_off_runs=1 is the documented way back to the 0.3.5 rule pinned here (since 1.9 with brake=False:
     # the brake follows that rule only where the cost agrees).
-    tt = learned(tmp_path, adaptive=Adaptive(switch_off_runs=1, brake=False))
+    tt = learned(tmp_path, adaptive=Adaptive(switch_off_runs=1, brake=False, promote=False))
     for n in range(trimmed):
         sent = tt.output(billing.TOOL, billing.arguments(3), billing.output(3))
         if n < expanded:
