@@ -1,6 +1,6 @@
 # Gemini where tool results are most of the cost
 
-Protocol v10a (`protocol-v10a.md`, `protocol-v10a-stage2.md`), frozen before the runs; 23 December 2026. The 10 CI triage tasks of protocol v3, `AutoTrim` with
+Protocol v10a (`protocol-v10a.md`, `protocol-v10a-stage2.md`), frozen before the runs; 23 December 2026. Study 7 of the paper (version 7). The 10 CI triage tasks of protocol v3, `AutoTrim` with
 the brake, promotion and the values on the line, two Gemini models. 80 runs, none failed. Results in `results/v10a/`.
 
 | Model | Cost over whole results | With the learning runs | Runs passing every gate |
@@ -8,7 +8,17 @@ the brake, promotion and the values on the line, two Gemini models. 80 runs, non
 | `gemini-3.8-flash` (stage 1) | **0.881 [0.845, 0.922]** | 0.949 | 50 of 50 |
 | `gemini-4-hydrogen` (stage 2) | **0.746 [0.694, 0.793]** | 0.875 | 30 of 30 |
 
-The same two models never saved on the billing tasks (1.02 to 1.32 and 1.05 to 1.09): what decides is how much of the cost is tool results.
+The same two models never saved on the billing tasks (1.02 to 1.61 and 1.05 to 1.09). Share of the cost of a run with whole results that is tool results, and
+cost with trimming:
+
+| Model | Billing: share | Billing: cost | CI triage: share | CI triage: cost |
+|---|---:|---:|---:|---:|
+| `gpt-5.6-terra` | 40% | 0.857 | 79% | 0.585 |
+| `gemini-3.8-flash` | 20% | 1.055 | 70% | 0.881 |
+| `gemini-4-hydrogen` | 18% | 1.051 | 73% | 0.746 |
+| `gemini-helium` | 14% | 1.124 | - | not run |
+
+Fixed projection on billing and for GPT, automatic mode for the two Gemini models on CI triage. The share is a ceiling and a first filter, not a forecast.
 
 ## Stage 1: `gemini-3.8-flash`
 
@@ -26,9 +36,11 @@ its sequence started. It was the first saving measured with a Gemini model.
 
 - First repetition only: 0.866 [0.821, 0.917]. With the 10 learning runs, where nothing is trimmed: 0.949. The learning weighs less the longer the use.
 - **Why here and not on the billing tasks** (1.06 to 1.32 with the same model and a frozen policy, [measures-v9a.md](measures-v9a.md)): there the output was 73% of the cost of ordinary runs, here 22%.
-- **Why less than the 0.61 of `gpt-5.6-terra`** on the same tasks: Gemini calls the tools nearly one at a time, 13.5 turns against 4, and 82% of its input is cached, at a tenth
-  of the price. The input falls by 31%, its cost by less.
-- **The corrections worked.** In both sequences the first two trimmed runs asked back the same fields (two dates and titles of the workflow runs, the text of the pull requests);
+- **Why less than the 0.61 of `gpt-5.6-terra`** on the same tasks: Gemini calls the tools nearly one at a time, 13.5 turns against 4, and 82% of its input is read from
+  the cache, at a tenth of the price. The input falls by 31%, the part billed at full price by 7%. The cache also starts later: in the trimmed runs, after a request shorter than
+  6,000 tokens nothing was read from it in 47 of 79 turns, after a longer one in none of the 158. The text sent before does not change, so it is the provider's
+  cache that skips short conversations (`python -m experiments.v10a.shares`, `results/v10a/shares.json`; looked at after the results).
+- **The corrections worked.** In both sequences the first two trimmed runs asked back the same fields (the date and title of the workflow runs, the text of the pull requests);
   they were promoted, and no run after asked for anything. The brake never stopped a tool.
 
 ## Stage 2: `gemini-4-hydrogen`

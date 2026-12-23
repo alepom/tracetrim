@@ -70,7 +70,10 @@ line stays the default. Since release 1.7 the report also splits the cost of eac
 (Section~\ref{sec:s5cost}), from the billed tokens of each turn, and gives the share of tool results, the most trimming
 can save with that agent; on the runs that Study~5 splits the library gives exactly the paper's shares in all
 \SsixCeilingArms{} arms. Since release 1.8 it names the free-text fields removed in another language than the answers
-(Section~\ref{sec:s6languages}), and an option, off by default, keeps them.
+(Section~\ref{sec:s6languages}), and an option, off by default, keeps them. Since release 1.9 automatic mode has a brake, which
+stops trimming a tool while it does not pay and tries again later, writes on the notice the values of hidden fields that are
+empty, zero or constant, and, behind the proxy, asks the agent for its answer only while learning from it
+(Section~\ref{sec:study7}).
 
 \paragraph{Safeguards (version 0.2, Study 2).} S1 keeps identifying fields (\texttt{id}, \texttt{*\_id},
 \texttt{doi}, \texttt{url}, \texttt{number}, \texttt{title}, \texttt{name} and similar) whatever the usage says.

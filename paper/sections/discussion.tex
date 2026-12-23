@@ -4,7 +4,7 @@
 \paragraph{What the current version delivers.} With the defaults the library ships today (identifiers protected,
 transformed values recognised, compact JSON, \texttt{expand}), trimming paid off in live runs on \texttt{\SthreeModelA}: the LLM API cost
 per run fell by \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on the two agents measured, recovery included,
-with every implemented gate passing. With \texttt{\SfiveModel} it did not (Study~5). Learning kept up with a changed task by itself: fields the agent recovered and wrote
+with every implemented gate passing. With \texttt{\SfiveModel} it did not on billing tasks (Study~5) and did on CI triage (Study~7). Learning kept up with a changed task by itself: fields the agent recovered and wrote
 were kept from the next run in \SthreeHFiveKept{} of \SthreeHFiveRecoveries{} cases, with no correction needed. And
 what the learned projection removes goes well beyond the tested static baseline: beyond a minifier and a static
 metadata filter it removed \BaseLearnedStaticBigMin{} to \BaseLearnedStaticBigMax{} of what was left on three of five agents.
@@ -41,7 +41,7 @@ lose, so a projection should never remove them, whatever the usage says.
 \paragraph{The recovery path matters.} With \texttt{expand}, a wrong cut can cost one round trip instead of a wrong
 answer: in the live runs of Study~3 on \texttt{\SthreeModelA} the agents asked for hidden fields, and the LLM API
 cost per run, which includes the recovery turns, still fell; on tasks that kept needing removed fields it did not
-(Part~B), and with \texttt{\SfiveModel} recovery made the projection cost more (Part~D, Study~5). It is not a
+(Part~B), and with \texttt{\SfiveModel}, on billing tasks, recovery made the projection cost more (Part~D, Study~5). It is not a
 guarantee: in one billing-support run the agent did not ask for the period end and got a ticket wrong. It works only
 when the agent knows what is hidden, which is why the hidden fields are listed, grouped, after every trimmed output,
 and only while the original is kept: the library keeps the last 256 originals per proxy and lists at most 25 groups,
@@ -54,6 +54,8 @@ proposed configuration, a plain list of kept and dropped fields; apply it with i
 library implements each step, including an MCP proxy that applies a configuration in front of any server without
 changes to the agent. Reported savings should also be read against re-serialisation alone, which removes up to \ReserialAi{} of the
 real-API outputs and \ReserialAiv{} of the simulated ones without removing anything, and against a full minifier.
+The report's estimate of the share of tool results says whether to go on: where they are a small part of the cost there is little to
+save, whatever the model (Study~7). Where they are most of it, automatic mode was safe and useful in the runs measured, with the brake as a guard.
 Where a developer who knows the task can look at the tools' outputs, Study~6 suggests starting from a wrapper, or
 keeping the fields the developer knows are needed by hand, and using the library for its report and for the fields
 no one foresaw.
@@ -141,3 +143,14 @@ included, is most of its cost. If trimming leaves output, turns and fixed prompt
 can save, and it can be estimated from per-turn billed usage before trimming anything; with the second model the
 saving estimated from the lighter form of the results on ordinary tasks, about \SfiveSavingInside{} of the cost, was
 smaller than how much the output of a run varied between repetitions of the same task.
+
+\paragraph{What Study 7 adds: look at the task before the model.} After Study~5 one could read the results as a matter of model family: trimming
+pays with one and not with another. Study~7 does not support that reading. With two Gemini models that did not save on billing tasks, trimming saved on CI triage,
+at \SsevCiFlash{} and \SsevCiHyd{} times the cost of complete outputs. What changed is where the money goes: tool results were
+\SsevShareBillMin{} to \SsevShareBillMax{} of the cost with the Gemini models on the first tasks and \SsevShareCiMin{} to \SsevShareCiMax{} on the second. The model still
+matters, in two ways. It decides how much is written, so the same billing tasks had a share of \SfiveShareResultsGptR{} with
+\texttt{\SfiveGPTModel}, enough for a saving. And it decides how the calls are made: an agent that asks for one tool at a time reads the
+same results many times from the provider's cache, at a tenth of the price, and there is less to save. The share is thus a ceiling and a first
+filter, not a forecast; the forecast made from it in v7a failed for one model of two. The second lesson concerns the integration. The
+largest avoidable cost found on a real server was the library's own: one more call to hand over the answer took \SsevClosingShare{} of the run.
+A tool that shortens what the agent reads must also count what it makes the agent write.

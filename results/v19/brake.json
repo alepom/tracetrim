@@ -30,7 +30,7 @@
    }
   },
   {
-   "campaign": "gpt-5.6-terra, SEO (v3)",
+   "campaign": "gpt-5.6-terra, CI triage (v3)",
    "runs": {
     "complete": 20,
     "trimmed": 20

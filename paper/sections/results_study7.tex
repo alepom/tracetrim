@@ -1,0 +1,134 @@
+\section{Study 7: when trimming pays, live}
+\label{sec:study7}
+
+Study~5 ended with a doubt. With a second model the projection cost more even on ordinary tasks, and the likely reason was
+that tool results were a small part of that model's cost. But both of Study~5's task sets were billing tasks, where
+answers are long and results short. Study~7, added in version~7 of this paper, asks whether it is the model or the task that
+decides, and whether the library can tell by itself while it works. It is live, on \SsevRuns{} runs, with four further
+protocols, each committed with its lock before its runs: \texttt{protocol-v7a.md}, \texttt{protocol-v9a.md} (with
+\texttt{protocol-v9a-c.md}), \texttt{protocol-v9b.md} and \texttt{protocol-v10a.md} (Table~\ref{tab:s7design}). They came one
+after the other: each was written knowing the results of those before it. Costs are ratios to the runs with complete outputs
+of the same tasks, at list prices: geometric means over tasks, the repetitions of a task averaged first, with 95\% bootstrap
+intervals over tasks.
+
+\begin{table}[htb]
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
+\toprule
+Protocol & Question & Models \\
+\midrule
+v7a & Does the share of the cost that goes to tool results predict what trimming does? Ordinary billing tasks, fixed projection &
+\texttt{\SsevHydrogen}, \texttt{\SsevHelium} \\
+v9a, A & Does it help to write the values of trivial hidden fields on the notice? Billing tasks, fixed projection &
+\texttt{\SfiveModel}, \texttt{\SsevHydrogen}, \texttt{\SsevHelium} \\
+v9a, B; v9b, F & What does automatic mode do in a long sequence? & \texttt{\SfiveGPTModel}, \texttt{\SfiveModel} \\
+v9a, C; v9b, E & Does it work behind the proxy, on servers that took no part in development? & \texttt{\SfiveGPTModel} \\
+v10a & Do Gemini models save where tool results are most of the cost? CI triage tasks, automatic mode & \texttt{\SfiveModel},
+\texttt{\SsevHydrogen} \\
+\bottomrule
+\end{tabular}
+\caption{Study~7, the protocols. Billing and CI triage are the ordinary tasks of Study~4 (Part~A), ten each, on simulated
+tools; v9a also used the hard billing tasks of Part~B. A check of the LangGraph adapter in v9a (Part~D) is not a measure and is
+not reported here.}
+\label{tab:s7design}
+\end{table}
+
+\paragraph{What the library gained.} Automatic mode learns from its first runs, then trims. Version 1.9 adds three things, all
+designed after Study~5 showed where the cost goes. A \emph{brake} stops trimming a tool when what comes back through
+\texttt{expand}, or the billed input of the runs, says it does not pay, and tries again later. The notice after a trimmed result can
+carry the \emph{values} of hidden fields that are empty, zero or constant, so that the agent need not ask for them. And behind the proxy the agent hands over its answer only
+while the library is learning from it (the \emph{light closing}). \emph{Promotion}, an earlier option, was on in every automatic sequence below: it
+keeps from then on a field that was asked back in two runs, or asked back once and then written. The brake's thresholds were chosen on recorded runs of Studies~4 and~5
+and of v7a, so those runs are no evidence for it.
+
+\subsection{Billing tasks: two more models pay more}
+\label{sec:s7billing}
+
+\paragraph{Prediction (v7a).} Before any trimmed run, the cost of trimming was predicted for each model from the share of tool results in
+its complete runs, with a line through the two models known. On the ordinary billing tasks that share was \SsevMoreHydShare{} for
+\texttt{\SsevHydrogen} and \SsevMoreHelShare{} for \texttt{\SsevHelium}. The projection cost \SsevMoreHyd{} \SsevMoreHydCI{} and
+\SsevMoreHel{} \SsevMoreHelCI{} times complete outputs, with every gate passed. The prediction, \SsevMoreHydPredicted{} and
+\SsevMoreHelPredicted, was on the right side of 1 for both but inside the interval for one, so by the rule it \emph{failed}: the
+share says how much can be saved, not how much will be. The extra cost came from turns: the agents asked hidden fields back in every
+run (\SsevMoreHydExpand{} and \SsevMoreHelExpand{} \texttt{expand} calls) and made \SsevMoreHydTurnsT{} turns against
+\SsevMoreHydTurnsR{}, and \SsevMoreHelTurnsT{} against \SsevMoreHelTurnsR{}. More than half of the names they asked for were empty or zero.
+
+\paragraph{Values on the notice (v9a, part A).} Writing those values on the notice lowered the cost to \SsevValues{} \SsevValuesCI{} times that of the same
+projection without them, over \SsevValuesPairs{} pairs of model and task, with no loss on the gates; by the rule it is now the default of automatic mode. Most of the gain is on the hard
+tasks (\SsevValuesHard{} \SsevValuesHardCI). It did not make trimming pay: against complete outputs the hard
+tasks still cost \SsevValuesHardR{} and the ordinary ones \SsevValuesFlashR, \SsevValuesHydR{} and \SsevValuesHelR{} with the three models
+(Table~\ref{tab:s7tasks}). \texttt{\SsevHelium} asked for half the fields and made as many turns: one field asked back costs a turn as ten do.
+
+\subsection{Automatic mode in long sequences}
+\label{sec:s7auto}
+
+\paragraph{Where it saves.} With \texttt{\SfiveGPTModel} one sequence of \SsevAutoRunsGpt{} runs mixed billing and CI triage tasks in one work
+directory. After the learning runs it cost \SsevAutoBill{} times complete outputs on billing and \SsevAutoCi{} on CI triage, close to the
+\SsevFixedBill{} and \SsevFixedCi{} that the fixed projection of Study~4 gives on the same tasks by the same measure. Every gate
+passed, the brake never stopped a tool, and the \SsevAutoPromoted{} fields asked back were kept and not asked for again.
+
+\paragraph{Where it does not.} With \texttt{\SfiveModel} on the hard billing tasks, a sequence of \SsevAutoRunsFlash{} runs cost
+\SsevAutoHard{} times complete outputs after learning, against \SsevValuesHardR{} for the fixed projection with the same notice. Two
+things changed. The policy was learned on these tasks and not on simpler ones, so nothing it hid was asked back; and the brake stopped the
+three trimmed tools after run \SsevBrakeStop, when the runs were billed \SsevBrakeRatio{} times the input of complete ones.
+The agent reported \SsevAutoFacts{} of the hidden facts. Continued for \SsevRetryRuns{} runs (v9b, part F), the brake trimmed again from run
+\SsevRetryFrom, as designed, and after \SsevRetryTrimmedRuns{} runs stopped for longer. So it limits the damage where trimming does not pay; whether each stop was right
+cannot be told from one sequence.
+
+\subsection{A real server behind the proxy}
+\label{sec:s7server}
+
+Two open MCP servers that took no part in development were put behind the proxy with \texttt{\SfiveGPTModel}. On AWS's documentation, automatic mode found
+nothing to hide after \SsevServerLearning{} runs, since the text of the pages is the answer, and the preregistered futility rule ended the
+test there. On PubMed it hid \SsevServerRemoved{} of the results, mostly authors' affiliations; on \SsevServerTasks{} tasks kept apart
+the results weighed \SsevServerLighter{} less, every fact was right, and the run cost \emph{more}: \SsevServer{} \SsevServerCI.
+
+The cause was ours. A proxy does not see the final answer, so the agent closed every run with one more call that carried the
+whole answer, read its reply in one more turn and wrote the answer again: \SsevClosingShare{} of the cost of these runs. The light
+closing asks for the answer only while learning, then in one run in ten and after a run that asked a field back. In
+protocol v9b it cost \SsevClosing{} \SsevClosingCI{} times the first form on the same tasks, and is now the default. Against complete outputs it cost
+\SsevClosingR{} \SsevClosingRCI: a saving on this server is \emph{not established}.
+
+\subsection{CI triage: the same models save}
+\label{sec:s7ci}
+
+\paragraph{Design (v10a).} Until now the ten ordinary CI triage tasks of Study~4 had been run with \texttt{\SfiveGPTModel} only. Two Gemini models, first
+\texttt{\SfiveModel} and then \texttt{\SsevHydrogen}, ran them with complete outputs and in automatic mode, in two sequences: each learned on five tasks and was
+measured on the other five, so every task was measured by a policy that had not seen it at the start of the sequence. The protocol called a result a saving if the upper end of the
+interval was below 1 and the gates fell by no more than five points. The second model was to run only if the first came out below 0.95.
+
+\begin{table}[htb]
+\centering\small
+\resizebox{\textwidth}{!}{\input{generated/table_s7tasks.tex}}
+\caption{The same models on two sets of ordinary tasks. Shares and turns: runs with complete outputs, computed as in
+Section~\ref{sec:s5cost}. \emph{Fixed}: the frozen projection of Study~4, for the Gemini models with the values on the notice (v9a, part A).
+\emph{Automatic}: the runs after learning. The rows of \texttt{\SfiveGPTModel}, fixed, are the runs of Study~4 with this study's
+measure. The table was put together after the results.}
+\label{tab:s7tasks}
+\end{table}
+
+\paragraph{Results.} Both models saved: \texttt{\SfiveModel} cost \SsevCiFlash{} \SsevCiFlashCI{} times complete outputs and
+\texttt{\SsevHydrogen} \SsevCiHyd{} \SsevCiHydCI, with every gate passed in all \SsevCiRuns{} runs. Counting the learning runs too, in which nothing is
+trimmed, the sequences cost \SsevCiFlashLearning{} and \SsevCiHydLearning. In each sequence the first two trimmed runs asked
+the same hidden fields back; the library kept them from then on, and no later run asked for anything. The brake never stopped a tool.
+
+On these tasks tool results are \SsevShareCiMin{} to \SsevShareCiMax{} of the cost of a run with the Gemini models, against \SsevShareBillMin{} to
+\SsevShareBillMax{} on the billing tasks (Table~\ref{tab:s7tasks}). The three models measured on both sets behave alike: each does better where
+tool results weigh more, and the two Gemini models go from no saving to a clear one.
+
+\paragraph{Why the savings differ.} The shares of the two Gemini models are close (\SsevShareCiFlash{} and
+\SsevShareCiHyd), their savings are not. \texttt{\SsevHydrogen} asks for several tools in one turn and finishes in about
+\SsevCiHydTurnsR{} turns; \texttt{\SfiveModel} calls them nearly one at a time and takes \SsevCiFlashTurnsR. Its input fell by
+\SsevCiFlashInputCut, but the part billed at full price, outside the provider's cache, by only \SsevCiFlashFullCut{}
+(\SsevCiHydInputCut{} and \SsevCiHydFullCut{} for \texttt{\SsevHydrogen}). Two things explain it. What a long run reads again comes mostly from the cache, at a
+tenth of the price, so making it lighter saves little. And a lighter conversation reaches the cache later: in trimmed runs, a turn that followed a
+request shorter than 6{,}000 tokens read nothing from the cache in \SsevCacheShortMissed{} cases of \SsevCacheShort{}, and
+\SsevCacheLongMissed{} of the \SsevCacheLong{} turns after a longer one did. This was looked at after the results.
+
+\paragraph{Deviations.} \texttt{\SsevHelium} was to be the third model of v10a and was not run, for its cost, a choice written down before any run of the second. In v9a the check
+of the facts counted DOIs written as links as wrong, in runs with complete outputs only; v9b corrected it before its runs, except for
+Markdown links, which it still counted as wrong in the trimmed runs (\SsevClosingFacts{} right by the check, all of them on reading).
+
+\paragraph{Summary.} Whether trimming pays depended on the task at least as much as on the model. Where tool results are most of the cost, all three models tested saved, at no loss the gates could see;
+where the model's own output is most of it, the Gemini models did not, and the most the library could do was to limit the extra cost.
+The report estimates that share before trimming anything, and automatic mode now watches the outcome.

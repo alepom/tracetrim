@@ -3,8 +3,8 @@
 
 With the defaults it ships today, a projection learned from an agent's own traces made agents cheaper to run with
 one model: in live runs on \texttt{\SthreeModelA}, a fixed projection with \texttt{expand} lowered the median LLM API cost per run by
-\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents; with \texttt{\SfiveModel} it cost more, even on
-ordinary tasks (Study~5). All implemented gates passed, but the stricter
+\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents; with \texttt{\SfiveModel} it cost more on billing tasks, even
+ordinary ones (Study~5), and less on CI triage (Study~7). All implemented gates passed, but the stricter
 billing audit found less complete diagnoses in the trimmed arm (\AuditEOneAuditT{} against \AuditEOneAuditR{}
 without trimming). On tasks held out from development, judged blind, the prudent projection kept the answers' quality
 on new ordinary tasks (\SfourAPoint{} on a 0--4 scale, interval \SfourACI{}, at a ceiling). In a stress test built
@@ -49,12 +49,14 @@ where minifying is enough. Study~4 adds a condition: a projection learned on one
 trusted when the use changes, because the agent's inference that a trimmed field holds nothing is then the weak
 point. The rule of skill version 2 narrows it at no extra cost, without removing it. Study~5 adds another: whether
 trimming pays depends on how much of an agent's cost its tool results are, which can be estimated from per-turn
-billed usage before trimming anything; with a model whose output dominates its cost, there is little to save.
+billed usage before trimming anything; where the output dominates the cost, there is little to save. Study~7 shows that this is a property of the
+task as much as of the model: with \texttt{\SfiveModel} and \texttt{\SsevHydrogen}, which saved nothing on billing tasks, automatic mode cost \SsevCiFlash{}
+\SsevCiFlashCI{} and \SsevCiHyd{} \SsevCiHydCI{} times complete outputs on CI triage, where tool results are most of the cost, with every gate passed.
 Study~6 places the method beside its simplest rival: where a developer can read the tools' outputs, a wrapper written
 by hand is enough on the tasks tested and removes more; learning is for the agents, tools and tasks no one writes a
 wrapper for, and the two combine. Adaptive learning, frozen in
 Study~4 by design, keeps a field from the next run once the agent has recovered and written it (Study~3); it cannot
-act on a field the agent never recovers, as in Part~B. The evidence comes from few runs and, but for Part~D and Study~5, one agent model, on the
+act on a field the agent never recovers, as in Part~B. The evidence comes from few runs and, but for Part~D and Studies~5 and~7, one agent model, on the
 five agents of development and on held-out tasks for two of them. Every measured number in this paper is produced by
 a script from a results file, never typed; Table~\ref{tab:availability} says which of them an independent reader can
 recompute from open material, and the offline measures can be repeated on other agents' traces with the library

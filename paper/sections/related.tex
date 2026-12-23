@@ -26,7 +26,7 @@ the agent should inspect next \citep{kovacs2026squeez}. A systematic study of co
 for agents (truncation, clearing of tool results, summarisation and their combinations, about 35{,}000 runs of
 open-weight models on two software-engineering benchmarks) finds that fewer tokens need not mean faster or cheaper
 runs, partly because of cached-prefix pricing, and that no single policy is best across task success and cost
-\citep{satish2026beyond}. Coca-Cola compresses tool observations into continuous latent tokens, with a compressor
+\citep{satish2026beyond}; Study~7 meets the same effect of the cache (Section~\ref{sec:s7ci}). Coca-Cola compresses tool observations into continuous latent tokens, with a compressor
 trained so that the agent's next actions match those it takes with the full observations; it needs gradients through
 the agent and was evaluated on open-weight models in web-search question answering \citep{liu2026tools}. Our setting
 differs in three ways: the projection is learned from the agent's own traces without training or calling any model,

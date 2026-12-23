@@ -1,6 +1,6 @@
 # Two more models, and why trimming cost more (protocol v7a)
 
-`protocol-v7a.md`, `results/v7a/`. Not in the paper. `gemini-4-hydrogen` and `gemini-helium` on the ten ordinary billing
+`protocol-v7a.md`, `results/v7a/`. Study 7 of the paper (version 7). `gemini-4-hydrogen` and `gemini-helium` on the ten ordinary billing
 tasks of Study 5, two repetitions, complete outputs (R) against the projection of Study 4 with text previews (T). The
 question fixed before the runs: does the share of the cost that goes to tool results predict what trimming does?
 
@@ -42,7 +42,7 @@ complete outputs:
 | Model and tasks | Always trimming | With the brake | With the brake and the billed tokens | Runs trimmed, last column |
 |---|---:|---:|---:|---:|
 | `gpt-5.6-terra`, ordinary billing | 0.861 | 0.866 | 0.866 | 91% |
-| `gpt-5.6-terra`, SEO | 0.606 | 0.618 | 0.618 | 92% |
+| `gpt-5.6-terra`, CI triage | 0.606 | 0.618 | 0.618 | 92% |
 | `gpt-5.6-terra`, hard billing | 1.004 | 1.002 | 1.002 | 53% |
 | `gemini-3.8-flash`, hard billing | 1.632 | 1.119 | 1.089 | 13% |
 | `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.060 | 53% |

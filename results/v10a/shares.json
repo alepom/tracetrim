@@ -1,0 +1,140 @@
+{
+ "rows": {
+  "gpt C4": {
+   "runs": 20,
+   "turns": 3.2,
+   "fixed_prompt": 0.0652,
+   "tool_results": 0.4021,
+   "model_turns": 0.0143,
+   "output": 0.5184
+  },
+  "gpt C5": {
+   "runs": 20,
+   "turns": 4,
+   "fixed_prompt": 0.0624,
+   "tool_results": 0.7871,
+   "model_turns": 0.0106,
+   "output": 0.1399
+  },
+  "flash C4": {
+   "runs": 20,
+   "turns": 4.1,
+   "fixed_prompt": 0.0456,
+   "tool_results": 0.2043,
+   "model_turns": 0.0193,
+   "output": 0.7309
+  },
+  "flash C5": {
+   "runs": 20,
+   "turns": 13.45,
+   "fixed_prompt": 0.0409,
+   "tool_results": 0.7016,
+   "model_turns": 0.0345,
+   "output": 0.2229
+  },
+  "hydrogen C4": {
+   "runs": 20,
+   "turns": 3.05,
+   "fixed_prompt": 0.0405,
+   "tool_results": 0.1835,
+   "model_turns": 0.0083,
+   "output": 0.7677
+  },
+  "hydrogen C5": {
+   "runs": 10,
+   "turns": 4.1,
+   "fixed_prompt": 0.0508,
+   "tool_results": 0.7315,
+   "model_turns": 0.0124,
+   "output": 0.2054
+  },
+  "helium C4": {
+   "runs": 20,
+   "turns": 3.1,
+   "fixed_prompt": 0.0308,
+   "tool_results": 0.1435,
+   "model_turns": 0.0085,
+   "output": 0.8171
+  }
+ },
+ "gpt_fixed_projection": {
+  "C4": {
+   "pairs": 10,
+   "point": 0.857,
+   "ci95": [
+    0.823,
+    0.892
+   ]
+  },
+  "C5": {
+   "pairs": 10,
+   "point": 0.585,
+   "ci95": [
+    0.571,
+    0.601
+   ]
+  }
+ },
+ "cache": {
+  "flash R": {
+   "runs": 20,
+   "input": 243024,
+   "paid_in_full": 43972,
+   "last_request": 31812,
+   "tail_paid_again": 13524,
+   "missed_after_a_short_request": [
+    0,
+    20
+   ],
+   "missed_after_a_long_request": [
+    2,
+    209
+   ]
+  },
+  "flash A": {
+   "runs": 20,
+   "input": 168774,
+   "paid_in_full": 40891,
+   "last_request": 21818,
+   "tail_paid_again": 19525,
+   "missed_after_a_short_request": [
+    47,
+    79
+   ],
+   "missed_after_a_long_request": [
+    0,
+    158
+   ]
+  },
+  "hydrogen R": {
+   "runs": 10,
+   "input": 81849,
+   "paid_in_full": 36293,
+   "last_request": 34628,
+   "tail_paid_again": 1667,
+   "missed_after_a_short_request": [
+    0,
+    0
+   ],
+   "missed_after_a_long_request": [
+    0,
+    21
+   ]
+  },
+  "hydrogen A": {
+   "runs": 10,
+   "input": 46374,
+   "paid_in_full": 24649,
+   "last_request": 21249,
+   "tail_paid_again": 3402,
+   "missed_after_a_short_request": [
+    0,
+    0
+   ],
+   "missed_after_a_long_request": [
+    0,
+    22
+   ]
+  }
+ }
+}

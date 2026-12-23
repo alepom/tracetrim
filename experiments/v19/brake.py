@@ -36,7 +36,7 @@ OUT = ROOT / "results/v19/brake.json"
 # name, runs trimmed, runs complete, case, arm, prices of cached input and of output over new input
 CAMPAIGNS = [
     ("gpt-5.6-terra, ordinary billing (v3)", "out/v3", "out/v3", "C4", "P", .1, 6),
-    ("gpt-5.6-terra, SEO (v3)", "out/v3", "out/v3", "C5", "P", .1, 6),
+    ("gpt-5.6-terra, CI triage (v3)", "out/v3", "out/v3", "C5", "P", .1, 6),
     ("gpt-5.6-terra, hard billing (v3b)", "out/v3b", "out/v3b", "C4", "P", .1, 6),
     ("gemini-3.8-flash, hard billing (v3d)", "out/v3d", "out/v3d", "C4", "P2", .1, 5),
     ("gemini-3.8-flash, ordinary billing (v5b)", "out/v5b", "out/v5b", "C4", "T", .1, 5),

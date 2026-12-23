@@ -102,6 +102,14 @@ author's review. No independent human rater read every answer, and no agreement 
   to measure them) of the same tasks they were written for, the most favourable case for a wrapper. Losses are detected, not judged, and no run was made with a wrapper; C4's data are simulated. The
   language detector covers six languages and leaves short texts undetermined, and \texttt{keep\_foreign\_text} has
   not been measured in live runs.
+\item \textbf{Study 7.} The two sets of tasks differ in more than the share of tool results, and with the Gemini models they were not run
+  in the same mode: a fixed projection on the ordinary billing tasks, automatic mode on CI triage (only \texttt{\SfiveGPTModel} has both on both). The comparison was
+  put together after the results, and three models on two sets of tasks are few. The CI triage tasks are ten, on one simulated repository, written, like the
+  library, by an AI agent, with one or two runs per task and arm; quality there is what the gates check, and no judge read the answers. The sequences are two per model on CI triage and one in v9a, so they
+  describe automatic mode rather than estimate its effect. Promotion, an option of the library, was on in all of them. Arms of
+  v9a, parts A and B, are compared with runs of earlier campaigns; \SsevAgainRuns{} runs of the oldest, repeated, cost \SsevAgain{} times the first ones
+  \SsevAgainCI. The real server is one, with \SsevServerTasks{} tasks and one model, and no saving was established on it. The billed input that guides the brake is known to the
+  library in an agent's own loop, not to the proxy. What the cache served depends on the provider, and the prices are the list prices of December 2026.
 \item \textbf{Third-party data.} Search results and parsed pages cannot be redistributed: for the two cases built
   on them, the released data are derived per-call records: enough to recompute which fields each call used and the
   misses, but neither the token savings, which need the payloads, nor a replay of the conversations.
