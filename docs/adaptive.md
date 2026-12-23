@@ -168,8 +168,8 @@ twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a l
 
 ## The values of hidden fields (`--hidden-values`)
 
-Since 1.9, off by default. The `[trimmed]` line names what was removed, and an agent may ask for a field only to find it
-empty. With the option the line also gives the value of a field that is the same in every record of the result, when it
+Since 1.9, on in automatic mode ([measured](measures-v9a.md): 0.932 times the cost without them); `--no-hidden-values` turns them off. The `[trimmed]` line names what was removed, and an agent may ask for a field only to find it
+empty. So the line also gives the value of a field that is the same in every record of the result, when it
 is a number, `true`, `false`, `null`, or one short word:
 
 ```
@@ -177,7 +177,8 @@ is a number, `true`, `false`, `null`, or one short word:
 ```
 
 (In a result with one record, that is every hidden field with such a value.) Empty values come first, as many as fit in three quarters of what the cut saves, text previews included. A field that some
-record lacks gets no value, nor do the elements of a list: missing is not null. Also `AutoTrim(hidden_values=True)`, `"hidden_values": true` in a config.
+record lacks gets no value, nor do the elements of a list: missing is not null. Also `AutoTrim(hidden_values=False)`. With `--config` they are off, unless the config says `"hidden_values": true` or
+the option is given.
 
 ## Sampling without filter (`--sample-rate`)
 

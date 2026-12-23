@@ -77,7 +77,9 @@ of the input. Details: [costs.md](costs.md).
 
 ## Closing from code
 
-If your graph ends without the model calling `tracetrim_done`, close the run yourself:
+If your graph ends without the model calling `tracetrim_done`, close the run yourself. It also costs less: to call
+`tracetrim_done` the model writes its whole answer, then takes another turn and writes it again. Since 1.9
+`TraceTrim(..., done_tool=False)` leaves the tool out of `tt.tools` and of `tt.instructions`:
 
 ```python
 tt.close(thread_id, final_answer)   # or None: kept for telemetry only, not learned from

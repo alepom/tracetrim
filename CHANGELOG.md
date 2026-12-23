@@ -15,9 +15,17 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   many requests, until now for good, is tried again too, and that rule no longer stops a tool that saves more than the
   requests cost. `--no-brake`, `Adaptive(brake=False)`: as before.
   [docs/adaptive.md](docs/adaptive.md#the-brake).
-- **`--hidden-values`, off by default**: the `[trimmed]` line also gives the value of a hidden field that is the same in
-  every record (`data[].footer=null`). On the runs of protocol v7a more than half of what two agents asked back was
-  empty or zero. Also `AutoTrim(hidden_values=True)` and `"hidden_values": true` in a config.
+- **Changed behaviour: the values of hidden fields.** In automatic mode the `[trimmed]` line also gives the value of a hidden
+  field that is the same in every record (`data[].footer=null`). On the runs of protocol v7a more than half of what two
+  agents asked back was empty or zero. Measured in protocol v9a: trimmed runs cost 0.932 [0.894, 0.973] times those without
+  the values, with no loss ([docs/measures-v9a.md](docs/measures-v9a.md)). `--no-hidden-values`,
+  `AutoTrim(hidden_values=False)`: as before. With `--config`, off unless the config or `--hidden-values` says so.
+- **LangGraph without the closing tool**: `TraceTrim(..., done_tool=False)`. `tracetrim_done` makes the model write its answer
+  twice; with this option the runs are closed from code, with `close`.
+- **A run ends with its session**: with `--isolate-sessions`, a client that closes its HTTP session closes its open run at
+  once, not after the pause.
+- **Fixed: false alarms on grouped numbers.** The check on the answer reported `6,582` when the text of the source had
+  `6582`, and `153,902` when it had `153 902`.
 - **Two more models measured** (protocol v7a): with `gemini-4-hydrogen` and `gemini-helium` trimming lost no gate and cost
   1.09 and 1.10 times complete outputs. The share of tool results in the cost did not predict it: the report gives the
   ceiling only, as before.

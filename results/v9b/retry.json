@@ -1,0 +1,207 @@
+{
+ "protocol": "protocol-v9b.md, part F",
+ "runs": 10,
+ "brake_events": [
+  {
+   "after_run": 25,
+   "tool": "stripe_list_charges",
+   "from": "paused",
+   "to": "trial",
+   "reason": "billed",
+   "pause": 10,
+   "last": {
+    "runs": 10,
+    "saved": 674,
+    "cost": 0,
+    "full": true,
+    "reason": null,
+    "billed_runs": 10,
+    "input_ratio": 1.1
+   }
+  },
+  {
+   "after_run": 25,
+   "tool": "stripe_list_invoices",
+   "from": "paused",
+   "to": "trial",
+   "reason": "billed",
+   "pause": 10,
+   "last": {
+    "runs": 10,
+    "saved": 6834,
+    "cost": 0,
+    "full": true,
+    "reason": null,
+    "billed_runs": 10,
+    "input_ratio": 1.1
+   }
+  },
+  {
+   "after_run": 25,
+   "tool": "stripe_search_customers",
+   "from": "paused",
+   "to": "trial",
+   "reason": "billed",
+   "pause": 10,
+   "last": {
+    "runs": 10,
+    "saved": 1454,
+    "cost": 0,
+    "full": true,
+    "reason": null,
+    "billed_runs": 10,
+    "input_ratio": 1.1
+   }
+  },
+  {
+   "after_run": 28,
+   "tool": "stripe_list_charges",
+   "from": "trial",
+   "to": "paused",
+   "reason": "billed",
+   "pause": 20,
+   "last": {
+    "runs": 3,
+    "saved": 332,
+    "cost": 0,
+    "full": false,
+    "reason": null,
+    "billed_runs": 3,
+    "input_ratio": 1.317
+   }
+  },
+  {
+   "after_run": 28,
+   "tool": "stripe_list_invoices",
+   "from": "trial",
+   "to": "paused",
+   "reason": "billed",
+   "pause": 20,
+   "last": {
+    "runs": 3,
+    "saved": 2057,
+    "cost": 0,
+    "full": false,
+    "reason": null,
+    "billed_runs": 3,
+    "input_ratio": 1.317
+   }
+  },
+  {
+   "after_run": 28,
+   "tool": "stripe_search_customers",
+   "from": "trial",
+   "to": "paused",
+   "reason": "billed",
+   "pause": 20,
+   "last": {
+    "runs": 3,
+    "saved": 425,
+    "cost": 0,
+    "full": false,
+    "reason": null,
+    "billed_runs": 3,
+    "input_ratio": 1.317
+   }
+  }
+ ],
+ "cost_over_R": {
+  "trimmed": 1.058,
+  "whole": 0.961
+ },
+ "expand": 0,
+ "by_run": [
+  {
+   "n": 25,
+   "task": "C4b-08",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 10,
+   "over_R": 1.075
+  },
+  {
+   "n": 26,
+   "task": "C4b-07",
+   "trimmed": [
+    "stripe_list_charges",
+    "stripe_list_invoices",
+    "stripe_search_customers"
+   ],
+   "expand": 0,
+   "turns": 9,
+   "over_R": 1.081
+  },
+  {
+   "n": 27,
+   "task": "C4b-01",
+   "trimmed": [
+    "stripe_list_charges",
+    "stripe_list_invoices",
+    "stripe_search_customers"
+   ],
+   "expand": 0,
+   "turns": 7,
+   "over_R": 1.236
+  },
+  {
+   "n": 28,
+   "task": "C4b-04",
+   "trimmed": [
+    "stripe_list_charges",
+    "stripe_list_invoices",
+    "stripe_search_customers"
+   ],
+   "expand": 0,
+   "turns": 8,
+   "over_R": 0.887
+  },
+  {
+   "n": 29,
+   "task": "C4b-05",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 7,
+   "over_R": 0.875
+  },
+  {
+   "n": 30,
+   "task": "C4b-02",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 8,
+   "over_R": 0.931
+  },
+  {
+   "n": 31,
+   "task": "C4b-03",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 9,
+   "over_R": 0.881
+  },
+  {
+   "n": 32,
+   "task": "C4b-06",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 5,
+   "over_R": 1.277
+  },
+  {
+   "n": 33,
+   "task": "C4b-10",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 10,
+   "over_R": 0.986
+  },
+  {
+   "n": 34,
+   "task": "C4b-09",
+   "trimmed": [],
+   "expand": 0,
+   "turns": 8,
+   "over_R": 0.78
+  }
+ ]
+}

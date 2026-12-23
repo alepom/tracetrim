@@ -1,0 +1,159 @@
+{
+ "protocol": "protocol-v9b.md, part E",
+ "primary_T_over_T_always": {
+  "pairs": 6,
+  "point": 0.782,
+  "ci95": [
+   0.691,
+   0.915
+  ]
+ },
+ "T_over_R": {
+  "pairs": 6,
+  "point": 0.915,
+  "ci95": [
+   0.778,
+   1.122
+  ]
+ },
+ "T_over_R_both_days": {
+  "pairs": 6,
+  "point": 0.917,
+  "ci95": [
+   0.774,
+   1.124
+  ]
+ },
+ "R_over_R_v9a": {
+  "pairs": 6,
+  "point": 1.005,
+  "ci95": [
+   0.957,
+   1.057
+  ]
+ },
+ "arms": {
+  "T": {
+   "turns": 2.333,
+   "expand": 0.167,
+   "result_tokens": 4222.5,
+   "errors": 0,
+   "closed": 0.167,
+   "facts": 0.982
+  },
+  "R": {
+   "turns": 2,
+   "expand": 0,
+   "result_tokens": 7074.667,
+   "errors": 0,
+   "closed": 0,
+   "facts": 1.0
+  },
+  "T_always": {
+   "turns": 3.167,
+   "expand": 0.167,
+   "result_tokens": 4243.833,
+   "errors": 0,
+   "closed": 1,
+   "facts": 1.0
+  },
+  "R_v9a": {
+   "turns": 2,
+   "expand": 0,
+   "result_tokens": 7074.667,
+   "errors": 0,
+   "closed": 0,
+   "facts": 1.0
+  }
+ },
+ "by_task": {
+  "pubmed-06": {
+   "T": [
+    0.85,
+    0.677
+   ],
+   "closed": [
+    0,
+    0
+   ],
+   "expand": [
+    0,
+    0
+   ]
+  },
+  "pubmed-07": {
+   "T": [
+    0.679,
+    0.715
+   ],
+   "closed": [
+    0,
+    0
+   ],
+   "expand": [
+    0,
+    0
+   ]
+  },
+  "pubmed-08": {
+   "T": [
+    0.968,
+    0.857
+   ],
+   "closed": [
+    0,
+    0
+   ],
+   "expand": [
+    0,
+    0
+   ]
+  },
+  "pubmed-09": {
+   "T": [
+    0.744,
+    0.918
+   ],
+   "closed": [
+    0,
+    0
+   ],
+   "expand": [
+    0,
+    0
+   ]
+  },
+  "pubmed-10": {
+   "T": [
+    1.075,
+    0.932
+   ],
+   "closed": [
+    0,
+    0
+   ],
+   "expand": [
+    1,
+    1
+   ]
+  },
+  "pubmed-11": {
+   "T": [
+    1.709,
+    1.226
+   ],
+   "closed": [
+    1,
+    1
+   ],
+   "expand": [
+    0,
+    0
+   ]
+  }
+ },
+ "runs_recorded": 17,
+ "with_an_answer": 7,
+ "traces_without_answer": 10,
+ "on_by_default": true
+}
