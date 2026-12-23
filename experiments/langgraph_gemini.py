@@ -118,7 +118,7 @@ def model_client():
 def main() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir(parents=True)
-    tt = TraceTrim(OUT / "workdir", min_runs=3, **({"adaptive": Adaptive(promote=True)} if PROMOTE else {}))
+    tt = TraceTrim(OUT / "workdir", min_runs=3, hidden_values=True, **({"adaptive": Adaptive(promote=True)} if PROMOTE else {}))
     tools = [find_customer, list_invoices, *tt.tools]
     llm = model_client().bind_tools(tools)
     usage = {"input": 0, "cached": 0, "output": 0, "model_calls": 0}

@@ -1,0 +1,9 @@
+{
+ "runs": 6,
+ "cost_over_R": {
+  "as_run": 1.176,
+  "without_closing": 0.708,
+  "without_closing_longer_answer": 0.788
+ },
+ "share_of_the_run_that_closing_costs": 0.397
+}

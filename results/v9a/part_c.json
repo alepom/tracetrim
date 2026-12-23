@@ -1,0 +1,107 @@
+{
+ "protocol": "protocol-v9a.md, part C",
+ "servers": {
+  "pubmed": {
+   "rule": {
+    "complete_runs": 5,
+    "tools": [
+     "get_article_metadata"
+    ],
+    "removed_share": 0.308
+   },
+   "learning": {
+    "turns": 3,
+    "result_tokens": 5111.2,
+    "right": 18.8,
+    "asked": 19.8,
+    "errors": 0
+   },
+   "T_over_R": {
+    "pairs": 6,
+    "point": 1.176,
+    "ci95": [
+     1.012,
+     1.34
+    ]
+   },
+   "R": {
+    "turns": 2,
+    "expand": 0,
+    "right": 21.667,
+    "asked": 23.167,
+    "result_tokens": 7074.667,
+    "errors": 0,
+    "trimmed": 0
+   },
+   "T": {
+    "turns": 3.167,
+    "expand": 0.167,
+    "right": 23.167,
+    "asked": 23.167,
+    "result_tokens": 4243.833,
+    "errors": 0,
+    "trimmed": 1
+   },
+   "by_task": {
+    "pubmed-06": {
+     "T_over_R": 0.868,
+     "facts_R": "20/20",
+     "facts_T": "20/20",
+     "expand": 0
+    },
+    "pubmed-07": {
+     "T_over_R": 0.987,
+     "facts_R": "15/19",
+     "facts_T": "19/19",
+     "expand": 0
+    },
+    "pubmed-08": {
+     "T_over_R": 1.24,
+     "facts_R": "25/30",
+     "facts_T": "30/30",
+     "expand": 0
+    },
+    "pubmed-09": {
+     "T_over_R": 1.366,
+     "facts_R": "20/20",
+     "facts_T": "20/20",
+     "expand": 0
+    },
+    "pubmed-10": {
+     "T_over_R": 1.384,
+     "facts_R": "30/30",
+     "facts_T": "30/30",
+     "expand": 1
+    },
+    "pubmed-11": {
+     "T_over_R": 1.314,
+     "facts_R": "20/20",
+     "facts_T": "20/20",
+     "expand": 0
+    }
+   }
+  },
+  "aws": {
+   "rule": {
+    "complete_runs": 5,
+    "tools": [],
+    "removed_share": 0.0
+   },
+   "learning": {
+    "turns": 3.2,
+    "result_tokens": 1337,
+    "right": 6.8,
+    "asked": 7,
+    "errors": 0
+   }
+  }
+ },
+ "primary_cost_T_over_R": {
+  "pairs": 6,
+  "point": 1.176,
+  "ci95": [
+   1.012,
+   1.34
+  ]
+ }
+}
