@@ -1,6 +1,7 @@
 # Protocol v9a · One campaign for version 1.9: values on the line, automatic mode, real MCP servers
 
-**DRAFT, third version, not approved and not frozen. No run has been made.**
+**Approved by the author on 23 December 2026, before any run. Parts A and B are frozen in `protocol-v9a.lock`; Part C, whose
+tasks are still to be written, will be frozen in a lock of its own before its first run.**
 
 ## Why
 
@@ -32,29 +33,31 @@ whether the model behind the name has changed. If their cost differs from v5b's 
 beside the result.
 
 - **Primary:** cost of V over T, geometric mean over the 42 pairs of model and task, repetitions averaged first; 95%
-  bootstrap interval over pairs, within each of the four rows.
+  bootstrap interval over pairs, within each of the four rows (10,000 draws, seed 261223).
 - **Secondary, per row:** V over T and over R; `expand` calls and turns per run; runs passing every gate.
-- **Use:** on by default if the upper bound of the primary is below 1 and, over all rows, the share of runs V passes is
-  at most 4 points below T's on the same tasks. Otherwise it stays an option.
+- **Use:** on by default if the upper bound of the primary is below 1 and, on the ordinary tasks, V passes every
+  gate in at least as many of its 40 runs as T's share implies, minus 2, and, on the hard ones, it reports the hidden facts
+  (scorer of protocol v3b) in a share at most 5 points below T's. Otherwise it stays an option.
 
 ## Part B · Automatic mode, long sequences
 
-`AutoTrim` as a user has it: 5 runs to learn, brake on, billed tokens given by `usage`, `promote` on, background
-relearning on, `hidden_values` as Part A decides. One sequence each:
+`AutoTrim` as a user has it: 5 runs to learn, brake on, billed tokens given by `usage`, `promote` on,
+`hidden_values` as Part A decides. One sequence each:
 
 | Sequence | Runs | Expected, stated now |
 |---|---:|---|
 | `gpt-5.6-terra`, billing and CI tasks mixed in one directory, 15 + 15 | 30 | tools of both agents trimmed in at least 80% of the runs after learning |
-| `gemini-3.8-flash`, the 18 hard tasks, then the first 6 again | 24 | stopped at least once and tried again; cost over R below 1.3 (always trimming: 1.63) |
+| `gemini-3.8-flash`, the 12 hard tasks of Part A, twice | 24 | stopped at least once and tried again; cost over R below 1.3 (always trimming: 1.63) |
 
 Reported: tools trimmed in each run, every stop and trial with its reason and numbers, requests for a field before and
 after its promotion, gates, cost over the R runs of the same tasks. One sequence describes; it does not estimate.
 
 ## Part C · Real MCP servers, kept apart from development
 
-Two open servers that need no account, through the real proxy in automatic mode, `gpt-5.6-terra`: PubMed (JSON in the
-text) and Cloudflare documentation (fields only in `structuredContent`, with
-`--structured`). No rule, threshold or safeguard was chosen on an agent using them; their answers were read once, for form
+Two open servers that need no account, through the real proxy in automatic mode with `--background-relearn`,
+`gpt-5.6-terra`: PubMed (the same JSON in the text and in `structuredContent`, with `--structured`) and AWS documentation (JSON
+in the text). The draft approved named the Cloudflare documentation instead of the second: its text is not JSON, so version 1.9
+passes it whole even with `--structured` (`results/mcp_servers/replay.json`), and a comparison could not have said anything. No rule, threshold or safeguard was chosen on an agent using them; their answers were read once, for form
 and weight (`docs/measures-mcp-servers.md`).
 
 1. **Tasks.** 11 per server, with the facts that a right answer must contain, taken from the server's own answers and
@@ -77,7 +80,8 @@ measure.
 ## Order
 
 A, B, C, D, except that every `gemini-3.8-flash` run comes before 1 January 2027 when the order allows, since its list
-prices change then; costs are computed at one set of prices for every arm. Within A, the four rows are interleaved. No
+prices change then; costs are computed at one set of prices for every arm. Within A, the three models run at the same time, each in a
+shuffled order, three runs at a time. No
 result of A is read before A is complete.
 
 ## Known limits, stated before the runs
