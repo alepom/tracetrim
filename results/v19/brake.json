@@ -77,7 +77,7 @@
      0.992,
      1.012
     ],
-    "share_of_runs_trimmed": 0.528,
+    "share_of_runs_trimmed": 0.527,
     "stops": 8.6
    }
   },
@@ -124,13 +124,13 @@
     "stops": 2.2
    },
    "with_billed_tokens": {
-    "cost": 1.061,
+    "cost": 1.051,
     "p5_p95": [
-     1.04,
-     1.087
+     1.012,
+     1.096
     ],
-    "share_of_runs_trimmed": 0.534,
-    "stops": 9.6
+    "share_of_runs_trimmed": 0.452,
+    "stops": 11.8
    }
   },
   {
@@ -150,13 +150,13 @@
     "stops": 8
    },
    "with_billed_tokens": {
-    "cost": 1.038,
+    "cost": 1.021,
     "p5_p95": [
-     1.025,
-     1.052
+     1.0,
+     1.043
     ],
-    "share_of_runs_trimmed": 0.434,
-    "stops": 10.8
+    "share_of_runs_trimmed": 0.237,
+    "stops": 14.5
    }
   },
   {
@@ -172,17 +172,17 @@
      1.027,
      1.042
     ],
-    "share_of_runs_trimmed": 0.362,
-    "stops": 11.3
+    "share_of_runs_trimmed": 0.363,
+    "stops": 11.2
    },
    "with_billed_tokens": {
-    "cost": 1.015,
+    "cost": 1.013,
     "p5_p95": [
-     1.003,
-     1.028
+     0.999,
+     1.027
     ],
-    "share_of_runs_trimmed": 0.165,
-    "stops": 15.3
+    "share_of_runs_trimmed": 0.144,
+    "stops": 16.0
    }
   }
  ],
@@ -206,14 +206,14 @@
    "change": -0.2,
    "runs_without_the_tool": 0,
    "spread": 0.5,
-   "share_of_runs_trimmed": 0.915,
+   "share_of_runs_trimmed": 0.914,
    "stops": 0.3
   },
   {
    "change": -0.2,
    "runs_without_the_tool": 0,
    "spread": 0.8,
-   "share_of_runs_trimmed": 0.889,
+   "share_of_runs_trimmed": 0.887,
    "stops": 0.5
   },
   {
@@ -222,6 +222,41 @@
    "spread": 0.25,
    "share_of_runs_trimmed": 0.944,
    "stops": 0.1
+  },
+  {
+   "change": -0.05,
+   "runs_without_the_tool": 0,
+   "spread": 0,
+   "share_of_runs_trimmed": 0.95,
+   "stops": 0
+  },
+  {
+   "change": -0.05,
+   "runs_without_the_tool": 0,
+   "spread": 0.25,
+   "share_of_runs_trimmed": 0.867,
+   "stops": 0.7
+  },
+  {
+   "change": -0.05,
+   "runs_without_the_tool": 0,
+   "spread": 0.5,
+   "share_of_runs_trimmed": 0.83,
+   "stops": 0.9
+  },
+  {
+   "change": -0.05,
+   "runs_without_the_tool": 0,
+   "spread": 0.8,
+   "share_of_runs_trimmed": 0.818,
+   "stops": 1.0
+  },
+  {
+   "change": -0.05,
+   "runs_without_the_tool": 0.5,
+   "spread": 0.25,
+   "share_of_runs_trimmed": 0.907,
+   "stops": 0.3
   },
   {
    "change": 0.1,
@@ -234,28 +269,28 @@
    "change": 0.1,
    "runs_without_the_tool": 0,
    "spread": 0.25,
-   "share_of_runs_trimmed": 0.528,
-   "stops": 2.6
+   "share_of_runs_trimmed": 0.519,
+   "stops": 2.5
   },
   {
    "change": 0.1,
    "runs_without_the_tool": 0,
    "spread": 0.5,
-   "share_of_runs_trimmed": 0.679,
-   "stops": 1.9
+   "share_of_runs_trimmed": 0.668,
+   "stops": 1.8
   },
   {
    "change": 0.1,
    "runs_without_the_tool": 0,
    "spread": 0.8,
-   "share_of_runs_trimmed": 0.73,
+   "share_of_runs_trimmed": 0.716,
    "stops": 1.6
   },
   {
    "change": 0.1,
    "runs_without_the_tool": 0.5,
    "spread": 0.25,
-   "share_of_runs_trimmed": 0.8,
+   "share_of_runs_trimmed": 0.796,
    "stops": 1.0
   },
   {
@@ -269,29 +304,86 @@
    "change": 0.3,
    "runs_without_the_tool": 0,
    "spread": 0.25,
-   "share_of_runs_trimmed": 0.183,
+   "share_of_runs_trimmed": 0.181,
    "stops": 3.9
   },
   {
    "change": 0.3,
    "runs_without_the_tool": 0,
    "spread": 0.5,
-   "share_of_runs_trimmed": 0.451,
-   "stops": 3
+   "share_of_runs_trimmed": 0.439,
+   "stops": 2.9
   },
   {
    "change": 0.3,
    "runs_without_the_tool": 0,
    "spread": 0.8,
-   "share_of_runs_trimmed": 0.596,
-   "stops": 2.4
+   "share_of_runs_trimmed": 0.578,
+   "stops": 2.2
   },
   {
    "change": 0.3,
    "runs_without_the_tool": 0.5,
    "spread": 0.25,
-   "share_of_runs_trimmed": 0.616,
-   "stops": 1.8
+   "share_of_runs_trimmed": 0.614,
+   "stops": 1.7
+  }
+ ],
+ "several_tools": [
+  {
+   "good_tools": 1,
+   "each_saves": 0.1,
+   "bad_tool_costs": 0.3,
+   "every_input_grows": 0,
+   "from_run": 0,
+   "always_trimming": 1.2,
+   "input": 1.058,
+   "good_trimmed": 0.29,
+   "bad_trimmed": 0.29
+  },
+  {
+   "good_tools": 1,
+   "each_saves": 0.2,
+   "bad_tool_costs": 0.1,
+   "every_input_grows": 0,
+   "from_run": 0,
+   "always_trimming": 0.9,
+   "input": 0.91,
+   "good_trimmed": 0.898,
+   "bad_trimmed": 0.898
+  },
+  {
+   "good_tools": 5,
+   "each_saves": 0.03,
+   "bad_tool_costs": 0.3,
+   "every_input_grows": 0,
+   "from_run": 0,
+   "always_trimming": 1.15,
+   "input": 1.056,
+   "good_trimmed": 0.373,
+   "bad_trimmed": 0.373
+  },
+  {
+   "good_tools": 5,
+   "each_saves": 0.03,
+   "bad_tool_costs": 0,
+   "every_input_grows": 0,
+   "from_run": 0,
+   "always_trimming": 0.85,
+   "input": 0.861,
+   "good_trimmed": 0.926,
+   "bad_trimmed": 0.0
+  },
+  {
+   "good_tools": 5,
+   "each_saves": 0.03,
+   "bad_tool_costs": 0,
+   "every_input_grows": 0.3,
+   "from_run": 60,
+   "always_trimming": 0.85,
+   "input": 0.873,
+   "good_trimmed": 0.852,
+   "bad_trimmed": 0.0
   }
  ]
 }

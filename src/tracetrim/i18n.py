@@ -576,7 +576,7 @@ LABELS: dict[str, dict] = {
 ACTIONS: dict[str, dict[str, str]] = {
     "es": {
         "read_structured": "Prueba `tracetrim proxy --structured`, desactivada por defecto, y compara: tracetrim aprende de estos resultados y los recorta donde están los datos. La parte que lee una interfaz nunca se toca.",
-        "brake": "Nada que hacer: tracetrim se detiene y lo intenta de nuevo por sí solo, a intervalos cada vez más largos. Para recortar siempre, cueste lo que cueste, `--no-brake`.",
+        "brake": "Nada que hacer: tracetrim se detiene y lo intenta de nuevo por sí solo, a intervalos cada vez más largos. Para recortar siempre, cueste lo que cueste, `--no-brake` con un valor alto de `--switch-off-runs`.",
         "review_server_text": "Lee este texto una vez: es del servidor y llega a tu modelo tal cual. Para que el aprendizaje lo quite, `--no-keep-server-text`:",
         "trim": "La configuración generada aplica la proyección prudente a esta herramienta.",
         "expand": "La configuración generada activa `expand` para esta herramienta, así un campo oculto se puede recuperar.",
@@ -599,7 +599,7 @@ ACTIONS: dict[str, dict[str, str]] = {
     },
     "fr": {
         "read_structured": "Essayez `tracetrim proxy --structured`, désactivée par défaut, et comparez : tracetrim apprend de ces résultats et les réduit là où sont les données. La partie lue par une interface n'est jamais touchée.",
-        "brake": "Rien à faire : tracetrim s'arrête et réessaie de lui-même, à intervalles de plus en plus longs. Pour réduire quel qu'en soit le coût, `--no-brake`.",
+        "brake": "Rien à faire : tracetrim s'arrête et réessaie de lui-même, à intervalles de plus en plus longs. Pour réduire quel qu'en soit le coût, `--no-brake` avec une valeur élevée de `--switch-off-runs`.",
         "review_server_text": "Lisez ce texte une fois : il vient du serveur et arrive tel quel à votre modèle. Pour laisser l'apprentissage le retirer, `--no-keep-server-text` :",
         "trim": "La configuration générée applique la projection prudente à cet outil.",
         "expand": "La configuration générée active `expand` pour cet outil : un champ masqué peut être récupéré.",
@@ -622,7 +622,7 @@ ACTIONS: dict[str, dict[str, str]] = {
     },
     "zh": {
         "read_structured": "试用 `tracetrim proxy --structured`（默认关闭）并作比较：tracetrim 会从这些结果中学习，并在数据所在之处裁剪。界面读取的部分绝不改动。",
-        "brake": "无需操作：tracetrim 会自行停止并重新尝试，间隔越来越长。若要不计成本始终裁剪，请使用 `--no-brake`。",
+        "brake": "无需操作：tracetrim 会自行停止并重新尝试，间隔越来越长。若要不计成本始终裁剪，请使用 `--no-brake` 并把 `--switch-off-runs` 设得很高。",
         "review_server_text": "请阅读一次这段文本：它来自服务器，并原样到达您的模型。若要让学习将其删除，请使用 `--no-keep-server-text`：",
         "trim": "生成的配置对该工具应用谨慎投影。",
         "expand": "生成的配置为该工具开启 `expand`，被隐藏的字段可以取回。",

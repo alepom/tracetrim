@@ -45,9 +45,9 @@ complete outputs:
 | `gpt-5.6-terra`, SEO | 0.606 | 0.618 | 0.618 | 92% |
 | `gpt-5.6-terra`, hard billing | 1.004 | 1.002 | 1.002 | 53% |
 | `gemini-3.8-flash`, hard billing | 1.632 | 1.119 | 1.089 | 13% |
-| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.061 | 53% |
-| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.048 | 1.038 | 43% |
-| `gemini-helium`, ordinary billing | 1.090 | 1.034 | 1.015 | 16% |
+| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.051 | 45% |
+| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.048 | 1.021 | 24% |
+| `gemini-helium`, ordinary billing | 1.090 | 1.034 | 1.013 | 14% |
 
 - Where trimming saves, the brake leaves nearly all of the saving; where it costs, it removes a good part of the extra
   cost, more with the billed tokens. What is left is the price of the trials and of the runs before a stop.
@@ -62,13 +62,27 @@ back, where trimming changes the input of a run by a known amount and only the b
 that call the tool in which it is trimmed (95% is the most: five go to learning); the size of the tasks varies by the
 standard deviation of its logarithm:
 
-| Spread of the size of tasks | Trimming saves 20% | Costs 10% more | Costs 30% more |
-|---|---:|---:|---:|
-| same size | 95% | 12% | 12% |
-| 0.25 | 94% | 53% | 18% |
-| 0.5 | 92% | 68% | 45% |
-| 0.8 | 89% | 73% | 60% |
-| 0.25, and half of the runs never call the tool | 94% | 80% | 62% |
+| Spread of the size of tasks | Saves 20% | Saves 5% | Costs 10% more | Costs 30% more |
+|---|---:|---:|---:|---:|
+| same size | 95% | 95% | 12% | 12% |
+| 0.25 | 94% | 87% | 52% | 18% |
+| 0.5 | 91% | 83% | 67% | 44% |
+| 0.8 | 89% | 82% | 72% | 58% |
+| 0.25, and half of the runs never call the tool | 94% | 91% | 80% | 61% |
 
-A tool that saves is rarely stopped by mistake. The price is that a tool that costs is stopped less often the more the
-tasks differ: with very different tasks the brake cannot see a small loss.
+A tool that saves a lot is rarely stopped by mistake; one that saves little, a little more often. The price is that a tool
+that costs is stopped less often the more the tasks differ: with very different tasks the brake cannot see a small loss.
+
+**With several tools** the billed tokens cannot tell which one costs: they stop all of them together. Made-up agents
+again, every tool called in every run, spread 0.25; input over that of whole results:
+
+| Tools | Always trimming | With the brake | Good tools trimmed |
+|---|---:|---:|---:|
+| 1 tool saving 10%, one costing 30% | 1.200 | 1.058 | 29% |
+| 1 tool saving 20%, one costing 10% | 0.900 | 0.910 | 90% |
+| 5 tools saving 3% each, one costing 30% | 1.150 | 1.056 | 37% |
+| 5 tools saving 3% each | 0.850 | 0.861 | 93% |
+| 5 tools saving 3% each; from run 60 every input is 30% larger | 0.850 | 0.873 | 85% |
+
+A bad tool that only the billed tokens can see takes the good ones with it when the sum is a loss, and goes unseen when
+the sum is a saving. A tool whose fields are asked back is seen by itself, from the balance.

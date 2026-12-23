@@ -331,6 +331,8 @@ class Learner:
         self.last_ready: bool | None = None
         # The open run, counted (contract.Sizes): tool -> [calls, raw, whole, sent]; expand: [calls, tokens].
         self.savings_path = self.dir / "savings.json"
+        self.counted = True                          # whether the engine counts the calls (`breakdown`): without, the brake
+                                                     # does not read the counts of before, which say nothing of now
         self.closed_sessions = 0                     # confirmed session count at the last closing
         self.unsupported: list[str] = []             # the last run closed: values of its answer no output contains
 
@@ -1246,6 +1248,9 @@ class Learner:
                             self.state[counter].pop(tool, None)
                     self.state["off"] = list(decided["off"])      # a trial takes a tool out (1.9)
                     if decided["brake"]:
+                        # A run closed since the inputs were read was filtered with the cut of before.
+                        for tool in decided["restarted"]:
+                            decided["brake"][tool].update(since=self.state["runs"], billed_since=self.state["runs"])
                         self.state["brake"] = decided["brake"]
                     else:
                         self.state.pop("brake", None)
@@ -1374,8 +1379,8 @@ class Learner:
                    or over_expanded(n, state["expanded"].get(t, 0), needed, needed)}
         prices = self.prices or {}
         cached = prices["cached"] / prices["input"] if prices.get("input") else brake.CACHED
-        braked, trials = brake.step(braked, tools, runs, now, unit=self._unit(), cached=cached, expand_runs=needed,
-                                    waiting=waiting, stopped={t: brake.EXPAND for t in state["off"] if t not in already})
+        braked, trials = brake.step(braked, tools, runs if self.counted else {}, now, unit=self._unit(), cached=cached,
+                                    expand_runs=needed, waiting=waiting, stopped=set(state["off"]) - already)
         state["off"] = brake.paused(braked)
         return braked, trials
 

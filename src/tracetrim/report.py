@@ -377,7 +377,7 @@ def with_brake(sugg: list[dict], d: dict) -> list[dict]:
             continue
         last = s.get("last") or {}
         v = {"tool": s["tool"], "status": s["status"], "reason": s["reason"], "run": s.get("retry_at"),
-             "runs": last.get("runs"), "ratio": round(last["cost"] / last["saved"], 1) if last.get("saved") else None,
+             "runs": last.get("billed_runs") or last.get("runs"), "ratio": round(last["cost"] / last["saved"], 1) if last.get("saved") else None,
              "input": last.get("input_ratio")}
         out.append({"rule": "brake", "level": "review", "tool": s["tool"],
                     **{lang: i18n.brake(lang, v) for lang in ("en", "it", *i18n.EXTRA)},
@@ -453,8 +453,8 @@ ACTION_TEXT = {
                         "Prova `tracetrim proxy --structured`, spenta di default, e confronta: tracetrim impara da questi risultati e li taglia dove stanno i dati. La parte letta da un'interfaccia non viene mai toccata."),
     "review_server_text": ("Read this text once: it is the server's, and it reaches your model as it is. To let learning remove it, `--no-keep-server-text`:",
                            "Leggi una volta questo testo: è del server, e arriva al tuo modello così com'è. Per lasciare che l'apprendimento lo tolga, `--no-keep-server-text`:"),
-    "brake": ("Nothing to do: tracetrim stops and tries again by itself, at longer and longer intervals. To keep trimming whatever it costs, `--no-brake`.",
-              "Niente da fare: tracetrim si ferma e riprova da solo, a intervalli sempre più lunghi. Per filtrare comunque, qualunque sia il costo, `--no-brake`."),
+    "brake": ("Nothing to do: tracetrim stops and tries again by itself, at longer and longer intervals. To keep trimming whatever it costs, `--no-brake` with a high `--switch-off-runs`.",
+              "Niente da fare: tracetrim si ferma e riprova da solo, a intervalli sempre più lunghi. Per filtrare comunque, qualunque sia il costo, `--no-brake` con un valore alto di `--switch-off-runs`."),
     "collect_traces": ("Collect more runs of the same task, then generate the report again.",
                        "Raccogli altre esecuzioni dello stesso compito, poi rigenera il report."),
 }

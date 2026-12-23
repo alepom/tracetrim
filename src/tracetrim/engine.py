@@ -621,6 +621,8 @@ class Engine:
         self.keep_fields = check_keep_fields(keep_fields)
         self.structural = structural
         self.breakdown = breakdown
+        if learner is not None:
+            learner.counted = breakdown
         # Lossless, so in automatic mode it does not wait for anything to be learned.
         self.compact = (True if learner is not None else None) if compact is None else compact
         if policy is None and learner is not None:

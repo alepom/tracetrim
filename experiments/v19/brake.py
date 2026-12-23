@@ -9,8 +9,8 @@ and without the billed tokens (the MCP proxy does not have them). Reported: the 
 always and of trimming with the brake, and how often it trims.
 
 Then made-up agents whose saving is known, for what the campaigns cannot show, their tasks being of one kind: runs that
-do not call the tool, and tasks of very different sizes. Trimming changes the input of the runs that call the tool by
--20%, +10% or +30%; nothing is asked back, so only the billed tokens can tell. Reported: how often the tool is trimmed.
+do not call the tool, tasks of very different sizes, and several tools of which one costs. Nothing is asked back, so only
+the billed tokens can tell. Reported: how often the tool, or the good and the bad ones, are trimmed.
 
 Limits. The thresholds were chosen after seeing these runs: this is a check of the rule, not evidence that it saves.
 The task of each run is drawn at random, and a run does not depend on the one before. "Complete" is the arm R, whose
@@ -119,7 +119,7 @@ def sequence(rng, whole, cut, cached: float, billed: bool) -> tuple[float, int, 
             at = {t: counts.get(t, [0, 0, 0]) for t in tools}
             state, trials = brake.step(
                 state, tools, runs, i, cached=cached,
-                stopped={t: brake.EXPAND for t, k in at.items() if t not in off and over_expanded(*k)},
+                stopped={t for t, k in at.items() if t not in off and over_expanded(*k, 2)},
                 waiting={t for t, k in at.items() if k[0] < EXPAND_MIN_CALLS or over_expanded(k[0], k[1], 2)})
             for t in trials:
                 counts.pop(t, None)
@@ -143,7 +143,7 @@ def campaign(job) -> dict:
                 "share_of_runs_trimmed": round(mean(g[1] for g in got) / LENGTH, 3), "stops": round(mean(g[2] for g in got), 1)}}
 
 
-MADE_UP = [(change, light, spread) for change in (-.2, .1, .3) for light, spread in ((0, 0), (0, .25), (0, .5), (0, .8), (.5, .25))]
+MADE_UP = [(change, light, spread) for change in (-.2, -.05, .1, .3) for light, spread in ((0, 0), (0, .25), (0, .5), (0, .8), (.5, .25))]
 
 
 def made_up(case) -> dict:
@@ -170,15 +170,45 @@ def made_up(case) -> dict:
             "share_of_runs_trimmed": round(mean(share), 3), "stops": round(mean(stops), 1)}
 
 
+# Good tools and what each saves; what the bad one costs; from which run (0: always). Shares of the input of a run.
+SEVERAL = [(1, -.1, .3, 0), (1, -.2, .1, 0), (5, -.03, .3, 0), (5, -.03, 0, 0), (5, -.03, .3, 60)]
+
+
+def several(case) -> dict:
+    """`good` tools that save and one that costs, all called in every run; sizes with a spread of 0.25. The last case is
+    not a tool: from that run on every input is larger, trimmed or not."""
+    good, saves, costs, start = case
+    names, rng, shares, ratio = [f"g{i}" for i in range(good)] + ["bad"] * bool(costs and not start), random.Random(SEED), [], []
+    for _ in range(SEQUENCES // 5):
+        state, runs, on, paid, whole = {}, {}, dict.fromkeys(names, 0), 0, 0
+        for i in range(1, LENGTH + 1):
+            live = [t for t in names if i > LEARNING and t not in brake.paused(state)]
+            size = 10000 * rng.lognormvariate(0, .25) * (1 + costs if start and i >= start else 1)
+            value = size * (1 + sum(costs if t == "bad" else saves for t in live))
+            paid, whole = paid + value, whole + size
+            runs[i] = {"tools": {t: {"calls": 2, "whole": 900, "sent": 600 if t in live else 900} for t in names},
+                       "cut": dict.fromkeys(live, brake.CURRENT), "usage": [[round(value), 0, 50]]}
+            for t in live:
+                on[t] += 1
+            if i >= LEARNING:
+                state, _ = brake.step(state, names, runs, i)
+        shares.append((mean(on[t] for t in names if t != "bad") / LENGTH, on.get("bad", 0) / LENGTH))
+        ratio.append(paid / whole)
+    return {"good_tools": good, "each_saves": -saves, "bad_tool_costs": 0 if start else costs,
+            "every_input_grows": costs if start else 0, "from_run": start,
+            "always_trimming": round(1 + good * saves + (0 if start else costs), 3), "input": round(mean(ratio), 3),
+            "good_trimmed": round(mean(s[0] for s in shares), 3), "bad_trimmed": round(mean(s[1] for s in shares), 3)}
+
+
 def main():
     with ProcessPoolExecutor(16) as pool:
-        made = pool.map(made_up, MADE_UP)
+        made, more = pool.map(made_up, MADE_UP), pool.map(several, SEVERAL)
         jobs = list(pool.map(campaign, [(c, b) for c in CAMPAIGNS for b in (False, True)]))
         rows = [{**a, **b} for a, b in zip(jobs[::2], jobs[1::2])]
-        made = list(made)
+        made, more = list(made), list(more)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"sequences": SEQUENCES, "runs_per_sequence": LENGTH, "seed": SEED, "campaigns": rows,
-                               "made_up_sequences": SEQUENCES // 5, "made_up": made}, indent=1) + "\n")
+                               "made_up_sequences": SEQUENCES // 5, "made_up": made, "several_tools": more}, indent=1) + "\n")
     print(f"{'campaign':44} {'always':>7} | {'brake':>6} {'trimmed':>8} | {'+billed':>7} {'trimmed':>8}")
     for r in rows:
         a, b = r["without_billed_tokens"], r["with_billed_tokens"]
@@ -187,6 +217,9 @@ def main():
     print(f"\n{'made up: input changes by':28} {'without tool':>12} {'spread':>7} {'trimmed':>8} {'stops':>6}")
     for m in made:
         print(f"{m['change']:>+28.0%} {m['runs_without_the_tool']:>12.0%} {m['spread']:>7} {m['share_of_runs_trimmed']:>8.0%} {m['stops']:>6}")
+    print()
+    for m in more:
+        print(m)
 
 
 if __name__ == "__main__":

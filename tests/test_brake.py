@@ -34,10 +34,10 @@ def test_the_balance_stops_a_tool_only_on_requests_from_two_runs():
 def test_the_billed_input_stops_what_the_balance_does_not_see():
     whole = {n: run(saved=0, usage=[1000, 0, 10]) for n in (1, 2, 3)}
     worse = {**whole, **{n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}}
-    v = brake.verdict(worse, "t", 0)
-    assert (v["reason"], v["input_ratio"]) == (brake.BILLED, 1.3)
-    assert brake.verdict({**whole, **{n: run(usage=[1300, 1000, 10]) for n in (4, 5, 6)}}, "t", 0)["reason"] is None   # cached
-    assert "input_ratio" not in brake.verdict({n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}, "t", 0)   # nothing to compare
+    b = brake.billed(worse, ["t"], 0)
+    assert b["costs"] and b["input_ratio"] == 1.3 and brake.step({}, ["t"], worse, 6)[0]["t"]["reason"] == brake.BILLED
+    assert brake.billed({**whole, **{n: run(usage=[1300, 1000, 10]) for n in (4, 5, 6)}}, ["t"], 0)["pays"]       # cached
+    assert brake.billed({n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}, ["t"], 0) is None       # nothing to compare
 
 
 def play(cost, last=200):
@@ -75,18 +75,26 @@ def test_the_billed_input_is_compared_with_runs_that_called_the_tool():
     stayed stopped."""
     light = {"cut": {}, "tools": {"other": {"calls": 1, "raw": 9, "whole": 9, "sent": 9}}, "usage": [[2000, 0, 10]]}
     runs = {n: light if n % 2 else run(saved=0 if n < 10 else 100, usage=[10000 if n < 10 else 8000, 0, 10]) for n in range(1, 21)}
-    assert brake.verdict(runs, "t", 0)["input_ratio"] == 0.8
+    assert brake.billed(runs, ["t"], 0)["input_ratio"] == 0.8
     # Nor with a run whose result was too small to trim while the tool was trimmed: it is one of the trimmed ones.
     small = {**run(saved=0, usage=[1000, 0, 10]), "cut": {"t": "current"}}
-    v = brake.verdict({**runs, 21: small, 22: small, 23: small}, "t", 0)
-    assert v["input_ratio"] < 0.8 and v["reason"] is None
+    assert brake.billed({**runs, 21: small, 22: small, 23: small}, ["t"], 0)["input_ratio"] < 0.8
+    # A run of 1.8 does not say which it was: once something was trimmed, it is not a term of comparison.
+    old = {n: {k: v for k, v in r.items() if k != "cut"} for n, r in {**runs, 21: small, 22: small, 23: small}.items()}
+    assert brake.billed(old, ["t"], 0)["input_ratio"] == 0.8
 
 
 def test_a_difference_within_the_noise_of_the_tasks_does_not_stop_a_tool():
     sizes = [4000, 9000, 20000]
     runs = {n: run(saved=0 if n <= 3 else 100, usage=[sizes[n % 3] + (0 if n <= 3 else 500), 0, 10]) for n in range(1, 7)}
-    v = brake.verdict(runs, "t", 0)
-    assert v["input_ratio"] > 1 and v["reason"] is None and not v["clear"]
+    b = brake.billed(runs, ["t"], 0)
+    assert b["input_ratio"] > 1 and not b["costs"] and not b["pays"]
+    # Nor does it prove that the tool pays: a trial goes on, and ends with the pause as it was.
+    trial = {"t": {"status": "trial", "since": 3, "billed_since": 3, "pause": 40, "stops": 3}}
+    assert brake.step(trial, ["t"], runs, 6)[0]["t"]["status"] == "trial"
+    runs.update({n: run(usage=[sizes[n % 3] + 500, 0, 10]) for n in range(7, 14)})
+    s = brake.step(trial, ["t"], runs, 13)[0]["t"]
+    assert (s["status"], s["pause"]) == ("on", 40)
 
 
 def test_a_trial_that_has_not_shown_it_pays_goes_on_and_the_pauses_grow():
@@ -114,17 +122,27 @@ def test_a_tool_that_costs_does_not_take_a_good_one_with_it():
         if n >= 5:
             state, _ = brake.step(state, ["a", "b"], runs, n)
     assert len(on["b"]) == 155 and len(on["a"]) < 30
-    # Both stopped by the billed input alone: one at a time, the one that saves least first.
-    runs = {n: {"cut": c, "usage": [[u, 0, 1]], "tools": {t: {"calls": 1, "raw": 9, "whole": 900, "sent": 900 - s * bool(c)} for t, s in (("a", 100), ("b", 200))}}
-            for n, (c, u) in enumerate([({}, 1000)] * 3 + [({"a": "current", "b": "current"}, 2000)] * 3, 1)}
-    assert brake.paused(brake.step({}, ["a", "b"], runs, 6)[0]) == ["a"]
+
+
+def test_the_billed_input_alone_stops_every_tool_trimmed_or_those_that_joined():
+    """Review of 1.9: it is about the run, and picking one tool stopped the innocent ones."""
+    def r(cut, billed, tools="ab"):
+        return {"cut": dict.fromkeys(cut, "current"), "usage": [[billed, 0, 1]],
+                "tools": {t: {"calls": 1, "raw": 9, "whole": 900, "sent": 800 if t in cut else 900} for t in tools}}
+    runs = {n: r("", 1000) for n in (1, 2, 3)} | {n: r("ab", 2000) for n in (4, 5, 6)}
+    assert brake.paused(brake.step({}, ["a", "b"], runs, 6)[0]) == ["a", "b"]
+    on = {"status": "on", "since": 0, "billed_since": 0, "pause": 0, "stops": 0}
+    state = {"a": on, "b": {**on, "status": "trial", "since": 13, "billed_since": 13, "pause": 10, "stops": 1}}
+    runs = {n: r("", 1000) for n in (1, 2, 3)} | {n: r("a", 900) for n in range(4, 14)} | {n: r("ab", 2000) for n in (14, 15, 16)}
+    after = brake.step(state, ["a", "b"], runs, 16)[0]
+    assert brake.paused(after) == ["b"] and after["b"]["pause"] == 20 and after["a"]["billed_since"] == 16
 
 
 def test_the_rule_blind_to_the_cost_gives_way_to_the_cost():
     pays, costs = {n: run(5000, 1) for n in (1, 2, 3)}, {n: run(asked=n == 3) for n in (1, 2, 3)}
-    blind = {"t": brake.EXPAND}
+    blind = {"t"}
     assert brake.paused(brake.step({}, ["t"], pays, 3, stopped=blind)[0]) == []
-    assert brake.step({}, ["t"], costs, 3, stopped=blind)[0]["t"]["reason"] == brake.EXPAND
+    assert brake.step({}, ["t"], costs, 3, stopped=blind)[0]["t"]["reason"] == brake.BALANCE
     assert brake.paused(brake.step({}, ["t"], {}, 3, stopped=blind)[0]) == ["t"]                 # nothing measured
 
 
@@ -251,6 +269,12 @@ def test_without_the_counts_a_trial_still_ends(tmp_path):
     seen = [one(tt, k, ["data[].method"] if k < 10 else ()) is not None for k in range(1, 30)]
     assert seen[3:7] == [True] * 4 and not seen[7]                                        # the switch-off rule
     assert all(seen[18:]) and state(tmp_path)["brake"]["list"]["status"] == "on"
+    # And over counts written before: they say nothing of now.
+    tt = AutoTrim(tmp_path / "b", min_runs=3)
+    for k in range(1, 7):
+        one(tt, k)
+    tt = AutoTrim(tmp_path / "b", min_runs=3, breakdown=False)
+    assert [one(tt, k, ["data[].method"]) is not None for k in range(7, 14)].index(False) <= 4
 
 
 # -- hidden values ------------------------------------------------------------------------

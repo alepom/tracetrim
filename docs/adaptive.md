@@ -141,9 +141,9 @@ stops trimming the tools for which it does not. The question stays open: later i
 
 | Signal | Stops when | Available |
 | - | - | - |
-| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least `--switch-off-runs` runs (2) | always, unless `--no-breakdown` |
-| billed input | the runs that called the tool were billed more input than the last 10 (at least 3) that called it with every result whole, by more than the standard error of the difference | with the billed tokens: `AutoTrim.usage`, LangGraph |
-| `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs. Where the tokens are counted, only if the balance is negative too | always |
+| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs (the larger of `--switch-off-runs` and, with `--promote`, `--promote-runs`) | always, unless `--no-breakdown` |
+| billed input | the last 10 runs (at least 3) with a tool trimmed were billed more input than the last 10 (at least 3) that called one of the same tools with every result whole, by more than the standard error of the difference | with the billed tokens (`AutoTrim.usage`, LangGraph), unless `--no-breakdown` |
+| `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs. Where the tokens are counted, only if the balance is negative too, so with `--no-breakdown` it is the only one | always |
 
 **When it tries again.** After 10 runs the tool is trimmed again, for a trial of 3 runs or more, until the numbers say
 whether it pays. If it does (another model, other tasks, a better projection), trimming goes on. If not, the next pause is
@@ -153,16 +153,18 @@ twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a l
 - The cost of a request is an estimate, on the low side: the proxy sees neither the prompt nor what the model writes. It
   counts the reply, 250 tokens for writing the request, and 40% of what the model had received so far for reading it
   again (`tracetrim.brake`, with the measures behind each number).
-- The billed input is that of whole runs, not of one tool. It stops one tool at a time, the one on trial or the one that
-  saves least, and judges the others on the runs that follow; not at all when another signal already names the tool that
-  costs.
+- The billed input is that of whole runs: it says that trimming costs, not which tool does. It stops every tool trimmed,
+  together, unless the balance names one; when some were paying and others joined for a trial, those on trial only. A
+  tool that costs beside others that save more goes unseen.
+- A large request that comes rarely, less than twice in 10 trimmed runs, does not stop a tool.
 - Tasks differ in size, and the billed input with them: a small loss may go unseen, and a tool that saves may now and
   then be stopped by mistake ([how often](measures-v7a.md#the-brake-simulated-on-every-campaign)).
 - A field that comes back, by promotion or by itself, is a correction: the tool is judged on the runs after it.
 - A tool switched off by an earlier version, for good, gets a trial too.
 - The report says which tools are stopped, why, and after which run they are tried again. `state.json` keeps it.
 - `--no-brake`, `Adaptive(brake=False)`: as up to 1.8, only the last rule, whatever the cost, and for good. What the
-  brake had stopped is trimmed again at once. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake`.
+  brake had stopped is trimmed again at once, and that rule starts counting again: to trim whatever it costs, also give a
+  high `--switch-off-runs`. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake`.
 
 ## The values of hidden fields (`--hidden-values`)
 
