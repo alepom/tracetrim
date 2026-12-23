@@ -1,0 +1,196 @@
+{
+ "protocol": "protocol-v9a.md, part A",
+ "rows": {
+  "helium": {
+   "runs": 10,
+   "V_over_T": {
+    "pairs": 10,
+    "point": 1.027,
+    "ci95": [
+     0.996,
+     1.065
+    ]
+   },
+   "V_over_R": {
+    "pairs": 10,
+    "point": 1.124,
+    "ci95": [
+     1.077,
+     1.178
+    ]
+   },
+   "T_over_R": {
+    "pairs": 10,
+    "point": 1.095,
+    "ci95": [
+     1.045,
+     1.144
+    ]
+   },
+   "V": {
+    "turns": 5,
+    "expand": 6.5,
+    "gates": 1.0
+   },
+   "T": {
+    "turns": 5.1,
+    "expand": 13.5,
+    "gates": 1.0
+   },
+   "R": {
+    "turns": 3.1,
+    "expand": 0,
+    "gates": 1.0
+   }
+  },
+  "hydrogen": {
+   "runs": 10,
+   "V_over_T": {
+    "pairs": 10,
+    "point": 0.967,
+    "ci95": [
+     0.909,
+     1.048
+    ]
+   },
+   "V_over_R": {
+    "pairs": 10,
+    "point": 1.051,
+    "ci95": [
+     0.969,
+     1.154
+    ]
+   },
+   "T_over_R": {
+    "pairs": 10,
+    "point": 1.086,
+    "ci95": [
+     1.042,
+     1.141
+    ]
+   },
+   "V": {
+    "turns": 3.7,
+    "expand": 2.6,
+    "gates": 1.0
+   },
+   "T": {
+    "turns": 4.0,
+    "expand": 7.05,
+    "gates": 1.0
+   },
+   "R": {
+    "turns": 3.05,
+    "expand": 0,
+    "gates": 1.0
+   }
+  },
+  "flash ordinary": {
+   "runs": 20,
+   "V_over_T": {
+    "pairs": 10,
+    "point": 0.95,
+    "ci95": [
+     0.85,
+     1.065
+    ]
+   },
+   "V_over_R": {
+    "pairs": 10,
+    "point": 1.055,
+    "ci95": [
+     0.969,
+     1.163
+    ]
+   },
+   "T_over_R": {
+    "pairs": 10,
+    "point": 1.111,
+    "ci95": [
+     1.012,
+     1.203
+    ]
+   },
+   "V": {
+    "turns": 4.45,
+    "expand": 0.25,
+    "gates": 1.0
+   },
+   "T": {
+    "turns": 4.3,
+    "expand": 0.3,
+    "gates": 1.0
+   },
+   "R": {
+    "turns": 4.1,
+    "expand": 0,
+    "gates": 1.0
+   }
+  },
+  "flash hard": {
+   "runs": 12,
+   "V_over_T": {
+    "pairs": 12,
+    "point": 0.821,
+    "ci95": [
+     0.751,
+     0.899
+    ]
+   },
+   "V_over_R": {
+    "pairs": 12,
+    "point": 1.318,
+    "ci95": [
+     1.226,
+     1.422
+    ]
+   },
+   "T_over_R": {
+    "pairs": 12,
+    "point": 1.605,
+    "ci95": [
+     1.5,
+     1.727
+    ]
+   },
+   "V": {
+    "turns": 12.667,
+    "expand": 4.917,
+    "facts": 1.0
+   },
+   "T": {
+    "turns": 13.75,
+    "expand": 6.083,
+    "facts": 1.0
+   },
+   "R": {
+    "turns": 7.917,
+    "expand": 0,
+    "facts": 1.0
+   }
+  }
+ },
+ "primary_cost_V_over_T": {
+  "pairs": 42,
+  "point": 0.932,
+  "ci95": [
+   0.894,
+   0.973
+  ]
+ },
+ "gates": {
+  "V_passed": 40.0,
+  "of": 40,
+  "implied_by_T": 40.0
+ },
+ "quality_holds": true,
+ "new_T_over_v5b_T": {
+  "pairs": 5,
+  "point": 0.984,
+  "ci95": [
+   0.911,
+   1.075
+  ]
+ },
+ "on_by_default": true
+}
