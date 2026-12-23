@@ -53,9 +53,10 @@ def ratio(rows: list[list[float]]) -> dict:
 
 
 def asks(call: list, field: str) -> bool:
-    """Does this `expand` call name the field, whole or by the end of its path?"""
+    """Does this `expand` call name the field, or a group it belongs to, with or without the list it is in?"""
     wanted = json.loads(call[1] or "{}").get("fields") or []
-    return any(str(x).split("=")[0] in (field, field.split("[].", 1)[-1]) for x in (wanted if isinstance(wanted, list) else [wanted]))
+    names = [str(x).split("=")[0] for x in (wanted if isinstance(wanted, list) else [wanted])]
+    return any(f == x or f.startswith((x + ".", x + "[]")) for x in names if x for f in (field, field.split("[].", 1)[-1]))
 
 
 def pairs(a: dict, b: dict) -> list[float]:
