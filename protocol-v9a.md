@@ -1,6 +1,6 @@
 # Protocol v9a · One campaign for version 1.9: values on the line, automatic mode, real MCP servers
 
-**DRAFT, second version, not approved and not frozen. No run has been made.**
+**DRAFT, third version, not approved and not frozen. No run has been made.**
 
 ## Why
 
@@ -22,20 +22,20 @@ Arm V: arm T of protocols v5a, v5b and v7a (frozen policy P, skill version 2, te
 
 | Model | Tasks | Runs of V | Pairs with T |
 |---|---|---:|---:|
-| `gemini-helium` | 10 ordinary, 2 repetitions | 20 | 10 |
-| `gemini-4-hydrogen` | 10 ordinary, 2 repetitions | 20 | 10 |
+| `gemini-helium` | 10 ordinary, 1 repetition | 10 | 10 |
+| `gemini-4-hydrogen` | 10 ordinary, 1 repetition | 10 | 10 |
 | `gemini-3.8-flash` | 10 ordinary, 2 repetitions | 20 | 10 |
 | `gemini-3.8-flash` | the 12 hard tasks of v5a, 1 repetition | 12 | 12 |
 
-Plus 10 new runs of T, `gemini-3.8-flash`, one per ordinary task: those of v5b are the oldest reference, and these say
-whether the model behind the name has changed. If their cost differs from v5b's by more than 10%, the report says it
+Plus 5 new runs of T, `gemini-3.8-flash`, on the ordinary tasks `C4-01` to `C4-05`: those of v5b are the oldest reference, and these say
+whether the model behind the name has changed. If their cost differs from v5b's on the same tasks by more than 10%, the report says it
 beside the result.
 
 - **Primary:** cost of V over T, geometric mean over the 42 pairs of model and task, repetitions averaged first; 95%
   bootstrap interval over pairs, within each of the four rows.
 - **Secondary, per row:** V over T and over R; `expand` calls and turns per run; runs passing every gate.
-- **Use:** on by default if the upper bound of the primary is below 1 and, over all rows, V passes at least as many runs
-  as T minus 2 (T counted on the same tasks and repetitions). Otherwise it stays an option.
+- **Use:** on by default if the upper bound of the primary is below 1 and, over all rows, the share of runs V passes is
+  at most 4 points below T's on the same tasks. Otherwise it stays an option.
 
 ## Part B · Automatic mode, long sequences
 
@@ -44,26 +44,25 @@ relearning on, `hidden_values` as Part A decides. One sequence each:
 
 | Sequence | Runs | Expected, stated now |
 |---|---:|---|
-| `gpt-5.6-terra`, billing and CI tasks mixed in one directory, 20 + 20 | 40 | tools of both agents trimmed in at least 80% of the runs after learning |
-| `gemini-3.8-flash`, the 18 hard tasks, twice | 36 | stopped at least once and tried again; cost over R below 1.3 (always trimming: 1.63) |
-| `gemini-helium`, 10 ordinary tasks, twice | 20 | if trimming costs more, stopped at least once; if Part A has removed the cost, none |
+| `gpt-5.6-terra`, billing and CI tasks mixed in one directory, 15 + 15 | 30 | tools of both agents trimmed in at least 80% of the runs after learning |
+| `gemini-3.8-flash`, the 18 hard tasks, then the first 6 again | 24 | stopped at least once and tried again; cost over R below 1.3 (always trimming: 1.63) |
 
 Reported: tools trimmed in each run, every stop and trial with its reason and numbers, requests for a field before and
 after its promotion, gates, cost over the R runs of the same tasks. One sequence describes; it does not estimate.
 
 ## Part C · Real MCP servers, kept apart from development
 
-Three open servers that need no account, through the real proxy in automatic mode, `gpt-5.6-terra`: PubMed (JSON in the
-text), AWS documentation (JSON in the text), Cloudflare documentation (fields only in `structuredContent`, with
+Two open servers that need no account, through the real proxy in automatic mode, `gpt-5.6-terra`: PubMed (JSON in the
+text) and Cloudflare documentation (fields only in `structuredContent`, with
 `--structured`). No rule, threshold or safeguard was chosen on an agent using them; their answers were read once, for form
 and weight (`docs/measures-mcp-servers.md`).
 
-1. **Tasks.** 13 per server, with the facts that a right answer must contain, taken from the server's own answers and
-   fixed before any run: 5 to learn, 8 kept apart.
+1. **Tasks.** 11 per server, with the facts that a right answer must contain, taken from the server's own answers and
+   fixed before any run: 5 to learn, 6 kept apart.
 2. **Learning:** 5 runs, results whole.
 3. **Futility rule:** if the policy learned removes less than 10% of the tokens of those 5 runs' results, stage 4 is not
    run for that server, and that is its result: nothing worth trimming.
-4. **Comparison:** the 8 tasks with whole results (R) and through the proxy that learned (T), one after the other, the
+4. **Comparison:** the 6 tasks with whole results (R) and through the proxy that learned (T), one after the other, the
    order alternating.
 
 - **Primary:** cost of T over R, geometric mean over the tasks of the servers that reach stage 4, 95% bootstrap interval
@@ -85,19 +84,20 @@ result of A is read before A is complete.
 
 - T and R of parts A and B are earlier runs. The new T runs check one model of three.
 - Two repetitions of one arm differ by about 10% (standard deviation, log scale, one run), so on 42 pairs an effect of
-  less than about 3 points will stay unproven.
+  less than about 4 points will stay unproven.
 - Part A runs on simulated billing tasks only.
-- Part C: three servers, one model, 8 tasks each, written by the agent that develops the library. Live servers may change
+- Part B has no sequence with Helium or Hydrogen: the brake is seen live on one model that trimming costs.
+- Part C: two servers, one model, 6 tasks each, written by the agent that develops the library. Live servers may change
   between the two runs of a pair.
 - Facts present are not the quality of an answer; no human rates the answers.
 
 ## Stop rules
 
 Private caps, entry `v9a` of `experiments/caps.local.json`; no amount in versioned files. If the cap comes first, what is
-missing is, in this order: D, the Helium sequence, the last server of Part C. A run that fails twice for infrastructure is
+missing is, in this order: D, the last server of Part C. A run that fails twice for infrastructure is
 missing; above 10% of the slots of a part, the analysis says so.
 
 ## Before the freeze
 
-Terms of use of the three servers read; runner, tasks, analysis and a dry run with a scripted model written and passed;
+Terms of use of the two servers read; runner, tasks, analysis and a dry run with a scripted model written and passed;
 then the lock.
