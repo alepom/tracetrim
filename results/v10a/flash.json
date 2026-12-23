@@ -1,0 +1,82 @@
+{
+ "protocol": "protocol-v10a.md",
+ "model": "gemini-3.8-flash",
+ "runs": {
+  "R": 20,
+  "L": 10,
+  "A": 20
+ },
+ "primary_cost_A_over_R": {
+  "pairs": 10,
+  "point": 0.881,
+  "ci95": [
+   0.845,
+   0.922
+  ]
+ },
+ "first_repetition": {
+  "pairs": 10,
+  "point": 0.866,
+  "ci95": [
+   0.821,
+   0.917
+  ]
+ },
+ "trimmed_runs_only": {
+  "pairs": 10,
+  "point": 0.881,
+  "ci95": [
+   0.845,
+   0.922
+  ]
+ },
+ "with_the_learning_runs": 0.949,
+ "arms": {
+  "R": {
+   "turns": 13.45,
+   "expand": 0,
+   "input": 243023.7,
+   "output": 3623.7,
+   "output_share": 0.223,
+   "gates": 1.0,
+   "tokens_sent": 1.0
+  },
+  "L": {
+   "turns": 14.2,
+   "expand": 0,
+   "input": 275569.9,
+   "output": 4162.1,
+   "output_share": 0.235,
+   "gates": 1.0,
+   "tokens_sent": 0.845
+  },
+  "A": {
+   "turns": 13.85,
+   "expand": 0.4,
+   "input": 168774.25,
+   "output": 3724.3,
+   "output_share": 0.259,
+   "gates": 1.0,
+   "tokens_sent": 0.533
+  }
+ },
+ "by_task": {
+  "C5-01": 0.985,
+  "C5-02": 0.832,
+  "C5-03": 0.919,
+  "C5-04": 0.831,
+  "C5-05": 0.902,
+  "C5-06": 0.92,
+  "C5-07": 0.862,
+  "C5-08": 0.973,
+  "C5-09": 0.807,
+  "C5-10": 0.802
+ },
+ "runs_with_a_trimmed_result": 1,
+ "brake_events": {
+  "1": [],
+  "2": []
+ },
+ "quality_holds": true,
+ "verdict": "saves"
+}
