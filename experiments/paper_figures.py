@@ -132,8 +132,16 @@ def live():
         xmax = max(v for _, _, vals, _ in pts for v in vals) / 1000 * 1.18
         body = ""
         for y, color, vals, med in pts:
-            body += (f"\\addplot[only marks, mark=*, mark size=2.4pt, draw=white, line width=0.5pt, fill={color}] "
-                     f"coordinates {{{' '.join(f'({v / 1000:.1f},{y})' for v in vals)}}};\n"
+            # Runs closer than a dot's width would hide one another: they are drawn one above the other.
+            lifts = {}
+            for k, v in enumerate(sorted(vals)):
+                near = k and v - sorted(vals)[k - 1] < 0.01 * xmax * 1000
+                lifts.setdefault(-4 if near else 0, []).append(v)
+            for lift, some in lifts.items():
+                body += (f"\\addplot[only marks, mark=*, mark size=2.4pt, draw=white, line width=0.5pt, fill={color}"
+                         + (f", yshift={lift}pt" if lift else "") + "] "
+                         f"coordinates {{{' '.join(f'({v / 1000:.1f},{y})' for v in some)}}};\n")
+            body += (
                      f"\\addplot[mark=|, mark size=5pt, line width=1.6pt, draw=black] coordinates {{({med / 1000:.1f},{y})}} "
                      f"node[above=3pt, font=\\scriptsize] {{median {med / 1000:.0f}k}};\n")
         panels.append(

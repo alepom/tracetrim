@@ -126,6 +126,8 @@ def macros(m, GEN: Path) -> None:
         pair(f"Ci{tag}", x["primary_cost_A_over_R"])
         m(f"SsevCi{tag}Saving", share(1 - x["primary_cost_A_over_R"]["point"], 0))
         m(f"SsevCi{tag}Learning", f3(x["with_the_learning_runs"]))
+        m(f"SsevCi{tag}Cut", share(1 - x["primary_cost_A_over_R"]["point"], 1))
+        m(f"SsevCi{tag}CutAll", share(1 - x["with_the_learning_runs"], 1))
         m(f"SsevCi{tag}Runs", str(sum(x["runs"].values())))
         for arm in "RA":
             m(f"SsevCi{tag}Turns{arm}", _q(arms[arm]["turns"], 1))

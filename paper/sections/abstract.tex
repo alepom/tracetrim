@@ -1,20 +1,19 @@
 Language-model agents read tool outputs written for programs: most of what an API returns is never visibly reused,
-yet paid for at every turn. We present tracetrim, a library that learns from an agent's own traces which fields of
-each tool output it reuses, removes the rest, protects identifiers and lets the agent recover any hidden field with
-an \texttt{expand} tool. Under frozen protocols, a fixed projection lowered the median API cost per run by
-\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents, every gate passing, though a stricter audit found
-billing diagnoses less complete. Learned from tool calls alone, as a gateway would, version 0.1 missed a used field
-in \MissesPooledShareRealCalls{} of the held-out calls it trims on real APIs, against \MissesPooledShareRealFull{}
-from complete traces. Judged blind on held-out tasks, answer quality did not fall on ordinary tasks; a stress test
-built around removed fields found the weak point, an agent declaring absent a fact a hidden field held, and two
-corrections, now defaults, raised the facts reported from \SfourCHiddenPone{} to \SfourCHiddenPtwo{} and, later,
-from \SfourEHiddenPtwo{} to \SfourEHiddenPtwoT. Whether trimming pays depends largely on the share of tool results
-in the cost, which the library estimates. On billing tasks, where they were \SsevShareBillMin--\SsevShareBillMax{}
-of the cost with three Gemini models, a fixed projection saved nothing (\SsevBillMinShort--\SsevBillMaxShort{}
-times complete outputs); on CI triage, where they were \SsevShareCiMin--\SsevShareCiMax, automatic mode cost
-\SsevCiFlashShort{} and \SsevCiHydShort{} times with two of them, every gate passing. Behind a proxy on a real
-server, asking for the answer in every run raised the cost (\SsevServerShort{} times); the library now rarely asks,
-but a saving there is not established. Offline, on two tasks, a wrapper written by an AI agent from a few outputs and answers removed more than learning from the same runs (\SsixCutWtwoivShort{} against
-\SsixCutLthreeivShort{} and \SsixCutWtwoiiShort{} against \SsixCutLthreeiiShort{} of minified tokens) and lost no
-more; learning needs no developer, a benefit not measured here. Fields an agent translates escape detection; the
-library warns about them.
+yet paid for at every turn. We present tracetrim, a library that learns from an agent's own traces which fields it
+reuses, removes the rest, protects identifiers and lets the agent recover hidden fields on demand. On three agents with
+real APIs, a first, aggressive filter removed a field used later in \MissesPooledShareRealCalls{} of the held-out calls
+it trimmed when it learned from tool calls alone, as a gateway would, against \MissesPooledShareRealFull{} with the final
+answer included. In an exploratory comparison on two agents, a fixed filter lowered the median cost of the model's API by
+\SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} (\SthreeRunsPerArmEOne{} runs per arm); a stricter audit found billing diagnoses less complete.
+On \SfourATasks{} held-out simulated tasks the filter met the preregistered quality margin, with \SfourACeiling{} of the
+ratings at the maximum. On \SfourBTasks{} tasks built around the fields it removes, the agent sometimes declared absent
+what was only hidden: it passed every automatic check, yet reported \SfourBHiddenP{} of the hidden facts, against
+\SfourBHiddenR{} with complete outputs. Two corrections, now defaults, raised that share in separate campaigns, from
+\SfourCHiddenPone{} to \SfourCHiddenPtwo{} and from \SfourEHiddenPtwo{} to \SfourEHiddenPtwoT. Whether trimming pays
+depends largely on the share of tool results in the cost. On simulated CI triage, where it was
+\SsevShareCiMin--\SsevShareCiMax, automatic mode lowered the cost by \SsevCiFlashCut{} and \SsevCiHydCut{} after learning
+with two Gemini models, and by \SsevCiFlashCutAll{} and \SsevCiHydCutAll{} with the learning runs included. On ordinary billing tasks
+(\SsevShareBillMin--\SsevShareBillMax) a fixed filter saved nothing with three Gemini models. Behind a proxy on a real
+server, asking the agent for its answer in every run raised the cost (\SsevServerShort{} times); the library now rarely
+asks, but a saving there is not established. Offline, on two tasks, wrappers written by an AI agent from sample outputs
+and answers removed more tokens than learned filters, and lost no more.

@@ -13,7 +13,9 @@ invoice cited, a view count against its video), not every association an answer 
 exceptions, such as a decline reason the agent never fetched, passed the gates (Section~\ref{sec:s3audit}).
 \item \textbf{No independent human rating.} Answers were checked by gates and rules; where a check failed, a rule
 seemed wrong or a result was unexpected, they were read one by one by the AI agents that ran the analyses, under the
-author's review. No independent human rater read every answer, and no agreement between raters was measured.
+author's review. No independent human rater assessed the
+answers. In Study~4 we measured the repeatability of one AI judge over two passes and, post hoc, its agreement with a second AI reader on a sample (Section~\ref{sec:s4b});
+no agreement with a person was measured.
 \item \textbf{Small numbers of runs.} Eight live runs per case to learn, two to five replays per arm to judge
   quality. No significance test is claimed; differences inside the range of the raw arm are reported as not
   distinguishable from run-to-run variation, which in these tasks is large (in Phase C the raw arm itself
@@ -62,15 +64,16 @@ author's review. No independent human rater read every answer, and no agreement 
   rules were fixed before any number, they and the post-hoc analysis of E3 were not in a protocol, and the host
   checks are few observations per host. Every attempt is kept in every figure, the run that asked a question instead
   of doing the task included; a ratio that such a run cannot have is computed without it and says so.
-\item \textbf{Study 4.} Parts~A--C and~E used one agent model, \texttt{\SfourModel}, and one judge, \texttt{\SfourJudge}, an AI model
-  that saw the task, the rubric and the evidence but not the arm of each answer. Its two passes measure its own repeatability, not the
-  validity of its ratings, and no human rated the answers. The judge read the answers to a task together, each to be
+\item \textbf{Study 4.} Parts~A--C and~E used one agent model, \texttt{\SfourModel}, and Part~D a second one. The answers
+  of Parts~A--C were rated by one blinded judge, \texttt{\SfourJudge}, an AI model that saw the task, the rubric and the evidence but not the arm of each answer. Its two passes measure its own repeatability, not the
+  validity of its ratings, and no human rated the answers. Parts~D and~E were scored by scripts only. The judge read the answers to a task together, each to be
   scored on its own; a contrast between neighbouring answers would affect every arm alike, but cannot be excluded.
   Part~A ran at a ceiling (\SfourACeiling{} of the ratings were the maximum), so it had little room to detect a loss.
   Part~B's tasks were built to need removed fields, and its reference arm reported all of them. It measures how much a
   projection loses when the use of a tool changes, not how often that happens in real use. The upper end of its
   primary interval lies \SfourBMarginGap{} above the preregistered margin of a material loss, so the result is
-  reported as inconclusive, as the rule requires, although the whole interval lies below zero. Its objective scorer checks the presence of facts, not the reasoning around them.
+  reported as inconclusive, as the rule requires: a loss was observed, and its size relative to that margin
+  remains uncertain. Its objective scorer checks the presence of facts, not the reasoning around them.
   Tasks per part are few (\SfourATasks{} and \SfourBTasks), with two or three runs per task and arm. Part~A's judge
   was changed before any score, and Part~B ran under a second version written after a calibration that stopped
   the first; both changes are dated and reported. The second reader of Part~B is also an AI agent (Codex, GPT-6.2 Astra), which had worked on
@@ -106,7 +109,8 @@ author's review. No independent human rater read every answer, and no agreement 
   not been measured in live runs.
 \item \textbf{Study 7.} The two sets of tasks differ in more than the share of tool results, and with the Gemini models they were not run
   in the same mode: a fixed projection on the ordinary billing tasks, automatic mode on CI triage (only \texttt{\SfiveGPTModel} has both on both). The comparison was
-  put together after the results, and three models on two sets of tasks are few. The CI triage tasks are ten, on one simulated repository, written, like the
+  put together after the results, and three models on two sets of tasks are few. The CI triage tasks are ten, on ten simulated repositories
+  served by the same simulator, written, like the
   library, by an AI agent, with one or two runs per task and arm; quality there is what the gates check, and no judge read the answers. The sequences are two per model on CI triage and one per model in v9a, one of
   them continued in v9b, so they
   describe automatic mode rather than estimate its effect. Promotion was on in all of them and never behind the proxy, and its own effect is known from a replay only. Arms of

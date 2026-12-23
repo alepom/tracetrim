@@ -314,7 +314,7 @@ def main():
             for arm, x in arms.items():
                 th = [t for t in x.get("thermometers") or [] if t]
                 keys = [k for k in (th[0] if th else {}) if isinstance(th[0][k], (int, float)) and not isinstance(th[0][k], bool)]
-                cells = "; ".join(f"{k.replace('_', ' ')} {rng([t.get(k) for t in th])}" for k in keys)
+                cells = "; ".join(f"{k.replace('_', ' ').replace('diagnoses strict', 'diagnoses, strict on T2')} {rng([t.get(k) for t in th])}" for k in keys)
                 sup.append(f"{label} & {CASE_NAME[c]} & {arm.replace('-', ' ')} & {len(th)} & {cells} \\\\")
     (GEN / "table_thermometers.tex").write_text(
         "\\begin{longtable}{lllrp{7.7cm}}\n\\toprule\nStudy & Case & Arm & Runs & Thermometers: median [min--max] \\\\\n\\midrule\n"

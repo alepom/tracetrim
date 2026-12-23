@@ -114,7 +114,9 @@ measure. The table was put together after the results.}
 \paragraph{Results.} Both models saved: \texttt{\SfiveModel} cost \SsevCiFlash{} \SsevCiFlashCI{} times complete outputs and
 \texttt{\SsevHydrogen} \SsevCiHyd{} \SsevCiHydCI, with every gate passed in all \SsevCiRuns{} runs. The protocol expected 0.69 to 0.82 if trimming added no turn,
 and said the result was likely to be higher: it was for the first model. The learning runs, in which results are only written again as compact JSON (\SsevSentL{} of the tokens, against \SsevSentA{} in trimmed
-runs), did not save by themselves: \SsevLearnFlash{} \SsevLearnFlashCI{} and \SsevLearnHyd{} \SsevLearnHydCI. Counting them in, the sequences cost \SsevCiFlashLearning{} and \SsevCiHydLearning. In each sequence the first two trimmed runs asked
+runs), did not save by themselves: \SsevLearnFlash{} \SsevLearnFlashCI{} and \SsevLearnHyd{} \SsevLearnHydCI. Counting them in, the sequences cost \SsevCiFlashLearning{} and \SsevCiHydLearning{} times as much as the same tasks with complete
+outputs, a saving of \SsevCiFlashCutAll{} and \SsevCiHydCutAll{} instead of \SsevCiFlashCut{} and \SsevCiHydCut{} (this ratio is of total costs, the other a geometric mean over tasks, so part of the distance is the
+way of averaging); the learning weighs less the longer the use. In each sequence the first two trimmed runs asked
 the same hidden fields back; the library kept them from then on, and no later run asked for anything. The brake never stopped a tool.
 
 On these tasks tool results are \SsevShareCiMin{} to \SsevShareCiMax{} of the cost of a run with the Gemini models, against \SsevShareBillMin{} to
@@ -139,7 +141,8 @@ tenth of the price, so making it lighter saves little. And a lighter conversatio
 shorter than 6{,}000 tokens (a threshold chosen after looking) read nothing from the cache in \SsevCacheShortMissed{} cases of \SsevCacheShort{} in trimmed runs, and in none of \SsevCacheWholeShort{} in
 complete runs, which grow past that size sooner. After a longer request it was \SsevCacheLongMissed{} of \SsevCacheLong{} and \SsevCacheWholeLongMissed{} of \SsevCacheWholeLong.
 
-\paragraph{Deviations.} \texttt{\SsevHelium} was to be the third model of v10a and was not run, for its cost, a choice written down after the first model's
+\paragraph{Deviations.} \texttt{protocol-v10a.md} says by mistake, among its limits, that the ten tasks share one repository: the frozen tasks it ran, those of
+Study~4A, have one each. \texttt{\SsevHelium} was to be the third model of v10a and was not run, for its cost, a choice written down after the first model's
 result and before any run of the second. In v9a the check
 of the facts counted DOIs written as links as wrong, in runs with complete outputs only; v9b corrected it before its runs, except for
 Markdown links, which it still counted as wrong in the trimmed runs (\SsevClosingFacts{} right by the check, all of them on reading).

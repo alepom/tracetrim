@@ -66,5 +66,5 @@ asked for anything. The brake never stopped a tool.
 
 ## Limits
 
-Two models, ten tasks on one simulated repository, written by the agent that develops the library. Expected before the runs: 0.69 to 0.82, "likely to be higher": it was with the first
+Two models, ten tasks on ten simulated repositories served by the same simulator (the protocol says one, by mistake), written by the agent that develops the library. Expected before the runs: 0.69 to 0.82, "likely to be higher": it was with the first
 model, not with the second.

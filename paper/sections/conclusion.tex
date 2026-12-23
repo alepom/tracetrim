@@ -4,13 +4,14 @@
 A projection learned from an agent's own traces made agents cheaper to run on some tasks
 and not on others: in live runs on \texttt{\SthreeModelA}, a fixed projection with \texttt{expand}, with the defaults of version 0.4, lowered the median LLM API cost per run by
 \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents; with \texttt{\SfiveModel} it cost more on billing tasks, even
-ordinary ones (Study~5), and less on CI triage (Study~7). All implemented gates passed, but the stricter
+ordinary ones (Study~5), and less on CI triage (Study~7). In that comparison, exploratory because the protocol stated no hypothesis on it, the trimmed runs passed every gate
+(\SthreeEOneTrimGatesi{} and \SthreeEOneTrimGatesiv{} runs, against \SthreeEOneRawGatesi{} and \SthreeEOneRawGatesiv{} with complete outputs), but the stricter
 billing audit found less complete diagnoses in the trimmed arm (\AuditEOneAuditT{} against \AuditEOneAuditR{}
 without trimming). On tasks held out from development, judged blind, the prudent projection kept the answers' quality
 on new ordinary tasks (\SfourAPoint{} on a 0--4 scale, interval \SfourACI{}, at a ceiling). In a stress test built
 around the fields it removes, it lost facts: \SfourBHiddenP{} of them reported against \SfourBHiddenR{} (\SfourBPoint{},
-interval \SfourBCI{}, inconclusive by the preregistered rule, the upper end lying \SfourBMarginGap{} above the
-margin), at no saving; when a free-text field it had not recovered held the fact, the agent mostly declared the fact
+interval \SfourBCI{}, a loss whose size relative to the preregistered margin remains uncertain, the upper end lying \SfourBMarginGap{} above
+it), at no saving; when a free-text field it had not recovered held the fact, the agent mostly declared the fact
 absent. One added rule in the skill (version 2), check a hidden
 field before declaring information absent, raised that share from \SfourCHiddenPone{} to \SfourCHiddenPtwo{}
 (\SfourCPoint{}, interval \SfourCCI{}) at no extra cost, and is the default from 1.4; in a further campaign, the first

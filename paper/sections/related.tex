@@ -5,8 +5,8 @@
 Token-level methods drop tokens scored as uninformative, by self-information \citep{li2023compressing} or by a
 small language model \citep{jiang2023llmlingua}, possibly conditioned on the question
 \citep{jiang2024longllmlingua}; LLMLingua-2 learns a task-agnostic compressor \citep{pan2024llmlingua2}. RECOMP
-compresses retrieved documents for retrieval-augmented generation \citep{xu2024recomp}, and gist tokens learn soft
-prompt representations \citep{mu2023gist}. These methods operate on text and decide token by token; the projection
+selects sentences of the retrieved documents or writes a summary of them \citep{xu2024recomp}, and gist tokens are learned
+compressed representations of a prompt \citep{mu2023gist}. These methods operate on text, by tokens, sentences or learned vectors; the projection
 studied here operates on structured outputs and decides field by field, and its output is still readable,
 diffable JSON. The motivation is shared: models use information in long contexts unevenly \citep{liu2024lost}, so
 what is removed is not only cost.
@@ -30,7 +30,7 @@ runs, partly because of cached-prefix pricing, and that no single policy is best
 trained so that the agent's next actions match those it takes with the full observations; it needs gradients through
 the agent and was evaluated on open-weight models in web-search question answering \citep{liu2026tools}. Our setting
 differs in three ways: the projection is learned from the agent's own traces without training or calling any model,
-so it adds no inference cost, works with models reachable only through an API, and its decisions are a reviewable
+so learning adds no inference cost (the notice and \texttt{expand} do add tokens and calls), works with models reachable only through an API, and its decisions are a reviewable
 list of fields with a way back; it targets structured outputs of arbitrary APIs rather than code-agent observations
 or free text; and we measure where such learning fails, not only how much it saves, and against wrappers written by hand
 (Section~\ref{sec:s6wrappers}). Table~\ref{tab:related}

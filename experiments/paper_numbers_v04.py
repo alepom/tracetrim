@@ -185,6 +185,7 @@ def macros(m, GEN: Path) -> None:
         m(f"SthreeEOneTrimNet{R}", apct(reduction(c, "T", True)[0], False))
         m(f"SthreeEOneTrimCost{R}", apct(a["cost_vs_R"]))
         m(f"SthreeEOneTrimGates{R}", f"{a['gates_passed']}/{a['runs']}")
+        m(f"SthreeEOneRawGates{R}", f"{t[c]['R']['gates_passed']}/{t[c]['R']['runs']}")
         m(f"SthreeEOneTrimExpand{R}", word(int(a["expand_calls"]["median"])))
         m(f"SthreeEOneTrimExpandRuns{R}", word(sum(r["expand_calls"] > 0 for r in e1["per_run"]
                                                    if (r["case"], r["arm"]) == (c, "T"))))

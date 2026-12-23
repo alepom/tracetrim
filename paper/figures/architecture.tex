@@ -41,7 +41,7 @@
 \draw[call] (2.4,1.1) -- node[lbl, above] {\texttt{expand}} (orig.west |- 0,1.1);
 \draw[ret] (orig.west |- 0,0.8) -- node[lbl, below] {hidden fields} (2.4,0.8);
 % 4. learning
-\draw[lrn] (2.4,0.05) -- node[lbl, below] {\texttt{tracetrim\_done}\\(final answer)} (lrn.west);
+\draw[lrn] (2.4,0.05) -- node[lbl, below, pos=0.21] {\texttt{tracetrim\_done}\\(final answer)} (lrn.west);
 \draw[lrn] (lrn.north) -- node[lbl, right] {reload} (proj.south);
 
 % ===== learner, shared =========================================================
@@ -54,9 +54,9 @@ A tool whose cuts do not pay is not trimmed for a while, then tried again. Every
 
 % ===== (b) function calling ====================================================
 \node[anchor=west, font=\footnotesize\bfseries] at (0,-2.85) {(b) Function calling: three calls in the agent's own loop};
-\node[inner, minimum width=2.4cm, minimum height=0.8cm, font=\footnotesize] (model) at (1.2,-3.65) {\textbf{Model}};
-\node[inner, minimum width=2.9cm, minimum height=0.8cm] (loop) at (4.85,-3.65) {your loop runs\\the tool};
-\node[inner, draw=ttblue, fill=ttpale, minimum width=3.6cm, minimum height=0.8cm] (auto) at (9.0,-3.65)
+\node[inner, minimum width=2.0cm, minimum height=0.8cm, font=\footnotesize] (model) at (1.0,-3.65) {\textbf{Model}};
+\node[inner, minimum width=2.1cm, minimum height=0.8cm] (loop) at (4.6,-3.65) {your loop runs\\the tool};
+\node[inner, draw=ttblue, fill=ttpale, minimum width=3.6cm, minimum height=0.8cm] (auto) at (9.2,-3.65)
   {\texttt{AutoTrim.output()}\\\texttt{.expand()}\quad\texttt{.done(answer)}};
 \node[inner, draw=ttorange, fill=ttpaleo, minimum width=2.4cm, minimum height=0.8cm] (l2) at (14.2,-3.65) {same learner};
 \draw[call] (model.east) -- node[lbl, above] {tool call} (loop.west);
