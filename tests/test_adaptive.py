@@ -256,7 +256,7 @@ def test_a_field_that_came_back_by_itself_does_not_get_the_tool_switched_off(tmp
 
 
 def test_a_tool_that_goes_on_asking_for_other_fields_is_still_switched_off(tmp_path):
-    tt = learned(tmp_path)
+    tt = learned(tmp_path, brake=False)                                             # here the cut still pays: the brake waits
     twice(tt, 4, [CARRIER], f" Carrier: {newest(4)['carrier']}.")                   # settled: the count restarts
     assert state(tmp_path)["off"] == []
     for k in (5, 6):
@@ -279,7 +279,7 @@ def test_a_tool_is_switched_off_on_two_runs_by_default_and_on_one_when_asked(tmp
     # expanded, and the tool stopped being trimmed on the evidence of that run alone. Since 02c the
     # default asks for two runs; switch_off_runs=1 restores the behaviour up to 0.3.5.
     assert Adaptive().switch_off_runs == 2
-    as_before, careful = learned(tmp_path / "a", switch_off_runs=1), learned(tmp_path / "b")
+    as_before, careful = learned(tmp_path / "a", switch_off_runs=1, brake=False), learned(tmp_path / "b", brake=False)
     four_calls(as_before, 4)
     four_calls(careful, 4)
     assert state(tmp_path / "a")["off"] == [TOOL] and not as_before.trimming

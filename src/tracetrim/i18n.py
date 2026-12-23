@@ -63,7 +63,8 @@ LABELS: dict[str, dict] = {
         "auto_title": "Modo automático",
         "auto_applied": "el filtro está activo, con las acciones automáticas de abajo",
         "auto_learning": "aprendiendo: ejecuciones completas",
-        "auto_off": "sin recortar por ahora: el recorte no compensaba",
+        "auto_off": "desactivadas tras demasiadas solicitudes de expand",
+        "auto_paused": "sin recortar por ahora: el recorte no compensaba",
         "auto_refused": "cierres rechazados por falta de respuesta (la ejecución quedó abierta)",
         "mixed_runs": "advertencia: ejecuciones con llamadas de varias sesiones HTTP",
         "mixed_occurrences": "sesiones HTTP en esas ejecuciones (una vez por sesión y ejecución)",
@@ -255,7 +256,8 @@ LABELS: dict[str, dict] = {
         "auto_title": "Mode automatique",
         "auto_applied": "le filtrage est actif, avec les actions automatiques ci-dessous",
         "auto_learning": "apprentissage : exécutions complètes",
-        "auto_off": "non réduits pour l'instant : la réduction ne payait pas",
+        "auto_off": "désactivés après trop de demandes d'expand",
+        "auto_paused": "non réduits pour l'instant : la réduction ne payait pas",
         "auto_refused": "clôtures refusées faute de réponse (l'exécution est restée ouverte)",
         "mixed_runs": "avertissement : exécutions avec des appels de plusieurs sessions HTTP",
         "mixed_occurrences": "sessions HTTP dans ces exécutions (une fois par session et par exécution)",
@@ -442,7 +444,8 @@ LABELS: dict[str, dict] = {
         "auto_title": "自动模式",
         "auto_applied": "过滤已开启，并执行下方的自动操作",
         "auto_learning": "学习中：完整运行",
-        "auto_off": "暂不裁剪：裁剪不划算",
+        "auto_off": "因 expand 请求过多而关闭",
+        "auto_paused": "暂不裁剪：裁剪不划算",
         "auto_refused": "因缺少回答而被拒绝的关闭（运行仍保持打开）",
         "mixed_runs": "警告：包含多个 HTTP 会话调用的运行次数",
         "mixed_occurrences": "这些运行中的 HTTP 会话数（每次运行中每个会话计一次）",
@@ -650,7 +653,7 @@ def label(key: str, lang: str, sub: str | None = None) -> str | None:
 def brake(lang: str, v: dict) -> str:
     """What the brake did to one tool (1.9, report.with_brake), in the five languages."""
     i = ("en", "it", "es", "fr", "zh").index(lang)
-    x = lambda n: f"{n:.2f}".rstrip("0").rstrip(".").replace(".", "." if lang in ("en", "zh") else ",")      # noqa: E731
+    x = lambda n: f"{n:.{2 if abs(n - 1) >= .01 else 3}f}".rstrip("0").rstrip(".").replace(".", "." if lang in ("en", "zh") else ",")      # noqa: E731
     t, r = v["tool"], v["runs"]
     if v["status"] == "trial":
         return (f"`{t}`: trimming had stopped because it did not pay; tracetrim is trying it again, to see whether that still holds.",

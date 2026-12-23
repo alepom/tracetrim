@@ -3,9 +3,14 @@
   python -m experiments.v19.brake       # results/v19/brake.json (costs as ratios only)
 
 A sequence of 100 runs is drawn from the recorded ones: complete runs while learning (5) and while stopped, trimmed runs
-otherwise, with the library's own rule (`tracetrim.brake.step`) deciding after each. 1,000 sequences per campaign, with and
-without the billed tokens (the MCP proxy does not have them). Reported: the cost over complete outputs of trimming
+otherwise, with the library's own rules deciding after each: `tracetrim.brake.step`, and the switch-off after too many
+`expand` (`auto.over_expanded`), which since 1.9 stops for a while like the others. 1,000 sequences per campaign, with
+and without the billed tokens (the MCP proxy does not have them). Reported: the cost over complete outputs of trimming
 always and of trimming with the brake, and how often it trims.
+
+Then made-up agents whose saving is known, for what the campaigns cannot show, their tasks being of one kind: runs that
+do not call the tool, and tasks of very different sizes. Trimming changes the input of the runs that call the tool by
+-20%, +10% or +30%; nothing is asked back, so only the billed tokens can tell. Reported: how often the tool is trimmed.
 
 Limits. The thresholds were chosen after seeing these runs: this is a check of the rule, not evidence that it saves.
 The task of each run is drawn at random, and a run does not depend on the one before. "Complete" is the arm R, whose
@@ -21,6 +26,7 @@ from concurrent.futures import ProcessPoolExecutor
 from statistics import mean
 
 from tracetrim import brake
+from tracetrim.auto import EXPAND_MIN_CALLS, over_expanded
 from tracetrim.measure import tokenizer
 
 from experiments.paths import ROOT
@@ -42,9 +48,9 @@ CAMPAIGNS = [
 def read(path: str, cached: float, output: float, count) -> tuple[str, float, dict]:
     """(task, cost, the run as savings.json holds it) of one recorded run."""
     meta = json.loads(open(path).read())
-    entry = {"tools": {}, "expand": {"calls": 0, "tokens": 0, "by_tool": {}},
+    entry = {"tools": {}, "expand": {"calls": 0, "tokens": 0, "by_tool": {}}, "cut": {}, "results": {},
              "usage": [[t["input"], t["cached"], t["output"]] for t in meta["usage_per_turn"]]}
-    tool_of, received, groups, seen = {}, 0, {}, 0
+    tool_of, received, groups, seen, expanded = {}, 0, {}, 0, set()
     for line in open(path.replace(".meta.json", ".jsonl")):
         e = json.loads(line)
         if e["kind"] != "call":
@@ -55,6 +61,9 @@ def read(path: str, cached: float, output: float, count) -> tuple[str, float, di
             args = json.loads(e["arguments"]) if isinstance(e["arguments"], str) else e["arguments"]
             tool = tool_of.get(args.get("call_id"))
             if tool:
+                if args["call_id"] not in expanded and not got.startswith("Error"):
+                    expanded.add(args["call_id"])
+                    entry["results"][tool][1] += 1
                 g = groups.setdefault(seen, {"context": received, "tools": {}})
                 c = g["tools"].setdefault(tool, [0, 0])
                 c[0] += 1
@@ -64,6 +73,8 @@ def read(path: str, cached: float, output: float, count) -> tuple[str, float, di
             whole = size
             if "[trimmed] call_id=" in got:
                 tool_of[got.split("[trimmed] call_id=")[1].split()[0]] = e["tool"]
+                entry["cut"][e["tool"]] = brake.CURRENT
+                entry["results"].setdefault(e["tool"], [0, 0])[0] += 1       # trimmed results, and those asked back
                 whole = count(json.dumps(json.loads(e["output"]), separators=(",", ":"), ensure_ascii=False))
             t = entry["tools"].setdefault(e["tool"], {"calls": 0, "raw": 0, "whole": 0, "sent": 0})
             t["calls"] += 1
@@ -83,8 +94,9 @@ def read(path: str, cached: float, output: float, count) -> tuple[str, float, di
 def sequence(rng, whole, cut, cached: float, billed: bool) -> tuple[float, int, int]:
     """(cost, trimmed runs, stops) of one sequence. With several tools each is stopped by itself: a run is drawn from
     the trimmed ones while any tool is trimmed, and its other tools count as whole for the rule."""
-    tools = sorted({t for _, _, e in cut for t in e["tools"] if brake.is_trimmed(e, t)})
+    tools = sorted({t for _, _, e in cut for t in e["cut"]})
     state, runs, cost, n = {}, {}, 0.0, 0
+    counts = {}                                  # per tool: trimmed results, asked back, runs that asked (state.json)
     for i in range(1, LENGTH + 1):
         off = set(brake.paused(state))
         live = i > LEARNING and set(tools) - off
@@ -94,44 +106,87 @@ def sequence(rng, whole, cut, cached: float, billed: bool) -> tuple[float, int, 
             f = len(live) / len(tools)
             c = f * c + (1 - f) * mean(x[1] for x in whole)
             e = {"tools": {t: (dict(v, sent=v["whole"]) if t in off else v) for t, v in e["tools"].items()},
-                 "expand": {"by_tool": {t: v for t, v in e["expand"]["by_tool"].items() if t not in off}}, "usage": e["usage"]}
+                 "expand": {"by_tool": {t: v for t, v in e["expand"]["by_tool"].items() if t not in off}}, "usage": e["usage"],
+                 "cut": {t: v for t, v in e["cut"].items() if t not in off}, "results": e["results"]}
+            for t in e["cut"]:
+                k = counts.setdefault(t, [0, 0, 0])
+                results, asked = e["results"][t]
+                counts[t] = [k[0] + results, k[1] + asked, k[2] + bool(asked)]
             n += f
         runs[i] = e if billed else {k: v for k, v in e.items() if k != "usage"}
         cost += c
         if i >= LEARNING:
-            state, _ = brake.step(state, tools, runs, i, cached=cached)
+            at = {t: counts.get(t, [0, 0, 0]) for t in tools}
+            state, trials = brake.step(
+                state, tools, runs, i, cached=cached,
+                stopped={t: brake.EXPAND for t, k in at.items() if t not in off and over_expanded(*k)},
+                waiting={t for t, k in at.items() if k[0] < EXPAND_MIN_CALLS or over_expanded(k[0], k[1], 2)})
+            for t in trials:
+                counts.pop(t, None)
     return cost, n, sum(s["stops"] for s in state.values())
 
 
-def campaign(c) -> dict:
-    name, cut_root, whole_root, case, arm, cached, output = c
+def campaign(job) -> dict:
+    (name, cut_root, whole_root, case, arm, cached, output), billed = job
     count = tokenizer()
     runs = {a: [read(f, cached, output, count) for f in sorted(glob.glob(str(ROOT / root / f"traces/{case}*/*/{a}.meta.json")))]
             for a, root in ((arm, cut_root), ("R", whole_root))}
     whole, cut = runs["R"], runs[arm]
     base = mean(x[1] for x in whole)
-    out = {"campaign": name, "runs": {"complete": len(whole), "trimmed": len(cut)},
-           "always_trimming": round((LEARNING * base + (LENGTH - LEARNING) * mean(x[1] for x in cut)) / LENGTH / base, 3)}
-    for billed in (False, True):
-        rng = random.Random(SEED)
-        got = [sequence(rng, whole, cut, cached, billed) for _ in range(SEQUENCES)]
-        ratio = sorted(g[0] / LENGTH / base for g in got)
-        out["with_billed_tokens" if billed else "without_billed_tokens"] = {
-            "cost": round(mean(ratio), 3), "p5_p95": [round(ratio[SEQUENCES // 20], 3), round(ratio[-SEQUENCES // 20], 3)],
-            "share_of_runs_trimmed": round(mean(g[1] for g in got) / LENGTH, 3), "stops": round(mean(g[2] for g in got), 1)}
-    return out
+    rng = random.Random(SEED)
+    got = [sequence(rng, whole, cut, cached, billed) for _ in range(SEQUENCES)]
+    ratio = sorted(g[0] / LENGTH / base for g in got)
+    return {"campaign": name, "runs": {"complete": len(whole), "trimmed": len(cut)},
+            "always_trimming": round((LEARNING * base + (LENGTH - LEARNING) * mean(x[1] for x in cut)) / LENGTH / base, 3),
+            "with_billed_tokens" if billed else "without_billed_tokens": {
+                "cost": round(mean(ratio), 3), "p5_p95": [round(ratio[SEQUENCES // 20], 3), round(ratio[-SEQUENCES // 20], 3)],
+                "share_of_runs_trimmed": round(mean(g[1] for g in got) / LENGTH, 3), "stops": round(mean(g[2] for g in got), 1)}}
+
+
+MADE_UP = [(change, light, spread) for change in (-.2, .1, .3) for light, spread in ((0, 0), (0, .25), (0, .5), (0, .8), (.5, .25))]
+
+
+def made_up(case) -> dict:
+    """A tool whose trimming changes the input of its runs by `change`; `light`: share of runs that do not call it, a
+    fifth of the size; `spread`: standard deviation of the logarithm of a task's size."""
+    change, light, spread = case
+    rng, share, stops = random.Random(SEED), [], []
+    for _ in range(SEQUENCES // 5):
+        state, runs, called, trimmed = {}, {}, 0, 0
+        for i in range(1, LENGTH + 1):
+            on = i > LEARNING and "t" not in brake.paused(state)
+            size = 10000 * rng.lognormvariate(0, spread)
+            if rng.random() < light:
+                runs[i] = {"tools": {"other": {"calls": 1, "whole": 100, "sent": 100}}, "cut": {}, "usage": [[round(size / 5), 0, 50]]}
+            else:
+                called, trimmed = called + 1, trimmed + on
+                runs[i] = {"tools": {"t": {"calls": 2, "whole": 5000, "sent": 3000 if on else 5000}},
+                           "cut": {"t": brake.CURRENT} if on else {}, "usage": [[round(size * (1 + change * on)), 0, 50]]}
+            if i >= LEARNING:
+                state, _ = brake.step(state, ["t"], runs, i)
+        share.append(trimmed / called)
+        stops.append(state["t"]["stops"])
+    return {"change": change, "runs_without_the_tool": light, "spread": spread,
+            "share_of_runs_trimmed": round(mean(share), 3), "stops": round(mean(stops), 1)}
 
 
 def main():
-    with ProcessPoolExecutor(7) as pool:
-        rows = list(pool.map(campaign, CAMPAIGNS))
+    with ProcessPoolExecutor(16) as pool:
+        made = pool.map(made_up, MADE_UP)
+        jobs = list(pool.map(campaign, [(c, b) for c in CAMPAIGNS for b in (False, True)]))
+        rows = [{**a, **b} for a, b in zip(jobs[::2], jobs[1::2])]
+        made = list(made)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"sequences": SEQUENCES, "runs_per_sequence": LENGTH, "seed": SEED, "campaigns": rows}, indent=1) + "\n")
+    OUT.write_text(json.dumps({"sequences": SEQUENCES, "runs_per_sequence": LENGTH, "seed": SEED, "campaigns": rows,
+                               "made_up_sequences": SEQUENCES // 5, "made_up": made}, indent=1) + "\n")
     print(f"{'campaign':44} {'always':>7} | {'brake':>6} {'trimmed':>8} | {'+billed':>7} {'trimmed':>8}")
     for r in rows:
         a, b = r["without_billed_tokens"], r["with_billed_tokens"]
         print(f"{r['campaign']:44} {r['always_trimming']:>7.3f} | {a['cost']:>6.3f} {a['share_of_runs_trimmed']:>8.0%} | "
               f"{b['cost']:>7.3f} {b['share_of_runs_trimmed']:>8.0%}   {b['p5_p95']}")
+    print(f"\n{'made up: input changes by':28} {'without tool':>12} {'spread':>7} {'trimmed':>8} {'stops':>6}")
+    for m in made:
+        print(f"{m['change']:>+28.0%} {m['runs_without_the_tool']:>12.0%} {m['spread']:>7} {m['share_of_runs_trimmed']:>8.0%} {m['stops']:>6}")
 
 
 if __name__ == "__main__":

@@ -137,28 +137,32 @@ which the model reads the whole conversation again. With some models that is mor
 ([measures-v7a.md](measures-v7a.md)). So after every run tracetrim checks, for each tool, whether trimming pays, and
 stops trimming the tools for which it does not. The question stays open: later it tries again.
 
-**When it stops**, on the last 10 trimmed runs, at least 3:
+**When it stops**, on the last 10 runs in which the tool was trimmed, at least 3:
 
 | Signal | Stops when | Available |
 | - | - | - |
-| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs | always, unless `--no-breakdown` |
-| billed input | the trimmed runs were billed more input than the last 10 runs with whole results (at least 3) | with the billed tokens: `AutoTrim.usage`, LangGraph |
-| `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs | always |
+| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least `--switch-off-runs` runs (2) | always, unless `--no-breakdown` |
+| billed input | the runs that called the tool were billed more input than the last 10 (at least 3) that called it with every result whole, by more than the standard error of the difference | with the billed tokens: `AutoTrim.usage`, LangGraph |
+| `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs. Where the tokens are counted, only if the balance is negative too | always |
 
-**When it tries again.** After 10 runs with whole results the tool is trimmed again, for a trial of 3 runs or more. If it
-pays now (another model, other tasks, a better projection), trimming goes on. If not, the next pause is twice as long: 20,
-40, then 80 runs at most.
+**When it tries again.** After 10 runs the tool is trimmed again, for a trial of 3 runs or more, until the numbers say
+whether it pays. If it does (another model, other tasks, a better projection), trimming goes on. If not, the next pause is
+twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a later stop starts again from 10.
 
 - While stopped, results are still written as compact JSON, which loses nothing.
 - The cost of a request is an estimate, on the low side: the proxy sees neither the prompt nor what the model writes. It
   counts the reply, 250 tokens for writing the request, and 40% of what the model had received so far for reading it
   again (`tracetrim.brake`, with the measures behind each number).
-- The billed input is that of whole runs: with several tools trimmed it cannot tell which one costs, and stops them all.
-  Between tasks of very different sizes three runs are few: a stop by mistake lasts 10 runs.
+- The billed input is that of whole runs, not of one tool. It stops one tool at a time, the one on trial or the one that
+  saves least, and judges the others on the runs that follow; not at all when another signal already names the tool that
+  costs.
+- Tasks differ in size, and the billed input with them: a small loss may go unseen, and a tool that saves may now and
+  then be stopped by mistake ([how often](measures-v7a.md#the-brake-simulated-on-every-campaign)).
 - A field that comes back, by promotion or by itself, is a correction: the tool is judged on the runs after it.
 - A tool switched off by an earlier version, for good, gets a trial too.
 - The report says which tools are stopped, why, and after which run they are tried again. `state.json` keeps it.
-- `--no-brake`, `Adaptive(brake=False)`: as up to 1.8, only the last rule, and for good.
+- `--no-brake`, `Adaptive(brake=False)`: as up to 1.8, only the last rule, whatever the cost, and for good. What the
+  brake had stopped is trimmed again at once. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake`.
 
 ## The values of hidden fields (`--hidden-values`)
 
@@ -170,8 +174,8 @@ is a number, `true`, `false`, `null`, or one short word:
 [trimmed] call_id=c97211866 hidden: data[].lines (2 fields), data[].customer_phone=null, data[].footer=null, ...
 ```
 
-Empty values come first, as many as fit in three quarters of what the cut saves, text previews included. A field that some
-record lacks gets no value: missing is not null. Also `AutoTrim(hidden_values=True)`, `"hidden_values": true` in a config.
+(In a result with one record, that is every hidden field with such a value.) Empty values come first, as many as fit in three quarters of what the cut saves, text previews included. A field that some
+record lacks gets no value, nor do the elements of a list: missing is not null. Also `AutoTrim(hidden_values=True)`, `"hidden_values": true` in a config.
 
 ## Sampling without filter (`--sample-rate`)
 

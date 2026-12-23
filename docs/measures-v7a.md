@@ -36,23 +36,39 @@ they would have asked had they seen the values is not in the traces: the option 
 ## The brake, simulated on every campaign
 
 `python -m experiments.v19.brake`, `results/v19/brake.json`. 1,000 sequences of 100 runs drawn from the recorded ones:
-five with whole results while learning, then the rule of [adaptive.md](adaptive.md#the-brake) after each run. Cost over
+five with whole results while learning, then the rules of [adaptive.md](adaptive.md#the-brake) after each run. Cost over
 complete outputs:
 
 | Model and tasks | Always trimming | With the brake | With the brake and the billed tokens | Runs trimmed, last column |
 |---|---:|---:|---:|---:|
 | `gpt-5.6-terra`, ordinary billing | 0.861 | 0.866 | 0.866 | 91% |
-| `gpt-5.6-terra`, SEO | 0.606 | 0.617 | 0.617 | 92% |
-| `gpt-5.6-terra`, hard billing | 1.004 | 1.002 | 1.002 | 52% |
-| `gemini-3.8-flash`, hard billing | 1.632 | 1.148 | 1.080 | 12% |
-| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.043 | 38% |
-| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.049 | 1.024 | 27% |
-| `gemini-helium`, ordinary billing | 1.090 | 1.035 | 1.014 | 15% |
+| `gpt-5.6-terra`, SEO | 0.606 | 0.618 | 0.618 | 92% |
+| `gpt-5.6-terra`, hard billing | 1.004 | 1.002 | 1.002 | 53% |
+| `gemini-3.8-flash`, hard billing | 1.632 | 1.119 | 1.089 | 13% |
+| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.061 | 53% |
+| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.048 | 1.038 | 43% |
+| `gemini-helium`, ordinary billing | 1.090 | 1.034 | 1.015 | 16% |
 
-- Where trimming saves, the brake leaves nearly all of the saving; where it costs, it removes most of the extra cost.
-  What is left is the price of the trials.
+- Where trimming saves, the brake leaves nearly all of the saving; where it costs, it removes a good part of the extra
+  cost, more with the billed tokens. What is left is the price of the trials and of the runs before a stop.
 - **It is a check of the rule, not evidence.** The thresholds were chosen after seeing these runs, tasks are drawn at
   random, and the projections are the studies', fixed: automatic mode also keeps the fields an agent recovers and writes.
 - With `gemini-3.8-flash` on ordinary tasks almost nothing is asked back: the extra cost comes from how the provider
   bills a result that is no longer JSON ([measures-v5.md](measures-v5.md)). Only the billed tokens show it, so the MCP
-  proxy, which does not have them, does not stop there.
+  proxy, which does not have them, hardly ever stops there: 89% of the runs stay trimmed.
+
+**When tasks differ.** The tasks of a campaign are of one kind. So the same script plays made-up agents that ask nothing
+back, where trimming changes the input of a run by a known amount and only the billed tokens can tell. Share of the runs
+that call the tool in which it is trimmed (95% is the most: five go to learning); the size of the tasks varies by the
+standard deviation of its logarithm:
+
+| Spread of the size of tasks | Trimming saves 20% | Costs 10% more | Costs 30% more |
+|---|---:|---:|---:|
+| same size | 95% | 12% | 12% |
+| 0.25 | 94% | 53% | 18% |
+| 0.5 | 92% | 68% | 45% |
+| 0.8 | 89% | 73% | 60% |
+| 0.25, and half of the runs never call the tool | 94% | 80% | 62% |
+
+A tool that saves is rarely stopped by mistake. The price is that a tool that costs is stopped less often the more the
+tasks differ: with very different tasks the brake cannot see a small loss.

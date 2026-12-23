@@ -24,7 +24,7 @@ tracetrim sits between an agent and its tools, so its most important interface i
 release only when a measure or a test shows it is better. Each such change:
 - is listed in the CHANGELOG under *Changed behaviour*;
 - comes with an option that restores the previous behaviour for the rest of 1.x (as `--no-compact`
-  and `--switch-off-runs 1` do for the changes of 0.4).
+  and `--switch-off-runs 1`, since 1.9 with `--no-brake`, do for the changes of 0.4).
 
 New functions that change what the model receives arrive **off by default**. One is turned on by default only after
 a preregistered measurement shows that it improves the answers without raising the cost; it is then listed under
@@ -102,9 +102,9 @@ and later, and goes on learning from them.
 | `report.config.json` (also any config passed with `--config`) | `tracetrim/config@1` |
 | `report.projection.json` | `tracetrim/projection@1` |
 | `report.json` | `tracetrim/report@1` |
-| `state.json` | `tracetrim/state@1` (since 0.7; earlier files have no `format` and load the same; since 1.9 it may hold `"brake"`) |
+| `state.json` | `tracetrim/state@1` (since 0.7; earlier files have no `format` and load the same; since 1.9 it may hold `"brake"`; an earlier version that reads it keeps the tools the brake stopped off for good) |
 | `evidence.json` | `tracetrim/evidence@1` |
-| `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn; since 1.9 `"expand"` may hold `"by_tool"`) |
+| `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn; since 1.9 `"cut"`, the tools trimmed in that run, and `"expand"` may hold `"by_tool"`) |
 | `tools.json` | `tracetrim/tools@1` |
 | backup note written by `init` | `tracetrim/init-backup@1` |
 | `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"` and, since 1.8.2, `"beside"` (data the server sent beside the output) and, since 1.9, `"aside"` (what keeps the proxy from reading or trimming them: `"image"`, `"interface"`, `"resource"`), then `{"kind": "message", "text"}` |

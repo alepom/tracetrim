@@ -12,7 +12,8 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
 - **Changed behaviour: the brake.** In automatic mode a tool is no longer trimmed while what the agent asks back with
   `expand` costs more than trimming saves, or, when the billed tokens are known, while trimmed runs are billed more input
   than whole ones. It is tried again after 10 runs, then 20, 40 and 80 while the trials fail. A tool switched off for too
-  many requests, until now for good, is tried again too. `--no-brake`, `Adaptive(brake=False)`: as before.
+  many requests, until now for good, is tried again too, and that rule no longer stops a tool that saves more than the
+  requests cost. `--no-brake`, `Adaptive(brake=False)`: as before.
   [docs/adaptive.md](docs/adaptive.md#the-brake).
 - **`--hidden-values`, off by default**: the `[trimmed]` line also gives the value of a hidden field that is the same in
   every record (`data[].footer=null`). On the runs of protocol v7a more than half of what two agents asked back was

@@ -163,12 +163,15 @@ def generic(path: str) -> str:
     return _INDEX.sub("[]", path)
 
 
-def bare(wanted: str, hidden) -> str:
-    """A name copied from the line with its value (`data[].footer=null`) without it, unless a hidden field has that name."""
-    name, sep, _ = wanted.partition("=")
-    if not sep or not name or any(h == generic(wanted) or h.startswith(generic(wanted) + ".") for h in hidden):
+def bare(wanted: str, payload, hidden) -> str:
+    """A name copied from the line with its value (`data[].footer=null`) without it. Only what the line can write: a
+    hidden field and a plain value; a field of the result with that very name is that field."""
+    name, sep, value = wanted.rpartition("=")
+    if not sep or generic(name) not in hidden or not _PLAIN.fullmatch(value.strip('"')):
         return wanted
-    return name
+    named = _matches(wanted)
+    found: set = set()
+    return name if _pick(payload, [named], found) is _NOTHING else wanted
 
 
 def _matches(wanted: str) -> re.Pattern:
@@ -290,7 +293,7 @@ def readable(text: str) -> str:
 
 def constants(payload, hidden) -> dict[str, str]:
     """The hidden fields that hold one plain value in every record of a result, written as JSON (see _PLAIN). A field
-    that a record lacks is not among them: missing is not null."""
+    that a record lacks is not among them, nor the elements of a list: missing is not null."""
     wanted, values, seen, records = set(hidden), {}, {}, {}
 
     def walk(node, at):
@@ -307,7 +310,7 @@ def constants(payload, hidden) -> dict[str, str]:
     walk(payload, "")
     out = {}
     for path, found in values.items():
-        if len(found) == 1 and seen[path] == records.get(path.rpartition(".")[0]):
+        if len(found) == 1 and not path.endswith("]") and seen[path] == records.get(path.rpartition(".")[0]):
             text = next(iter(found))
             if _PLAIN.fullmatch(text.strip('"')):
                 out[path] = text
@@ -532,6 +535,12 @@ class Trimmer:
     def expand(self, call_id: str, wanted: list[str]) -> str:
         return self.recover(call_id, wanted)[0]
 
+    def names(self, call_id: str, wanted: list[str]) -> list[str]:
+        """The names of an `expand` request, without the values the line may give (`bare`, only with `hidden_values`)."""
+        if not getattr(self.policy, "hidden_values", False) or call_id not in self.originals:
+            return wanted
+        return [bare(w, self.originals[call_id], self.hidden.get(call_id, set())) for w in wanted]
+
     def forget(self, call_id: str) -> None:
         for kept in (self.originals, self.tool_of, self.hidden):
             kept.pop(call_id, None)
@@ -552,7 +561,7 @@ class Trimmer:
         if payload is None:
             return self._unknown(call_id), ()
         hidden = self.hidden.get(call_id, set())
-        wanted = [bare(w, hidden) for w in wanted]
+        wanted = self.names(call_id, wanted)
         requested = sorted(hidden) if "*" in wanted else wanted
         fields: set[str] = set()
         got = _pick(payload, [_matches(w) for w in requested], fields,
@@ -664,12 +673,14 @@ class Engine:
         """Record what the tool sent; return what the model should receive.
         The tool has already run, once: only what is passed on can differ."""
         self.trimmer.last_whole = None
+        policy = self.policy                     # before: a relearning may install another meanwhile
         obs = self._observe(call, result)
         if not self.breakdown:
             return obs
         sizes = self.sizes(call.tool, result, obs)
         if self.learner is not None:
-            self.learner.measured(call.tool, sizes)
+            cut = policy is not None and not result.verbatim and policy.tools.get(call.tool, {}).get("trim", "off") != "off"
+            self.learner.measured(call.tool, sizes, policy.corrections if cut else None)
         return replace(obs, sizes=sizes)
 
     def sizes(self, tool: str, result: ToolResult, obs: Observation) -> Sizes:
@@ -730,7 +741,7 @@ class Engine:
         text, returned = self.trimmer.recover(call_id, fields)
         if tool is not None and self.learner is not None:
             hidden = self.trimmer.hidden.get(call_id, set())
-            fields = [generic(bare(w, hidden)) for w in fields]          # an index names an element, not another field
+            fields = [generic(w) for w in self.trimmer.names(call_id, fields)]          # an index names an element, not another field
             named = [w for w in fields if not is_broad(w, hidden)]
             recovered = sorted(set(returned) & hidden)
             self.learner.expand(

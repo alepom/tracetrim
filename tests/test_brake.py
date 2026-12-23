@@ -5,14 +5,14 @@ import pytest
 
 from tracetrim import brake, engine
 from tracetrim.auto import AutoTrim
-from tracetrim.engine import Trimmer, bare, constants, split_notice
+from tracetrim.engine import Trimmer, constants, split_notice
 from tracetrim.evidence import Adaptive
 from tracetrim.projection import Projection
 from tracetrim.runtime import Policy
 
 
 def run(saved=100, asked=0, context=1000, usage=None, tool="t"):
-    r = {"tools": {tool: {"calls": 1, "raw": 500, "whole": 400, "sent": 400 - saved}}, "expand": {"calls": 0, "tokens": 0}}
+    r = {"cut": {tool: "current"} if saved else {}, "tools": {tool: {"calls": 1, "raw": 500, "whole": 400, "sent": 400 - saved}}, "expand": {"calls": 0, "tokens": 0}}
     if asked:
         r["expand"]["by_tool"] = {tool: {"calls": asked, "tokens": 50, "context": context}}
     if usage:
@@ -57,7 +57,7 @@ def test_pauses_double_while_trials_fail_and_restart_short_after_one_succeeds():
     assert starts == [1, 14, 37, 80, 163]                         # 3 trimmed runs, then pauses of 10, 20, 40, 80
     assert state["t"]["pause"] == brake.MAX_PAUSE and len(trimmed) == 15
     trimmed, state = play(lambda n: n < 30)                        # it did not pay, then it does
-    assert trimmed[-1] == 200 and state["t"]["status"] == "on" and state["t"]["pause"] == brake.FIRST_PAUSE
+    assert trimmed[-1] == 200 and state["t"]["status"] == "on" and state["t"]["pause"] == 0      # the next starts short
     assert state["t"]["stops"] == 2
     trimmed, state = play(lambda n: False)
     assert len(trimmed) == 200 and state["t"]["stops"] == 0
@@ -68,6 +68,73 @@ def test_step_leaves_the_state_it_was_given_alone_and_is_the_same_twice():
     first, _ = brake.step({}, ["t"], runs, 3)
     kept = json.dumps(first)
     assert first["t"]["status"] == "paused" and brake.step(first, ["t"], runs, 3)[0] == first and json.dumps(first) == kept
+
+
+def test_the_billed_input_is_compared_with_runs_that_called_the_tool():
+    """Review of 1.9: light tasks that never call the tool lowered the term of comparison, and a tool that saved 20%
+    stayed stopped."""
+    light = {"cut": {}, "tools": {"other": {"calls": 1, "raw": 9, "whole": 9, "sent": 9}}, "usage": [[2000, 0, 10]]}
+    runs = {n: light if n % 2 else run(saved=0 if n < 10 else 100, usage=[10000 if n < 10 else 8000, 0, 10]) for n in range(1, 21)}
+    assert brake.verdict(runs, "t", 0)["input_ratio"] == 0.8
+    # Nor with a run whose result was too small to trim while the tool was trimmed: it is one of the trimmed ones.
+    small = {**run(saved=0, usage=[1000, 0, 10]), "cut": {"t": "current"}}
+    v = brake.verdict({**runs, 21: small, 22: small, 23: small}, "t", 0)
+    assert v["input_ratio"] < 0.8 and v["reason"] is None
+
+
+def test_a_difference_within_the_noise_of_the_tasks_does_not_stop_a_tool():
+    sizes = [4000, 9000, 20000]
+    runs = {n: run(saved=0 if n <= 3 else 100, usage=[sizes[n % 3] + (0 if n <= 3 else 500), 0, 10]) for n in range(1, 7)}
+    v = brake.verdict(runs, "t", 0)
+    assert v["input_ratio"] > 1 and v["reason"] is None and not v["clear"]
+
+
+def test_a_trial_that_has_not_shown_it_pays_goes_on_and_the_pauses_grow():
+    trimmed, state = play(lambda n: n % 3 == 0, last=160)          # asked back in one run of three, at a cost far above the saving
+    assert state["t"]["pause"] >= 40 and len(trimmed) < 40
+    state, runs = {}, {}
+    for n in range(1, 161):                                        # requests asked from 4 runs (`--switch-off-runs 4`)
+        on = "t" not in brake.paused(state)
+        runs[n] = run(asked=1) if on else run(saved=0)
+        state, _ = brake.step(state, ["t"], runs, n, expand_runs=4)
+    assert state["t"]["pause"] == brake.MAX_PAUSE
+    assert brake.verdict({n: run(asked=1) for n in range(1, 30)}, "t", 0, expand_runs=12)["reason"] == brake.BALANCE
+
+
+def test_a_tool_that_costs_does_not_take_a_good_one_with_it():
+    state, runs, on = {}, {}, {"a": [], "b": []}
+    for n in range(1, 161):
+        live = [t for t in "ab" if n > 5 and t not in brake.paused(state)]
+        r = {"cut": {t: "current" for t in live}, "usage": [[10000 + 3000 * ("a" in live) - 2000 * ("b" in live), 0, 10]],
+             "tools": {t: {"calls": 1, "raw": 500, "whole": 5000, "sent": 5000 - s * (t in live)} for t, s in (("a", 100), ("b", 2000))},
+             "expand": {"calls": 0, "tokens": 0, "by_tool": {"a": {"calls": 3, "tokens": 100, "context": 3000}} if "a" in live else {}}}
+        runs[n] = r
+        for t in live:
+            on[t].append(n)
+        if n >= 5:
+            state, _ = brake.step(state, ["a", "b"], runs, n)
+    assert len(on["b"]) == 155 and len(on["a"]) < 30
+    # Both stopped by the billed input alone: one at a time, the one that saves least first.
+    runs = {n: {"cut": c, "usage": [[u, 0, 1]], "tools": {t: {"calls": 1, "raw": 9, "whole": 900, "sent": 900 - s * bool(c)} for t, s in (("a", 100), ("b", 200))}}
+            for n, (c, u) in enumerate([({}, 1000)] * 3 + [({"a": "current", "b": "current"}, 2000)] * 3, 1)}
+    assert brake.paused(brake.step({}, ["a", "b"], runs, 6)[0]) == ["a"]
+
+
+def test_the_rule_blind_to_the_cost_gives_way_to_the_cost():
+    pays, costs = {n: run(5000, 1) for n in (1, 2, 3)}, {n: run(asked=n == 3) for n in (1, 2, 3)}
+    blind = {"t": brake.EXPAND}
+    assert brake.paused(brake.step({}, ["t"], pays, 3, stopped=blind)[0]) == []
+    assert brake.step({}, ["t"], costs, 3, stopped=blind)[0]["t"]["reason"] == brake.EXPAND
+    assert brake.paused(brake.step({}, ["t"], {}, 3, stopped=blind)[0]) == ["t"]                 # nothing measured
+
+
+def test_malformed_entries_are_left_out():
+    bad = {1: {}, 2: {"tools": None}, 3: {"tools": {"t": {"calls": 1}}}, 4: "x", 5: {**run(), "expand": None},
+           6: {**run(), "usage": [[1, 2]]}, 7: {**run(), "cut": None}, 8: {**run(asked=1), "expand": {"by_tool": {"t": None}}}, 9: run()}
+    assert list(brake.usable(bad)) == [9]
+    good, _ = brake.step({}, ["t"], {n: run(asked=1) for n in (1, 2, 3)}, 3)
+    assert brake.known(good) == good
+    assert brake.known("x") == {} and brake.known({"t": None, "u": {"status": "paused"}, "v": {**good["t"], "retry_at": None}}) == {}
 
 
 # -- in automatic mode --------------------------------------------------------------------
@@ -137,6 +204,55 @@ def test_without_the_brake_nothing_changes(tmp_path):
     assert "brake" not in state(tmp_path) and "brake" not in json.loads((tmp_path / "report.json").read_text())
 
 
+@pytest.mark.parametrize("adaptive", [{"brake": False}, {"brake": False, "promote": True}])
+def test_turning_the_brake_off_trims_again_what_it_stopped(tmp_path, adaptive):
+    """Review of 1.9: the tool stayed in the list of those switched off for good, and `--no-brake` froze it."""
+    tt = AutoTrim(tmp_path, min_runs=3)
+    for k in range(1, 8):
+        one(tt, k, ["data[].method"])
+    assert state(tmp_path)["off"] == ["list"] and state(tmp_path)["brake"]["list"]["reason"] == brake.BALANCE
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(**adaptive))
+    assert state(tmp_path)["off"] == [] and "brake" not in state(tmp_path)
+    assert all(one(tt, k) for k in range(8, 16))                                          # from the first call, and on
+
+
+def test_a_savings_file_of_another_shape_does_not_stop_learning(tmp_path):
+    tt = AutoTrim(tmp_path, min_runs=3)
+    for k in range(1, 8):
+        one(tt, k, ["data[].method"])
+    saved, st = json.loads((tmp_path / "savings.json").read_text()), state(tmp_path)
+    for entry in ({"tools": {"list": {"calls": 1}}}, {"tools": None}, {"tools": {}, "expand": None}, None):
+        saved["runs"]["run-0002"] = entry
+        (tmp_path / "savings.json").write_text(json.dumps(saved))
+        (tmp_path / "state.json").write_text(json.dumps({**st, "brake": {"list": None}, "report_pending": True}))
+        assert AutoTrim(tmp_path, min_runs=3).learner.state["off"] == ["list"]
+
+
+def test_a_run_open_while_the_cut_is_corrected_does_not_judge_the_new_one(tmp_path):
+    from tracetrim.auto import Run
+    tt = AutoTrim(tmp_path, min_runs=3, adaptive=Adaptive(promote=True))
+    for k in range(1, 5):
+        one(tt, k, ["data[].method"] if k > 3 else ())
+    sessions = [Run() for _ in range(4)]
+    for j, r in enumerate(sessions):
+        with tt.learner.use_run(r):
+            about = split_notice(tt.output("list", {"k": 10 + j}, payload(10 + j)))[1]
+            tt.expand({"call_id": about["call_id"], "fields": ["data[].method"]})
+    for j, r in enumerate(sessions):
+        with tt.learner.use_run(r):
+            tt.done(f"Totals: {', '.join(str(1000 + (10 + j) * 10 + i) for i in range(12))} for in_{10 + j}0.")
+    runs = json.loads((tmp_path / "savings.json").read_text())["runs"]
+    assert [runs[f"run-000{n}"]["cut"] for n in (3, 5, 6, 7, 8)] == [{}] + [{"list": "current"}] + [{"list": "earlier"}] * 3
+    assert state(tmp_path)["off"] == [] and all(one(tt, 60 + i) for i in range(4))
+
+
+def test_without_the_counts_a_trial_still_ends(tmp_path):
+    tt = AutoTrim(tmp_path, min_runs=3, breakdown=False)
+    seen = [one(tt, k, ["data[].method"] if k < 10 else ()) is not None for k in range(1, 30)]
+    assert seen[3:7] == [True] * 4 and not seen[7]                                        # the switch-off rule
+    assert all(seen[18:]) and state(tmp_path)["brake"]["list"]["status"] == "on"
+
+
 # -- hidden values ------------------------------------------------------------------------
 
 def trimmer(**config):
@@ -150,6 +266,7 @@ def test_constant_values_are_written_only_when_every_record_has_them():
     rows = {"data": [{"a": None, "b": 0, "c": "x", "d": "same", "e": "two words", "f": 1}, {"a": None, "b": 0, "c": "y", "d": "same", "e": "two words"}]}
     hidden = [f"data[].{f}" for f in "abcdef"]
     assert constants(rows, hidden) == {"data[].a": "null", "data[].b": "0", "data[].d": '"same"'}       # e: a text; f: missing once
+    assert constants({"data": [{"t": ["vip", "vip"]}, {"t": []}]}, ["data[].t[]"]) == {}                # a list's elements
     assert constants({"data": [{"a": 'x", b'}]}, ["data[].a"]) == {} and constants({"n": None}, ["n"]) == {"n": "null"}
 
 
@@ -163,7 +280,18 @@ def test_the_line_gives_the_values_and_expand_takes_the_names_copied_with_them(f
     assert body == split_notice(off.observe("list", payload(1)).text)[0]
     text, fields = on.recover(obs.call_id, ["data[].footer=null", "data[0].vat=0"])
     assert fields == ("data[].footer", "data[].vat") and not text.startswith("Error")
-    assert bare("a=b", {"a=b"}) == "a=b" and bare("a=b", {"a"}) == "a"
+
+
+@pytest.mark.parametrize("values", [False, True])
+def test_a_name_with_an_equals_sign_is_still_a_name(values):
+    out = json.dumps({"data": [{"id": f"in_{i}", "total": i, "a=b": ["x"], "k=v": 5, "c=d": None, "note": "long words here " * 9} for i in range(9)]})
+    t = trimmer(hidden_values=values)
+    t.policy.projection.seen["list"] |= {"data[].a=b[]", "data[].c=d", "data[].k=v"}
+    t.policy.projection.keep["list"].add("data[].k=v")
+    obs = t.observe("list", out)
+    for name in ("data[].a=b", "data[].k=v", "data[].c=d", *(["data[].c=d=null"] if values else [])):
+        assert not t.recover(obs.call_id, [name])[0].startswith("Error"), name
+    assert t.recover(obs.call_id, ["data[].id=x"])[0].startswith("Error")
 
 
 def test_the_values_never_decide_whether_a_result_is_trimmed(monkeypatch):

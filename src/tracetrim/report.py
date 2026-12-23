@@ -514,7 +514,8 @@ L = {
     "auto_applied": ("trimming is on, with the automatic actions below",
                      "il filtro è attivo, con le azioni automatiche qui sotto"),
     "auto_learning": ("learning: complete runs", "in apprendimento: esecuzioni complete"),
-    "auto_off": ("not trimmed for now: trimming did not pay", "non filtrati per ora: il filtro non conveniva"),
+    "auto_off": ("switched off after too many expand requests", "spenti dopo troppe richieste di expand"),
+    "auto_paused": ("not trimmed for now: trimming did not pay", "non filtrati per ora: il filtro non conveniva"),
     "mixed_runs": ("warning: runs with calls from several HTTP sessions",
                    "avviso: esecuzioni con chiamate da più sessioni HTTP"),
     "mixed_occurrences": ("HTTP sessions counted across those runs (once per session per run)",
@@ -1619,7 +1620,7 @@ def _status(d: dict) -> str:
         rows.append((_t("status_promoted"), str(promoted)))
     rows.append((_t("updated"), html.escape(auto["updated"].replace("T", " ").replace("+00:00", " UTC"))))
     if auto["switched_off"]:
-        rows.append((_t("auto_off"), ", ".join(f"<code>{html.escape(x)}</code>" for x in auto["switched_off"])))
+        rows.append((_t("auto_paused" if d.get("brake") else "auto_off"), ", ".join(f"<code>{html.escape(x)}</code>" for x in auto["switched_off"])))
     # Shown only when it happened: where the boundary of a run may be wrong.
     rows += [(_t(key), str(auto[field])) for key, field in (("auto_refused", "refused_closings"),
                                                            ("auto_followed", "answered_runs_followed_by_calls"))

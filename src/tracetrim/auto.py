@@ -166,6 +166,8 @@ class Run:
     # What the brake reads (1.9, tracetrim.brake): the tokens the model received so far, and per request of `expand` the
     # calls made before it (equal: one group of requests, one turn), its tool, its reply, what had been received.
     received: int = 0
+    # Per tool trimmed in this run, the corrections its policy came after (Policy.corrections), the lowest.
+    cuts: dict[str, int] = field(default_factory=dict)
     expands: list[tuple[int, str, int, int]] = field(default_factory=list)
     # The billed tokens of each model response of the run, in order, as [input, cached, output] (1.7, `AutoTrim.usage`).
     usage: list[list[int]] = field(default_factory=list)
@@ -348,7 +350,8 @@ class Learner:
             except ValueError:
                 behind_option = False
         self.needs_relearn = bool(recovered or behind or self.state.get("report_pending")
-                                  or marked or behind_config or behind_option)
+                                  or marked or behind_config or behind_option
+                                  or not self.adaptive.brake and self._held())
         self._owed = int(self.needs_relearn)
         if self.needs_relearn and relearn_at_start:
             self.relearn()
@@ -444,9 +447,12 @@ class Learner:
             self.state["answered_runs_followed_by_calls"] += self._followed
             self._followed = 0
 
-    def measured(self, tool: str, sizes) -> None:
-        """The three counts of a call of the open run (contract.Sizes)."""
+    def measured(self, tool: str, sizes, cut: int | None = None) -> None:
+        """The three counts of a call of the open run (contract.Sizes). `cut`: when the policy trims the tool,
+        `Policy.corrections`."""
         with self.lock:
+            if cut is not None:
+                self.run.cuts[tool] = min(cut, self.run.cuts.get(tool, cut))
             t = self.run.sizes.setdefault(tool, [0, 0, 0, 0])
             for i, v in enumerate((1, sizes.raw, sizes.whole, sizes.sent)):
                 t[i] += v
@@ -479,8 +485,11 @@ class Learner:
         (REVISIONE-14b-quater: they went to the next run)."""
         # A save for a run already closed (a late `expand`) leaves the usage where it is: the responses gathered since
         # the closing belong to the open run (1.7).
-        current = (run, self.run.sizes, self.run.expand_sizes, self.run.usage if with_usage else [], self.run.expands)
-        self.run.sizes, self.run.expand_sizes, self.run.expands = {}, [0, 0], []
+        current = (run, self.run.sizes, self.run.expand_sizes, self.run.usage if with_usage else [], self.run.expands,
+                   # Since the run's results were filtered, the cut of a tool may have been corrected (another session's
+                   # closing): the run says nothing about the new one.
+                   {t: brake.CURRENT if n >= self._restarted_at.get(t, 0) else brake.EARLIER for t, n in self.run.cuts.items()})
+        self.run.sizes, self.run.expand_sizes, self.run.expands, self.run.cuts = {}, [0, 0], [], {}
         self.run.received = 0
         if with_usage:
             self.run.usage = []
@@ -519,7 +528,8 @@ class Learner:
         self._generation += 1
 
     def _add_sizes(self, data: dict, run: str, sizes: dict, expand: list[int], usage: list[list[int]] = (),
-                   expands: list[tuple[int, str, int, int]] = ()) -> None:
+                   expands: list[tuple[int, str, int, int]] = (), cuts: dict | None = None) -> None:
+        new = run not in data["runs"]
         entry = data["runs"].setdefault(run, {"tools": {}, "expand": {"calls": 0, "tokens": 0}})
         if usage:
             # 1.7: the billed tokens of each response, in order. A key added to savings@1 (STABILITY.md): earlier
@@ -531,7 +541,11 @@ class Learner:
                 t[k] += v
         entry["expand"]["calls"] += expand[0]
         entry["expand"]["tokens"] += expand[1]
-        # 1.9, for the brake: the same per tool, and what the model reads again for each group of requests, counted
+        # 1.9, for the brake: the tools trimmed in this run (none: `{}`, which an earlier version does not say, so that a
+        # late `expand` does not say it for that version's run).
+        if new or cuts:
+            entry.setdefault("cut", {}).update(cuts or {})
+        # And the requests per tool, with what the model reads again for each group of requests, counted
         # once per group (as received before it) and shared among its tools. A key added, as `usage` was.
         groups: dict[int, list] = {}
         for at, tool, size, context in expands:
@@ -640,7 +654,7 @@ class Learner:
         with self.lock, store.write_lock(self.dir):
             self.finish_pending()
             previous, unsaved, followed = copy.deepcopy(self.state), self._unsaved, self._followed
-            sizes_before = (self.run.sizes, self.run.expand_sizes, self.run.expands)
+            sizes_before = (self.run.sizes, self.run.expand_sizes, self.run.expands, self.run.cuts)
             try:
                 with store.collect_close() as files:
                     if counted is not None:
@@ -655,7 +669,7 @@ class Learner:
                                  {p.relative_to(self.dir).as_posix(): text for p, text in files.items()})
             except BaseException:
                 self.state, self._unsaved, self._followed = previous, unsaved, followed
-                self.run.sizes, self.run.expand_sizes, self.run.expands = sizes_before
+                self.run.sizes, self.run.expand_sizes, self.run.expands, self.run.cuts = sizes_before
                 raise
             self.pending_close = True
             try:
@@ -1062,9 +1076,18 @@ class Learner:
         for tool in restarted:
             for counter in ("trimmed", "expanded", "expand_runs"):
                 state[counter].pop(tool, None)
+        braked, trials = brake.known(state.get("brake")), []
+        if not self.adaptive.brake:
+            # Turned off after it was on: what it stopped is trimmed again; what the switch-off rule stopped stays off.
+            # Its counts start again, as for a trial: they led to the stop.
+            trials = sorted(self._held() & set(state["off"]))
+            state["off"] = [t for t in state["off"] if t not in trials]
+            braked = {}
+            for tool in trials:
+                for counter in ("trimmed", "expanded", "expand_runs"):
+                    state[counter].pop(tool, None)
         already = set(state["off"])
         self._switch_off_overexpanded(state)
-        braked, trials = state.get("brake") or {}, []
         if self.adaptive.brake and ready:
             braked, trials = self._brake(state, already, restarted, config, inputs["savings"])
         for tool in trials:
@@ -1224,6 +1247,8 @@ class Learner:
                     self.state["off"] = list(decided["off"])      # a trial takes a tool out (1.9)
                     if decided["brake"]:
                         self.state["brake"] = decided["brake"]
+                    else:
+                        self.state.pop("brake", None)
                     if decided["ready"]:
                         self.state["config_from_runs"] = decided["complete_runs"]
                     if self.state["runs"] == runs_at_start:
@@ -1329,26 +1354,34 @@ class Learner:
     def _brake(self, state: dict, already: set, restarted: list[str], config: dict, savings: dict | None) -> tuple[dict, list]:
         """1.9: the brake's step after this run (tracetrim.brake): `state["off"]` becomes the tools it holds, and those it
         tries again leave it. A tool switched off by an earlier version, for good, gets a first trial like the others."""
-        now = state["runs"]
-        braked = {t: dict(s) for t, s in (state.get("brake") or {}).items()}
+        now, needed = state["runs"], runs_needed(self.adaptive)
+        braked = brake.known(state.get("brake"))
         for tool in already:
             if braked.get(tool, {}).get("status") != "paused":
-                braked[tool] = {"status": "paused", "since": 0, "pause": brake.FIRST_PAUSE, "stops": 1, "reason": brake.EXPAND,
-                                "at": now, "retry_at": now + brake.FIRST_PAUSE, "last": None}
+                braked[tool] = {"status": "paused", "since": 0, "billed_since": 0, "pause": brake.FIRST_PAUSE, "stops": 1,
+                                "reason": brake.EXPAND, "at": now, "retry_at": now + brake.FIRST_PAUSE, "last": None}
         for tool in restarted:                   # its cut was just corrected: judged on what comes after
-            if braked.get(tool, {}).get("status", "paused") != "paused":
-                braked[tool]["since"] = now
-            elif tool not in braked:
-                braked[tool] = {"status": "on", "since": now, "pause": brake.FIRST_PAUSE, "stops": 0}
-        runs = {int(name[4:]): r for name, r in ((savings or {}).get("runs") or {}).items() if name[4:].isdigit()}
+            s = braked.setdefault(tool, {"status": "on", "since": 0, "billed_since": 0, "pause": 0, "stops": 0})
+            if s["status"] != "paused":
+                s.update(since=now, billed_since=now)
+        runs = (savings or {}).get("runs")
+        runs = brake.usable({int(m[1]): r for name, r in (runs.items() if isinstance(runs, dict) else ())
+                             if (m := re.fullmatch(r"run-(\d+)", name))})
         tools = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"} | set(state["off"])
+        # The switch-off rule cannot tell yet: too few results since its counts started again, or requests on enough of
+        # them but from too few runs.
+        waiting = {t for t in tools if (n := state["trimmed"].get(t, 0)) < EXPAND_MIN_CALLS
+                   or over_expanded(n, state["expanded"].get(t, 0), needed, needed)}
         prices = self.prices or {}
         cached = prices["cached"] / prices["input"] if prices.get("input") else brake.CACHED
-        braked, trials = brake.step(braked, tools, runs, now, unit=self._unit(), cached=cached,
-                                    expand_runs=runs_needed(self.adaptive),
-                                    stopped={t: brake.EXPAND for t in state["off"] if t not in already})
-        state["off"] = sorted({*state["off"], *brake.paused(braked)} - set(trials))
+        braked, trials = brake.step(braked, tools, runs, now, unit=self._unit(), cached=cached, expand_runs=needed,
+                                    waiting=waiting, stopped={t: brake.EXPAND for t in state["off"] if t not in already})
+        state["off"] = brake.paused(braked)
         return braked, trials
+
+    def _held(self) -> set[str]:
+        """The tools only the brake stopped: with the brake off (`--no-brake`) they are trimmed again."""
+        return {t for t, s in brake.known(self.state.get("brake")).items() if s["status"] == "paused" and s["reason"] != brake.EXPAND}
 
     def initial_policy(self) -> Policy | None:
         """The config learned in a previous session, if any."""

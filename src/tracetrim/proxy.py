@@ -553,7 +553,7 @@ def _server(o: Options):
         log(f"  {complete} complete runs · report updated · "
             + (f"trimming {len(engine.policy.tools)} tools" if engine.trimming
                else f"learning: {max(0, o.min_runs - complete)} more complete runs before trimming")
-            + (f" · not trimmed for now (it did not pay): {', '.join(off)}" if off else ""))
+            + (f" · {'not trimmed for now (it did not pay)' if o.brake else 'switched off'}: {', '.join(off)}" if off else ""))
 
     background = None
     if o.background_relearn:
