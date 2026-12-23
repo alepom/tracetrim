@@ -1,0 +1,26 @@
+{
+ "helium": {
+  "runs": 20,
+  "trimmed_results": 339,
+  "results_with_values": 337,
+  "names_asked_back": 520,
+  "empty_or_zero": 300,
+  "on_the_line": 368,
+  "unmatched_requests": 5,
+  "share_empty_or_zero": 0.577,
+  "share_on_the_line": 0.708,
+  "tokens_added_per_trimmed_result": 10.4
+ },
+ "hydrogen": {
+  "runs": 20,
+  "trimmed_results": 313,
+  "results_with_values": 312,
+  "names_asked_back": 248,
+  "empty_or_zero": 137,
+  "on_the_line": 167,
+  "unmatched_requests": 0,
+  "share_empty_or_zero": 0.552,
+  "share_on_the_line": 0.673,
+  "tokens_added_per_trimmed_result": 11.0
+ }
+}

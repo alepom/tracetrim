@@ -218,5 +218,7 @@ def test_an_expand_after_a_closing_counts_for_the_run_it_is_about(tmp_path):
     engine.observe(call(4), ToolResult(indented(4)))
     engine.close(answer(4))
     runs = json.loads((tmp_path / "savings.json").read_text())["runs"]
-    assert runs["run-0004"]["expand"] == {"calls": 1, "tokens": count(reply)}
+    late = runs["run-0004"]["expand"]
+    assert (late["calls"], late["tokens"]) == (1, count(reply))
+    assert late["by_tool"] == {"list_invoices": {"calls": 1, "tokens": count(reply), "context": 0}}     # 1.9, for the brake
     assert runs["run-0005"]["expand"] == {"calls": 0, "tokens": 0}

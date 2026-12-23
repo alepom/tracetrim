@@ -10,7 +10,7 @@
                     [--config report.config.json | --auto workdir/] [--record traces/session.jsonl]
                     [--skill-strategy] [--no-skill]
                     [--promote [--promote-runs 2]] [--sample-rate 0.1 [--sample-max-share 0.2] [--sample-seed 0]]
-                    [--switch-off-runs 2]
+                    [--switch-off-runs 2] [--no-brake]
   tracetrim promotions WORKDIR [--revert [TOOL [FIELD]] | --restore TOOL FIELD]
   tracetrim skill   [--strategy] [--no-done] [--write DIR]   (the instructions the proxy publishes as a skill)
   tracetrim init    --host claude-desktop|claude-code|cursor|vscode [--file PATH] [--write]   (dry run without --write)
@@ -231,7 +231,7 @@ def cmd_proxy(a):
     adaptive = {"--promote": a.promote, "--promote-runs": a.promote_runs != defaults.promote_requested_runs,
                 "--sample-rate": bool(a.sample_rate), "--sample-max-share": a.sample_max_share != defaults.sample_max_share,
                 "--sample-seed": a.sample_seed != defaults.sample_seed,
-                "--switch-off-runs": a.switch_off_runs != defaults.switch_off_runs}
+                "--switch-off-runs": a.switch_off_runs != defaults.switch_off_runs, "--no-brake": a.no_brake}
     given = [name for name, on in adaptive.items() if on]
     if given and not a.auto:
         raise SystemExit(f"{', '.join(given)}: adaptive learning works in automatic mode only; add --auto WORKDIR")
@@ -256,6 +256,8 @@ def cmd_proxy(a):
     if a.keep_foreign_text and not a.auto:
         raise SystemExit("--keep-foreign-text decides what learning keeps: it needs --auto WORKDIR (with --config, the "
                          "config's \"keep_foreign_text\" decides)")
+    if a.hidden_values and not (a.auto or a.config):
+        raise SystemExit("--hidden-values shows what trimming hides: it needs --auto WORKDIR or --config")
     if a.text_preview and not (a.auto or a.config):
         raise SystemExit("--text-preview shows what trimming hides: it needs --auto WORKDIR or --config")
     if adaptive["--promote-runs"] and not a.promote:
@@ -273,14 +275,14 @@ def cmd_proxy(a):
                 skill=not a.no_skill, skill_strategy=a.skill_strategy,
                 compact=False if a.no_compact else None,
                 keep_positions=False if a.no_keep_positions else None,
-                text_preview=a.text_preview,
+                text_preview=a.text_preview, hidden_values=a.hidden_values or None,
                 keep_fields={t: [f for tt, f in a.keep_field if tt == t] for t, _ in a.keep_field} or None,
                 keep_foreign_text=a.keep_foreign_text, keep_server_text=not a.no_keep_server_text,
                 structured=a.structured,
                 breakdown=not a.no_breakdown, log_client=a.log_client, isolate_sessions=a.isolate_sessions,
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
                 promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
-                switch_off_runs=a.switch_off_runs, protect_ids=a.protect_ids, learning=a.learning,
+                switch_off_runs=a.switch_off_runs, brake=not a.no_brake, protect_ids=a.protect_ids, learning=a.learning,
                 sample_max_share=a.sample_max_share, sample_seed=a.sample_seed,
                 servers=load_servers(a.servers) if a.servers else {})
     if a.http:
@@ -630,6 +632,10 @@ def main(argv=None):
                         "(descriptions, memos, notes), so that one that holds the answer does not look empty; "
                         "40 by default since 1.5, 0 turns them off (the line of 1.4); with --config, as the config's "
                         "\"text_preview\" says, 40 when it says nothing")
+    s.add_argument("--hidden-values", action="store_true",
+                   help="write on the [trimmed] line the value of a hidden field when it is the same in every record of "
+                        "the result (data[].footer=null), so that the agent does not ask back what is empty (since 1.9, "
+                        "off by default)")
     s.add_argument("--keep-field", nargs=2, action="append", default=[], metavar=("TOOL", "FIELD"),
                    help="never hide FIELD of TOOL, whatever learning finds (repeatable). TOOL as the report names it "
                         "(with several servers, server__tool); FIELD as expand takes it, the full path (data[].memo), "
@@ -673,6 +679,10 @@ def main(argv=None):
     s.add_argument("--switch-off-runs", type=int, default=SWITCH_OFF_RUNS, metavar="N",
                    help="--auto: stop trimming a tool only when its results were expanded in at least N distinct "
                         f"runs (default {SWITCH_OFF_RUNS}; 1 restores the behaviour up to 0.3.5)")
+    s.add_argument("--no-brake", action="store_true",
+                   help="--auto: go on trimming a tool even when what the agent asks back with expand costs more than "
+                        "trimming saves (since 1.9 it stops, and tries again later); a tool switched off by "
+                        "--switch-off-runs then stays off, as up to 1.8")
     s.add_argument("--learning", choices=("1.1", "1.0"), default="1.1",
                    help="the learning rules: 1.1 (the default) or 1.0, the rules of tracetrim 1.0 (negative numbers never found, a long text cancelled by one piece written before the call, the report measured without compact JSON)")
     s.set_defaults(func=cmd_proxy)

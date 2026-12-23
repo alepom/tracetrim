@@ -109,6 +109,10 @@ class Policy:
         # config written before 1.5; `"text_preview": 0` restores the line of 1.4.
         preview = config.get("text_preview")
         self.text_preview = TEXT_PREVIEW if preview is None else check_preview(preview)
+        # 1.9: the line also gives the value of a hidden field that is the same in every record (`data[].footer=null`),
+        # so that nobody asks it back. Off when the key is missing (STABILITY.md: what the model receives by default
+        # changes only after a measure).
+        self.hidden_values = config.get("hidden_values") is True
         notice = config.get("notice")
         self.notice = "line" if notice is None else check_notice(notice)
         # Optional, after the projection: "toon" (lossless re-encoding) or

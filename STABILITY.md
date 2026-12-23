@@ -14,7 +14,8 @@ tracetrim sits between an agent and its tools, so its most important interface i
   `answer`), with their names and required arguments. The reply to `tracetrim_done` is `Recorded.`
 - The line after a trimmed result: it starts with `[trimmed] call_id=` and lists what was removed after
   ` hidden: `. Since 1.5 the list is followed, on the same line, by ` · text, first characters: ` and the text
-  previews (on by default; `text_preview=0` turns them off).
+  previews (on by default; `text_preview=0` turns them off). With `hidden_values` (since 1.9, off by default) a name in
+  the list may be followed by `=` and its value, as JSON.
 - The skill's address, `skill://tracetrim/SKILL.md`. Its text may be improved within 1.x; every change
   to the text gets a new skill version (`tracetrim.skill.VERSION`), so a host never sees two texts under
   one version.
@@ -29,6 +30,9 @@ New functions that change what the model receives arrive **off by default**. One
 a preregistered measurement shows that it improves the answers without raising the cost; it is then listed under
 *Changed behaviour*, with the option that turns it off. Text previews (1.5, protocol v3e) are the first case: they
 were measured off by default and ship on, with `text_preview=0`.
+
+Stopping is not a new function in this sense: the brake (1.9) only gives the model whole results, what it would receive
+without tracetrim, and then trims again as before. It is on by default, and `--no-brake` turns it off.
 
 ## Command line
 
@@ -98,9 +102,9 @@ and later, and goes on learning from them.
 | `report.config.json` (also any config passed with `--config`) | `tracetrim/config@1` |
 | `report.projection.json` | `tracetrim/projection@1` |
 | `report.json` | `tracetrim/report@1` |
-| `state.json` | `tracetrim/state@1` (since 0.7; earlier files have no `format` and load the same) |
+| `state.json` | `tracetrim/state@1` (since 0.7; earlier files have no `format` and load the same; since 1.9 it may hold `"brake"`) |
 | `evidence.json` | `tracetrim/evidence@1` |
-| `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn) |
+| `savings.json` | `tracetrim/savings@1` (since 1.7 a run may hold `"usage"`, the billed tokens of each turn; since 1.9 `"expand"` may hold `"by_tool"`) |
 | `tools.json` | `tracetrim/tools@1` |
 | backup note written by `init` | `tracetrim/init-backup@1` |
 | `traces/run-*.jsonl` | one JSON object per line: `{"kind": "call", "tool", "arguments", "output"}`, optionally with `"turn"` and, since 1.8.2, `"beside"` (data the server sent beside the output) and, since 1.9, `"aside"` (what keeps the proxy from reading or trimming them: `"image"`, `"interface"`, `"resource"`), then `{"kind": "message", "text"}` |

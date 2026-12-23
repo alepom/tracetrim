@@ -255,6 +255,12 @@ how much they weigh in the cost of a run: in the paper, on the same tasks, an es
 that share for your agent, before trimming and on trimmed runs, with the conditions under which it holds:
 [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md).
 
+**When trimming does not pay** (since 1.9). Some models ask hidden fields back so often that the extra turns cost more
+than the cut saves. Automatic mode checks it after every run: it stops trimming a tool while that is so, and tries again
+later, at longer and longer intervals, to see whether it still holds. The report says which tools are stopped and why;
+`--no-brake` turns it off:
+[docs/adaptive.md](https://github.com/alepom/tracetrim/blob/master/docs/adaptive.md#the-brake).
+
 **Agents that answer in another language** (since 1.8). Learning sees a field as used when the agent writes its
 value again. An agent that translates a text writes it in other words: the reason of a declined payment comes in
 English, the agent answers in Italian, and the field looks unused. On the study's runs with complete outputs, a
@@ -456,6 +462,7 @@ where this works, where it fails, and what it does to the quality of the answers
 | The same stress test with an agent of another model family (`gemini-3.8-flash`) | nothing lost: 100% of the hidden facts in every arm, with `expand` called in every run; the price is more turns (1.67 times the cost of complete outputs per run) |
 | Text previews, the first words of hidden free text on the `[trimmed]` line (the default from 1.5) | hidden facts reported: 91.3% → 99.5% (+0.083, 95% interval +0.046 to +0.123), better in 9 of 12 tasks and worse in none, at no extra cost |
 | Study 5: `gemini-3.8-flash` on the ordinary tasks, where almost nothing removed is needed ([docs/measures-v5.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v5.md)) | no gate lost, but no saving: 1.11 times the cost of complete outputs (95% interval 1.02 to 1.20), where `gpt-5.6-terra` cost 0.85 times; most of that model's cost is output, which trimming does not touch: tool results, the only part it touches, are about 20% of the cost with that model and 40% with GPT |
+| Two more models on the same tasks, outside the paper: `gemini-4-hydrogen` and `gemini-helium` ([docs/measures-v7a.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v7a.md)) | no gate lost, and no saving: 1.09 and 1.10 times the cost of complete outputs (95% intervals 1.04 to 1.14 and 1.04 to 1.15), because these agents ask hidden fields back in every run. Since 1.9 automatic mode notices, stops trimming and tries again later |
 | Study 6, offline: a wrapper written by hand for the task ([docs/measures-v6a.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v6a.md)) | on two tasks, a developer who read a few outputs and the agent's answers wrote a wrapper that removed 62% and 16% of the minified tokens, against 40% and 4% for learning from the same runs, and lost no more of what the tasks needed; one written from documentation alone dropped the field that held the page address. What learning adds, not measured there, is no developer and no upkeep |
 | Study 6, offline: fields the agent translates ([docs/measures-v6b.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v6b.md)) | a free-text field in another language than the answer was removed in 52 of 172 runs, at 0.13–3.92% of the tokens removed there; since 1.8 the report names them, and `keep_foreign_text` keeps them |
 
@@ -477,7 +484,7 @@ trimming anything that matters. Measures made outside the paper, on the function
 - [docs/skill.md](https://github.com/alepom/tracetrim/blob/master/docs/skill.md): the instructions
   tracetrim gives the model, and how to check whether a host loads them.
 - [docs/adaptive.md](https://github.com/alepom/tracetrim/blob/master/docs/adaptive.md): how automatic
-  mode corrects itself (`expand` evidence, promotion, sampling, switch-off).
+  mode corrects itself (`expand` evidence, promotion, sampling, the brake).
 - [docs/definitions.md](https://github.com/alepom/tracetrim/blob/master/docs/definitions.md): what tool
   definitions weigh, and why tracetrim hides no tool.
 - [docs/check.md](https://github.com/alepom/tracetrim/blob/master/docs/check.md): `tracetrim check`, a hand-written
@@ -486,6 +493,8 @@ trimming anything that matters. Measures made outside the paper, on the function
   results of real MCP servers are made of, and what tracetrim reads of them.
 - [docs/costs.md](https://github.com/alepom/tracetrim/blob/master/docs/costs.md): how much trimming can save at
   most with your agent, from the tokens the model billed (since 1.7).
+- [docs/measures-v7a.md](https://github.com/alepom/tracetrim/blob/master/docs/measures-v7a.md): two more models, and
+  why trimming cost more with them.
 - [docs/languages.md](https://github.com/alepom/tracetrim/blob/master/docs/languages.md): fields removed while
   written in another language than the answers, and `keep_foreign_text` (since 1.8).
 - [STABILITY.md](https://github.com/alepom/tracetrim/blob/master/STABILITY.md): what is promised not to

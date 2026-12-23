@@ -323,7 +323,8 @@ def test_a_switched_off_tool_is_exposed_whole_and_counted_nowhere(tmp_path):
 
 
 def test_a_request_that_gives_back_nothing_removed_does_not_count_against_the_tool(tmp_path):
-    tt = learned(tmp_path)
+    # (Its cost counts for the brake of 1.9, which looks at what trimming saves: off here.)
+    tt = learned(tmp_path, brake=False)
     for k in range(4, 9):
         sent = tt.output(TOOL, args(k), orders.output(**args(k)))
         cid = sent.rsplit("call_id=", 1)[1].split()[0]

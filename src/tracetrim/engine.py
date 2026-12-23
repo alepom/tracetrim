@@ -112,6 +112,13 @@ TEXT_LONG = 500
 # protocol v3e they used at most 0.55 of it (median 0.30: experiments/v3e/replay.py), so the bound leaves the tested
 # previews as they were.
 TEXT_SHARE = 0.75
+# Hidden values (1.9, off by default: `Policy.hidden_values`). A hidden field that holds the same short value in every record
+# of a result is written with it, `data[].footer=null`: there is nothing to ask back. In protocol v7a more than half of
+# the fields the two agents asked back were empty or zero. Only a plain word, number, true, false, null or "", so that
+# a value can neither break the line nor be a text. The empty ones first, as many as fit in TEXT_SHARE of what the cut
+# saves.
+_PLAIN = re.compile(r"[\w.:/+-]{0,24}")
+_EMPTY = ("null", '""', "0", "false")
 # Every pattern below runs in linear time on any input (no class that can scan past the next opening bracket), and
 # HTML is recognised only by a closing tag, a comment, a doctype or a void tag: «importo<soglia e data>scadenza» is text.
 _HTML_SIGN = re.compile(r"</[A-Za-z]|<!--|<!doctype|<br\b|<[A-Za-z][^<>]*/>", re.I)
@@ -154,6 +161,14 @@ def requested_fields(value) -> list[str]:
 def generic(path: str) -> str:
     """`data[0].x` -> `data[].x`: the path of a field, whatever the element."""
     return _INDEX.sub("[]", path)
+
+
+def bare(wanted: str, hidden) -> str:
+    """A name copied from the line with its value (`data[].footer=null`) without it, unless a hidden field has that name."""
+    name, sep, _ = wanted.partition("=")
+    if not sep or not name or any(h == generic(wanted) or h.startswith(generic(wanted) + ".") for h in hidden):
+        return wanted
+    return name
 
 
 def _matches(wanted: str) -> re.Pattern:
@@ -271,6 +286,32 @@ def readable(text: str) -> str:
     text = _MD_LINK.sub(r"\1", _MD_IMAGE.sub(" ", text))
     text = _MD_CODE.sub("", _MD_EM.sub(r"\1", _MD_STRONG.sub(r"\1", _MD_LINE.sub("", text))))
     return _BEFORE_MARK.sub(r"\1", _SPACE.sub(" ", text)).strip()
+
+
+def constants(payload, hidden) -> dict[str, str]:
+    """The hidden fields that hold one plain value in every record of a result, written as JSON (see _PLAIN). A field
+    that a record lacks is not among them: missing is not null."""
+    wanted, values, seen, records = set(hidden), {}, {}, {}
+
+    def walk(node, at):
+        if isinstance(node, dict):
+            records[at] = records.get(at, 0) + 1
+            for k, v in node.items():
+                walk(v, f"{at}.{k}" if at else k)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, at + "[]")
+        elif at in wanted:
+            seen[at] = seen.get(at, 0) + 1
+            values.setdefault(at, set()).add(json.dumps(node, ensure_ascii=False))
+    walk(payload, "")
+    out = {}
+    for path, found in values.items():
+        if len(found) == 1 and seen[path] == records.get(path.rpartition(".")[0]):
+            text = next(iter(found))
+            if _PLAIN.fullmatch(text.strip('"')):
+                out[path] = text
+    return out
 
 
 def previews(payload, hidden: list[str], chars: int, budget: int | None = None, count=len) -> str:
@@ -438,9 +479,12 @@ class Trimmer:
             groups[g] = groups.get(g, 0) + 1
         ordered = sorted(groups.items(), key=lambda x: (-x[1], x[0]))
         items = [safe(g) if n == 1 and g in hidden else f"{safe(g)} ({n} field{'' if n == 1 else 's'})" for g, n in ordered]
-        groups_shown = items[:MAX_GROUPS]
-        if len(items) > MAX_GROUPS:              # the line as until 1.5: the count follows the last group, no comma
-            groups_shown = items[:MAX_GROUPS - 1] + [f"{items[MAX_GROUPS - 1]} (+{len(items) - MAX_GROUPS} more groups)"]
+
+        def shown(items: list[str]) -> list[str]:
+            if len(items) > MAX_GROUPS:          # the line as until 1.5: the count follows the last group, no comma
+                return items[:MAX_GROUPS - 1] + [f"{items[MAX_GROUPS - 1]} (+{len(items) - MAX_GROUPS} more groups)"]
+            return items
+        groups_shown = shown(items)
         form = getattr(self.policy, "notice", "line")
         compact = bool(getattr(self.policy, "compact", False))
         # The simple way for small outputs: the line that says what was removed
@@ -458,10 +502,21 @@ class Trimmer:
             return Observation(whole, FULL_CHEAPER, hidden=tuple(hidden))
         if not annotate:
             return Observation(trimmed, FILTERED, hidden=tuple(hidden))
-        # The previews come after the choice, within a share of what the cut saves: the result goes on whole exactly
-        # when it did without them (1.4), and keeps at least a quarter of its saving.
-        preview = previews(payload, hidden, getattr(self.policy, "text_preview", 0),
-                           budget=int((whole_size - candidate_size) * TEXT_SHARE), count=count)
+        # The values and the previews come after the choice, within a share of what the cut saves: the result goes on
+        # whole exactly when it did without them (1.4), and keeps at least a quarter of its saving.
+        budget = int((whole_size - candidate_size) * TEXT_SHARE)
+        if getattr(self.policy, "hidden_values", False) and (same := constants(payload, hidden)):
+            fit = sorted((g for g, n in ordered[:MAX_GROUPS] if n == 1 and g in same),
+                         key=lambda g: (same[g] not in _EMPTY, g))
+            names = count(", ".join(groups_shown))
+            while fit:
+                with_values = shown([f"{item}={same[g]}" if g in fit else item for item, (g, _) in zip(items, ordered)])
+                cost = count(", ".join(with_values)) - names
+                if cost <= budget:
+                    groups_shown, budget = with_values, budget - max(0, cost)
+                    break
+                fit.pop()
+        preview = previews(payload, hidden, getattr(self.policy, "text_preview", 0), budget=budget, count=count)
         # Random ids: over HTTP several clients share one proxy, and a sequential
         # id would let one of them expand another's results.
         cid = "c" + secrets.token_hex(4)
@@ -497,6 +552,7 @@ class Trimmer:
         if payload is None:
             return self._unknown(call_id), ()
         hidden = self.hidden.get(call_id, set())
+        wanted = [bare(w, hidden) for w in wanted]
         requested = sorted(hidden) if "*" in wanted else wanted
         fields: set[str] = set()
         got = _pick(payload, [_matches(w) for w in requested], fields,
@@ -546,8 +602,10 @@ class Engine:
     def __init__(self, learner=None, policy: Policy | None = None, structural: str | None = None,
                  shared: bool = False, compact: bool | None = None, breakdown: bool = True,
                  keep_positions: bool | None = None, text_preview: int | None = None,
-                 keep_fields: dict[str, list[str]] | None = None, notice: str | None = None):
+                 keep_fields: dict[str, list[str]] | None = None, notice: str | None = None,
+                 hidden_values: bool | None = None):
         self.learner = learner
+        self.hidden_values = hidden_values
         self.notice = None if notice is None else check_notice(notice)
         self.keep_positions = keep_positions
         self.text_preview = None if text_preview is None else check_preview(text_preview)
@@ -575,6 +633,8 @@ class Engine:
             policy.keep_positions = self.keep_positions
         if policy is not None and self.text_preview is not None:
             policy.text_preview = self.text_preview
+        if policy is not None and self.hidden_values is not None:
+            policy.hidden_values = self.hidden_values
         if policy is not None and self.notice is not None:
             policy.notice = self.notice
         if policy is not None and self.learner is not None:
@@ -670,7 +730,7 @@ class Engine:
         text, returned = self.trimmer.recover(call_id, fields)
         if tool is not None and self.learner is not None:
             hidden = self.trimmer.hidden.get(call_id, set())
-            fields = [generic(w) for w in fields]          # an index names an element, not another field
+            fields = [generic(bare(w, hidden)) for w in fields]          # an index names an element, not another field
             named = [w for w in fields if not is_broad(w, hidden)]
             recovered = sorted(set(returned) & hidden)
             self.learner.expand(
@@ -689,7 +749,7 @@ class Engine:
         if self.breakdown and self.learner is not None:
             # Apart from the three counts of a call: what `expand` gives back is added
             # to what the model reads, and is never part of a result's saving.
-            self.learner.expand_measured(self.trimmer.count(text))
+            self.learner.expand_measured(self.trimmer.count(text), tool)
         return text
 
     # -- one run -----------------------------------------------------------

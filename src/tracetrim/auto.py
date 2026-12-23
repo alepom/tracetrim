@@ -55,7 +55,7 @@ from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import costs, definitions, evidence, grounding, languages, results, store, turns
+from . import brake, costs, definitions, evidence, grounding, languages, results, store, turns
 from .contract import FULL, FULL_CHEAPER, KINDS, Observation, ToolCall, ToolResult
 from .engine import EXPAND, Engine, expand_tool, for_notice, requested_fields  # noqa: F401  (EXPAND: imported from here before 1.4)
 from .evidence import Adaptive
@@ -163,6 +163,10 @@ class Run:
     sessions: set[str] = field(default_factory=set)
     sizes: dict[str, list[int]] = field(default_factory=dict)
     expand_sizes: list[int] = field(default_factory=lambda: [0, 0])
+    # What the brake reads (1.9, tracetrim.brake): the tokens the model received so far, and per request of `expand` the
+    # calls made before it (equal: one group of requests, one turn), its tool, its reply, what had been received.
+    received: int = 0
+    expands: list[tuple[int, str, int, int]] = field(default_factory=list)
     # The billed tokens of each model response of the run, in order, as [input, cached, output] (1.7, `AutoTrim.usage`).
     usage: list[list[int]] = field(default_factory=list)
     last_number: int = 0
@@ -315,7 +319,7 @@ class Learner:
         self._corrections = 0
         self._restarted_at: dict[str, int] = {}
         # Counts a failed write of savings.json could not save, with the run they belong to: saved with the next ones.
-        self._unsaved: list[tuple[str, dict, list[int], list[list[int]]]] = []
+        self._unsaved: list[tuple] = []
         self.prices: dict | None = costs.check_prices(prices)   # 1.7: the prices of AutoTrim(prices=...), for the report
         self._origins: dict[str, dict] = {}          # tool -> {"server", "tool"}, when the integration knows
         self.idle_seconds = idle_seconds
@@ -446,13 +450,14 @@ class Learner:
             t = self.run.sizes.setdefault(tool, [0, 0, 0, 0])
             for i, v in enumerate((1, sizes.raw, sizes.whole, sizes.sent)):
                 t[i] += v
+            self.run.received += sizes.sent
 
     def used(self, usage: "costs.Usage") -> None:
         """The billed tokens of one model response of the open run (1.7): kept in order, saved with its counts."""
         with self.lock:
             self.run.usage.append(usage.as_list())
 
-    def expand_measured(self, size: int) -> None:
+    def expand_measured(self, size: int, tool: str | None = None) -> None:
         """What a reply of `expand` weighs: kept apart from the results' counts.
         A reply that arrives after a closing, before the next call, is about the
         run just closed: its tokens are added to that run at once. (Its evidence
@@ -461,6 +466,9 @@ class Learner:
         with self.lock:
             self.run.expand_sizes[0] += 1
             self.run.expand_sizes[1] += size
+            if tool is not None:
+                self.run.expands.append((len(self.events), tool, size, self.run.received))
+            self.run.received += size
             if not self.events and self.run.last_number:
                 self.finish_pending()            # an interrupted publication first: its replay would undo this write
                 self._save_sizes(f"run-{self.run.last_number:04d}", with_usage=False)
@@ -471,8 +479,9 @@ class Learner:
         (REVISIONE-14b-quater: they went to the next run)."""
         # A save for a run already closed (a late `expand`) leaves the usage where it is: the responses gathered since
         # the closing belong to the open run (1.7).
-        current = (run, self.run.sizes, self.run.expand_sizes, self.run.usage if with_usage else [])
-        self.run.sizes, self.run.expand_sizes = {}, [0, 0]
+        current = (run, self.run.sizes, self.run.expand_sizes, self.run.usage if with_usage else [], self.run.expands)
+        self.run.sizes, self.run.expand_sizes, self.run.expands = {}, [0, 0], []
+        self.run.received = 0
         if with_usage:
             self.run.usage = []
         pending = [*self._unsaved] + ([current] if current[1] or current[2][0] or current[3] else [])
@@ -496,12 +505,12 @@ class Learner:
                         and all(isinstance(v, dict) for v in old["runs"].values())):
                     data.update(old)
             try:
-                for name, sizes, expand, usage in pending:
-                    self._add_sizes(data, name, sizes, expand, usage)
+                for counts in pending:
+                    self._add_sizes(data, *counts)
             except (KeyError, TypeError, ValueError, AttributeError):
                 data["runs"] = {}                # an entry of another shape: start again
-                for name, sizes, expand, usage in pending:
-                    self._add_sizes(data, name, sizes, expand, usage)
+                for counts in pending:
+                    self._add_sizes(data, *counts)
             store.write_json(self.savings_path, data)
         except BaseException:
             self._unsaved = pending
@@ -509,7 +518,8 @@ class Learner:
         self._unsaved = []
         self._generation += 1
 
-    def _add_sizes(self, data: dict, run: str, sizes: dict, expand: list[int], usage: list[list[int]] = ()) -> None:
+    def _add_sizes(self, data: dict, run: str, sizes: dict, expand: list[int], usage: list[list[int]] = (),
+                   expands: list[tuple[int, str, int, int]] = ()) -> None:
         entry = data["runs"].setdefault(run, {"tools": {}, "expand": {"calls": 0, "tokens": 0}})
         if usage:
             # 1.7: the billed tokens of each response, in order. A key added to savings@1 (STABILITY.md): earlier
@@ -521,6 +531,20 @@ class Learner:
                 t[k] += v
         entry["expand"]["calls"] += expand[0]
         entry["expand"]["tokens"] += expand[1]
+        # 1.9, for the brake: the same per tool, and what the model reads again for each group of requests, counted
+        # once per group (as received before it) and shared among its tools. A key added, as `usage` was.
+        groups: dict[int, list] = {}
+        for at, tool, size, context in expands:
+            groups.setdefault(at, []).append((tool, size, context))
+        for asked in groups.values():
+            names = {tool for tool, _, _ in asked}
+            by = entry["expand"].setdefault("by_tool", {})
+            for tool, size, _ in asked:
+                b = by.setdefault(tool, {"calls": 0, "tokens": 0, "context": 0})
+                b["calls"] += 1
+                b["tokens"] += size
+            for tool in names:
+                by[tool]["context"] += round(asked[0][2] / len(names))
 
     def record_tools(self, tools: list[dict]) -> bool:
         """The tool list as published to the model, for the report's section on
@@ -616,7 +640,7 @@ class Learner:
         with self.lock, store.write_lock(self.dir):
             self.finish_pending()
             previous, unsaved, followed = copy.deepcopy(self.state), self._unsaved, self._followed
-            sizes_before = (self.run.sizes, self.run.expand_sizes)
+            sizes_before = (self.run.sizes, self.run.expand_sizes, self.run.expands)
             try:
                 with store.collect_close() as files:
                     if counted is not None:
@@ -631,7 +655,7 @@ class Learner:
                                  {p.relative_to(self.dir).as_posix(): text for p, text in files.items()})
             except BaseException:
                 self.state, self._unsaved, self._followed = previous, unsaved, followed
-                self.run.sizes, self.run.expand_sizes = sizes_before
+                self.run.sizes, self.run.expand_sizes, self.run.expands = sizes_before
                 raise
             self.pending_close = True
             try:
@@ -890,7 +914,7 @@ class Learner:
             return self._relearn()
 
     # The state a relearning reads, copied with the runs on disk.
-    _READ = ("runs", "trimmed", "expanded", "expand_runs", "sampling", "full_cheaper", "off", "refused_closings",
+    _READ = ("runs", "trimmed", "expanded", "expand_runs", "sampling", "full_cheaper", "off", "brake", "refused_closings",
              "answered_runs_followed_by_calls", "mixed_sessions")
 
     def _inputs(self) -> dict:
@@ -1038,8 +1062,18 @@ class Learner:
         for tool in restarted:
             for counter in ("trimmed", "expanded", "expand_runs"):
                 state[counter].pop(tool, None)
+        already = set(state["off"])
         self._switch_off_overexpanded(state)
+        braked, trials = state.get("brake") or {}, []
+        if self.adaptive.brake and ready:
+            braked, trials = self._brake(state, already, restarted, config, inputs["savings"])
+        for tool in trials:
+            for counter in ("trimmed", "expanded", "expand_runs"):
+                state[counter].pop(tool, None)
         off = list(state["off"])
+        if self.adaptive.brake:
+            d["brake"] = [dict(s, tool=t) for t, s in sorted(braked.items()) if s["stops"]]
+            sugg = rp.with_brake(sugg, d)
         counters = {k: state[k] for k in ("trimmed", "expanded", "expand_runs", "sampling", "full_cheaper")}
         if "mixed_sessions" in state:
             d["mixed_sessions"] = state["mixed_sessions"]
@@ -1097,7 +1131,7 @@ class Learner:
         d["auto"] = config["auto"]
         store.write_atomic(self.dir / "report.html", rp.render_html(d, sugg))
         store.write_json(self.dir / "report.json", d)
-        self._commit(inputs, {"new": new, "resumed": resumed, "restarted": restarted, "off": off,
+        self._commit(inputs, {"new": new, "resumed": resumed, "restarted": sorted({*restarted, *trials}), "off": off, "brake": braked,
                               "complete_runs": len(complete), "ready": ready, "tools": sorted(config["tools"])})
         self.last_ready = ready
         if not ready:
@@ -1187,9 +1221,9 @@ class Learner:
                     for tool in decided["restarted"]:
                         for counter in ("trimmed", "expanded", "expand_runs"):
                             self.state[counter].pop(tool, None)
-                    for tool in decided["off"]:
-                        if tool not in self.state["off"]:
-                            self.state["off"].append(tool)
+                    self.state["off"] = list(decided["off"])      # a trial takes a tool out (1.9)
+                    if decided["brake"]:
+                        self.state["brake"] = decided["brake"]
                     if decided["ready"]:
                         self.state["config_from_runs"] = decided["complete_runs"]
                     if self.state["runs"] == runs_at_start:
@@ -1280,7 +1314,7 @@ class Learner:
 
     def _switch_off_overexpanded(self, state: dict) -> None:
         """The last resort: a tool whose filtered results are expanded too often
-        is no longer filtered. The counts start again whenever a cut of the
+        is no longer filtered (since 1.9 for a while, then tried again: `_brake`). The counts start again whenever a cut of the
         tool is corrected, by a promotion or by ordinary learning keeping a
         recovered field: only requests the correction did not settle count. With promotion on, the requests must also come
         from as many runs as a promotion by request needs, so that the targeted
@@ -1291,6 +1325,30 @@ class Learner:
             if tool not in state["off"] and over_expanded(
                     n, state["expanded"].get(tool, 0), len(state["expand_runs"].get(tool, [])), needed):
                 state["off"].append(tool)
+
+    def _brake(self, state: dict, already: set, restarted: list[str], config: dict, savings: dict | None) -> tuple[dict, list]:
+        """1.9: the brake's step after this run (tracetrim.brake): `state["off"]` becomes the tools it holds, and those it
+        tries again leave it. A tool switched off by an earlier version, for good, gets a first trial like the others."""
+        now = state["runs"]
+        braked = {t: dict(s) for t, s in (state.get("brake") or {}).items()}
+        for tool in already:
+            if braked.get(tool, {}).get("status") != "paused":
+                braked[tool] = {"status": "paused", "since": 0, "pause": brake.FIRST_PAUSE, "stops": 1, "reason": brake.EXPAND,
+                                "at": now, "retry_at": now + brake.FIRST_PAUSE, "last": None}
+        for tool in restarted:                   # its cut was just corrected: judged on what comes after
+            if braked.get(tool, {}).get("status", "paused") != "paused":
+                braked[tool]["since"] = now
+            elif tool not in braked:
+                braked[tool] = {"status": "on", "since": now, "pause": brake.FIRST_PAUSE, "stops": 0}
+        runs = {int(name[4:]): r for name, r in ((savings or {}).get("runs") or {}).items() if name[4:].isdigit()}
+        tools = {t for t, spec in config["tools"].items() if spec.get("trim", "off") != "off"} | set(state["off"])
+        prices = self.prices or {}
+        cached = prices["cached"] / prices["input"] if prices.get("input") else brake.CACHED
+        braked, trials = brake.step(braked, tools, runs, now, unit=self._unit(), cached=cached,
+                                    expand_runs=runs_needed(self.adaptive),
+                                    stopped={t: brake.EXPAND for t in state["off"] if t not in already})
+        state["off"] = sorted({*state["off"], *brake.paused(braked)} - set(trials))
+        return braked, trials
 
     def initial_policy(self) -> Policy | None:
         """The config learned in a previous session, if any."""
@@ -1375,6 +1433,12 @@ class AutoTrim:
     `keep_server_text=False` lets learning remove also a long text at the top of a result, the same in every call:
     words of the tool for the model, kept since 1.9 (tracetrim.results.server_texts).
 
+    `hidden_values=True` writes on the `[trimmed]` line the value of a hidden field when it is the same in every record
+    of the result (`data[].footer=null`), so that the agent does not ask back what is empty. Off by default. Since 1.9.
+
+    `adaptive=Adaptive(brake=False)` goes on trimming a tool even when what the agent asks back costs more than
+    trimming saves; by default tracetrim stops for a while and tries again (tracetrim.brake). Since 1.9.
+
     `keep_foreign_text=True` keeps the free-text fields the policy would remove while they are written in another
     language than the agent's answers: an agent that translates a text writes it in other words, and usage detection
     cannot see that it used it (tracetrim.languages). Off by default: it changes what the model receives. Off, the
@@ -1386,14 +1450,15 @@ class AutoTrim:
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
                  keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None,
-                 keep_foreign_text: bool = False, keep_server_text: bool = True):
+                 keep_foreign_text: bool = False, keep_server_text: bool = True, hidden_values: bool = False):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields,
                                      keep_foreign_text=keep_foreign_text, prices=prices,
                                      keep_server_text=keep_server_text),
                              structural=structural,
                              compact=compact, breakdown=breakdown, keep_positions=keep_positions,
-                             text_preview=text_preview, keep_fields=keep_fields, notice=notice)
+                             text_preview=text_preview, keep_fields=keep_fields, notice=notice,
+                             hidden_values=hidden_values)
         self.strategy = strategy
         self.learner.prices = costs.check_prices(prices)
         from . import skill

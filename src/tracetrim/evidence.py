@@ -52,7 +52,7 @@ FORMAT = "tracetrim/evidence@1"
 
 @dataclass
 class Adaptive:
-    """What automatic mode does beyond 0.3.5. Everything is off by default."""
+    """What automatic mode does beyond 0.3.5. Off by default, except the switch-off and the brake."""
     promote: bool = False              # add fields to the projection on evidence
     promote_requested_runs: int = 2    # runs in which a field was asked for by name
     promote_reused_runs: int = 1       # runs in which it was reused after recovery, or used in a sampled result
@@ -66,6 +66,9 @@ class Adaptive:
     # request (2 runs). 1 restores the behaviour up to 0.3.5: one run with enough requests,
     # the first one included.
     switch_off_runs: int = 2
+    # 1.9: a tool whose cuts cost more than they save is not trimmed for a while, then tried again (tracetrim.brake).
+    # False: up to 1.8, only the rule above, and for good.
+    brake: bool = True
 
     def __post_init__(self):
         if not 0 <= self.sample_rate <= 1 or self.sample_max_share < 0:

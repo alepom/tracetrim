@@ -1,0 +1,189 @@
+{
+ "sequences": 1000,
+ "runs_per_sequence": 100,
+ "seed": 261223,
+ "campaigns": [
+  {
+   "campaign": "gpt-5.6-terra, ordinary billing (v3)",
+   "runs": {
+    "complete": 20,
+    "trimmed": 20
+   },
+   "always_trimming": 0.861,
+   "without_billed_tokens": {
+    "cost": 0.866,
+    "p5_p95": [
+     0.851,
+     0.881
+    ],
+    "share_of_runs_trimmed": 0.914,
+    "stops": 1.2
+   },
+   "with_billed_tokens": {
+    "cost": 0.866,
+    "p5_p95": [
+     0.851,
+     0.881
+    ],
+    "share_of_runs_trimmed": 0.914,
+    "stops": 1.2
+   }
+  },
+  {
+   "campaign": "gpt-5.6-terra, SEO (v3)",
+   "runs": {
+    "complete": 20,
+    "trimmed": 20
+   },
+   "always_trimming": 0.606,
+   "without_billed_tokens": {
+    "cost": 0.617,
+    "p5_p95": [
+     0.602,
+     0.637
+    ],
+    "share_of_runs_trimmed": 0.924,
+    "stops": 1.1
+   },
+   "with_billed_tokens": {
+    "cost": 0.617,
+    "p5_p95": [
+     0.602,
+     0.637
+    ],
+    "share_of_runs_trimmed": 0.924,
+    "stops": 1.1
+   }
+  },
+  {
+   "campaign": "gpt-5.6-terra, hard billing (v3b)",
+   "runs": {
+    "complete": 36,
+    "trimmed": 36
+   },
+   "always_trimming": 1.004,
+   "without_billed_tokens": {
+    "cost": 1.002,
+    "p5_p95": [
+     0.993,
+     1.012
+    ],
+    "share_of_runs_trimmed": 0.542,
+    "stops": 9.3
+   },
+   "with_billed_tokens": {
+    "cost": 1.002,
+    "p5_p95": [
+     0.992,
+     1.012
+    ],
+    "share_of_runs_trimmed": 0.524,
+    "stops": 9.8
+   }
+  },
+  {
+   "campaign": "gemini-3.8-flash, hard billing (v3d)",
+   "runs": {
+    "complete": 36,
+    "trimmed": 36
+   },
+   "always_trimming": 1.632,
+   "without_billed_tokens": {
+    "cost": 1.148,
+    "p5_p95": [
+     1.105,
+     1.189
+    ],
+    "share_of_runs_trimmed": 0.223,
+    "stops": 13.0
+   },
+   "with_billed_tokens": {
+    "cost": 1.08,
+    "p5_p95": [
+     1.053,
+     1.109
+    ],
+    "share_of_runs_trimmed": 0.12,
+    "stops": 12
+   }
+  },
+  {
+   "campaign": "gemini-3.8-flash, ordinary billing (v5b)",
+   "runs": {
+    "complete": 20,
+    "trimmed": 20
+   },
+   "always_trimming": 1.108,
+   "without_billed_tokens": {
+    "cost": 1.101,
+    "p5_p95": [
+     1.076,
+     1.126
+    ],
+    "share_of_runs_trimmed": 0.898,
+    "stops": 2.2
+   },
+   "with_billed_tokens": {
+    "cost": 1.043,
+    "p5_p95": [
+     1.026,
+     1.065
+    ],
+    "share_of_runs_trimmed": 0.378,
+    "stops": 14.1
+   }
+  },
+  {
+   "campaign": "gemini-4-hydrogen, ordinary billing (v7a)",
+   "runs": {
+    "complete": 20,
+    "trimmed": 20
+   },
+   "always_trimming": 1.084,
+   "without_billed_tokens": {
+    "cost": 1.049,
+    "p5_p95": [
+     1.034,
+     1.063
+    ],
+    "share_of_runs_trimmed": 0.549,
+    "stops": 8.7
+   },
+   "with_billed_tokens": {
+    "cost": 1.024,
+    "p5_p95": [
+     1.008,
+     1.039
+    ],
+    "share_of_runs_trimmed": 0.266,
+    "stops": 14.9
+   }
+  },
+  {
+   "campaign": "gemini-helium, ordinary billing (v7a)",
+   "runs": {
+    "complete": 20,
+    "trimmed": 20
+   },
+   "always_trimming": 1.09,
+   "without_billed_tokens": {
+    "cost": 1.035,
+    "p5_p95": [
+     1.027,
+     1.043
+    ],
+    "share_of_runs_trimmed": 0.373,
+    "stops": 11.8
+   },
+   "with_billed_tokens": {
+    "cost": 1.014,
+    "p5_p95": [
+     1.001,
+     1.028
+    ],
+    "share_of_runs_trimmed": 0.151,
+    "stops": 15.4
+   }
+  }
+ ]
+}

@@ -63,7 +63,7 @@ LABELS: dict[str, dict] = {
         "auto_title": "Modo automático",
         "auto_applied": "el filtro está activo, con las acciones automáticas de abajo",
         "auto_learning": "aprendiendo: ejecuciones completas",
-        "auto_off": "desactivadas tras demasiadas solicitudes de expand",
+        "auto_off": "sin recortar por ahora: el recorte no compensaba",
         "auto_refused": "cierres rechazados por falta de respuesta (la ejecución quedó abierta)",
         "mixed_runs": "advertencia: ejecuciones con llamadas de varias sesiones HTTP",
         "mixed_occurrences": "sesiones HTTP en esas ejecuciones (una vez por sesión y ejecución)",
@@ -255,7 +255,7 @@ LABELS: dict[str, dict] = {
         "auto_title": "Mode automatique",
         "auto_applied": "le filtrage est actif, avec les actions automatiques ci-dessous",
         "auto_learning": "apprentissage : exécutions complètes",
-        "auto_off": "désactivés après trop de demandes d'expand",
+        "auto_off": "non réduits pour l'instant : la réduction ne payait pas",
         "auto_refused": "clôtures refusées faute de réponse (l'exécution est restée ouverte)",
         "mixed_runs": "avertissement : exécutions avec des appels de plusieurs sessions HTTP",
         "mixed_occurrences": "sessions HTTP dans ces exécutions (une fois par session et par exécution)",
@@ -442,7 +442,7 @@ LABELS: dict[str, dict] = {
         "auto_title": "自动模式",
         "auto_applied": "过滤已开启，并执行下方的自动操作",
         "auto_learning": "学习中：完整运行",
-        "auto_off": "因 expand 请求过多而关闭",
+        "auto_off": "暂不裁剪：裁剪不划算",
         "auto_refused": "因缺少回答而被拒绝的关闭（运行仍保持打开）",
         "mixed_runs": "警告：包含多个 HTTP 会话调用的运行次数",
         "mixed_occurrences": "这些运行中的 HTTP 会话数（每次运行中每个会话计一次）",
@@ -573,6 +573,7 @@ LABELS: dict[str, dict] = {
 ACTIONS: dict[str, dict[str, str]] = {
     "es": {
         "read_structured": "Prueba `tracetrim proxy --structured`, desactivada por defecto, y compara: tracetrim aprende de estos resultados y los recorta donde están los datos. La parte que lee una interfaz nunca se toca.",
+        "brake": "Nada que hacer: tracetrim se detiene y lo intenta de nuevo por sí solo, a intervalos cada vez más largos. Para recortar siempre, cueste lo que cueste, `--no-brake`.",
         "review_server_text": "Lee este texto una vez: es del servidor y llega a tu modelo tal cual. Para que el aprendizaje lo quite, `--no-keep-server-text`:",
         "trim": "La configuración generada aplica la proyección prudente a esta herramienta.",
         "expand": "La configuración generada activa `expand` para esta herramienta, así un campo oculto se puede recuperar.",
@@ -595,6 +596,7 @@ ACTIONS: dict[str, dict[str, str]] = {
     },
     "fr": {
         "read_structured": "Essayez `tracetrim proxy --structured`, désactivée par défaut, et comparez : tracetrim apprend de ces résultats et les réduit là où sont les données. La partie lue par une interface n'est jamais touchée.",
+        "brake": "Rien à faire : tracetrim s'arrête et réessaie de lui-même, à intervalles de plus en plus longs. Pour réduire quel qu'en soit le coût, `--no-brake`.",
         "review_server_text": "Lisez ce texte une fois : il vient du serveur et arrive tel quel à votre modèle. Pour laisser l'apprentissage le retirer, `--no-keep-server-text` :",
         "trim": "La configuration générée applique la projection prudente à cet outil.",
         "expand": "La configuration générée active `expand` pour cet outil : un champ masqué peut être récupéré.",
@@ -617,6 +619,7 @@ ACTIONS: dict[str, dict[str, str]] = {
     },
     "zh": {
         "read_structured": "试用 `tracetrim proxy --structured`（默认关闭）并作比较：tracetrim 会从这些结果中学习，并在数据所在之处裁剪。界面读取的部分绝不改动。",
+        "brake": "无需操作：tracetrim 会自行停止并重新尝试，间隔越来越长。若要不计成本始终裁剪，请使用 `--no-brake`。",
         "review_server_text": "请阅读一次这段文本：它来自服务器，并原样到达您的模型。若要让学习将其删除，请使用 `--no-keep-server-text`：",
         "trim": "生成的配置对该工具应用谨慎投影。",
         "expand": "生成的配置为该工具开启 `expand`，被隐藏的字段可以取回。",
@@ -643,6 +646,44 @@ def label(key: str, lang: str, sub: str | None = None) -> str | None:
 
 
 # -- suggestions (report.suggestions): one template per rule and language -----------------
+
+def brake(lang: str, v: dict) -> str:
+    """What the brake did to one tool (1.9, report.with_brake), in the five languages."""
+    i = ("en", "it", "es", "fr", "zh").index(lang)
+    x = lambda n: f"{n:.2f}".rstrip("0").rstrip(".").replace(".", "." if lang in ("en", "zh") else ",")      # noqa: E731
+    t, r = v["tool"], v["runs"]
+    if v["status"] == "trial":
+        return (f"`{t}`: trimming had stopped because it did not pay; tracetrim is trying it again, to see whether that still holds.",
+                f"`{t}`: il filtro si era fermato perché non conveniva; tracetrim lo sta riprovando, per capire se è ancora così.",
+                f"`{t}`: el recorte se había detenido porque no compensaba; tracetrim lo está probando de nuevo, para ver si sigue siendo así.",
+                f"`{t}` : la réduction s'était arrêtée car elle ne payait pas ; tracetrim l'essaie à nouveau, pour voir si c'est toujours le cas.",
+                f"`{t}`：裁剪因不划算而停止；tracetrim 正在重新尝试，看情况是否仍然如此。")[i]
+    if v["reason"] == "billed" and v["input"]:
+        n = x(v["input"])
+        why = (f"In the last {r} trimmed runs the billed input was {n} times that of the runs with whole results.",
+               f"Nelle ultime {r} esecuzioni filtrate l'input fatturato è stato {n} volte quello delle esecuzioni con i risultati interi.",
+               f"En las últimas {r} ejecuciones recortadas la entrada facturada fue {n} veces la de las ejecuciones con resultados enteros.",
+               f"Dans les {r} dernières exécutions réduites, l'entrée facturée a été {n} fois celle des exécutions aux résultats entiers.",
+               f"在最近 {r} 次裁剪的运行中，计费输入是完整结果运行的 {n} 倍。")[i]
+    elif v["reason"] == "balance" and v["ratio"]:
+        n = x(v["ratio"])
+        why = (f"In the last {r} trimmed runs, asking fields back with `expand` cost an estimated {n} times what trimming removed.",
+               f"Nelle ultime {r} esecuzioni filtrate, richiedere i campi con `expand` è costato, in stima, {n} volte quanto il filtro ha tolto.",
+               f"En las últimas {r} ejecuciones recortadas, volver a pedir campos con `expand` costó, según la estimación, {n} veces lo que el recorte quitó.",
+               f"Dans les {r} dernières exécutions réduites, redemander des champs avec `expand` a coûté, selon l'estimation, {n} fois ce que la réduction a retiré.",
+               f"在最近 {r} 次裁剪的运行中，用 `expand` 取回字段的估计成本是裁剪所省的 {n} 倍。")[i]
+    else:
+        why = ("The agent asked fields back, with `expand`, from at least half of its trimmed results.",
+               "L'agente ha richiesto campi, con `expand`, da almeno metà dei suoi risultati filtrati.",
+               "El agente volvió a pedir campos, con `expand`, de al menos la mitad de sus resultados recortados.",
+               "L'agent a redemandé des champs, avec `expand`, pour au moins la moitié de ses résultats réduits.",
+               "代理用 `expand` 从至少一半的裁剪结果中取回了字段。")[i]
+    return (f"`{t}`: trimming does not pay with this agent, so its results go whole for now. {why} tracetrim tries again after run {v['run']}.",
+            f"`{t}`: con questo agente il filtro non conviene, quindi per ora i suoi risultati passano interi. {why} tracetrim riprova dopo l'esecuzione {v['run']}.",
+            f"`{t}`: con este agente el recorte no compensa, así que por ahora sus resultados pasan enteros. {why} tracetrim lo intenta de nuevo tras la ejecución {v['run']}.",
+            f"`{t}` : avec cet agent la réduction ne paie pas, ses résultats passent donc entiers pour l'instant. {why} tracetrim réessaie après l'exécution {v['run']}.",
+            f"`{t}`：对这个代理，裁剪不划算，因此其结果暂时完整传递。{why}tracetrim 将在第 {v['run']} 次运行后重新尝试。")[i]
+
 
 def suggestion(rule: str, lang: str, v: dict) -> str:
     """The text of a suggestion in Spanish, French or Chinese, from the values the rule computed."""

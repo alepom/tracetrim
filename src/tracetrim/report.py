@@ -369,6 +369,22 @@ def with_server_texts(sugg: list[dict], d: dict) -> list[dict]:
     return out
 
 
+def with_brake(sugg: list[dict], d: dict) -> list[dict]:
+    """The suggestions plus one per tool the brake holds, or is trying again (1.9, tracetrim.brake)."""
+    out = list(sugg)
+    for s in d.get("brake") or []:
+        if s["status"] == "on":
+            continue
+        last = s.get("last") or {}
+        v = {"tool": s["tool"], "status": s["status"], "reason": s["reason"], "run": s.get("retry_at"),
+             "runs": last.get("runs"), "ratio": round(last["cost"] / last["saved"], 1) if last.get("saved") else None,
+             "input": last.get("input_ratio")}
+        out.append({"rule": "brake", "level": "review", "tool": s["tool"],
+                    **{lang: i18n.brake(lang, v) for lang in ("en", "it", *i18n.EXTRA)},
+                    "action": {"kind": "auto", "type": "brake", "tool": s["tool"]}})
+    return out
+
+
 def _action(s: dict, d: dict) -> dict:
     """What to do about a suggestion. `auto` actions go into the generated
     config; `manual` ones need a person, and carry what that person needs."""
@@ -437,6 +453,8 @@ ACTION_TEXT = {
                         "Prova `tracetrim proxy --structured`, spenta di default, e confronta: tracetrim impara da questi risultati e li taglia dove stanno i dati. La parte letta da un'interfaccia non viene mai toccata."),
     "review_server_text": ("Read this text once: it is the server's, and it reaches your model as it is. To let learning remove it, `--no-keep-server-text`:",
                            "Leggi una volta questo testo: è del server, e arriva al tuo modello così com'è. Per lasciare che l'apprendimento lo tolga, `--no-keep-server-text`:"),
+    "brake": ("Nothing to do: tracetrim stops and tries again by itself, at longer and longer intervals. To keep trimming whatever it costs, `--no-brake`.",
+              "Niente da fare: tracetrim si ferma e riprova da solo, a intervalli sempre più lunghi. Per filtrare comunque, qualunque sia il costo, `--no-brake`."),
     "collect_traces": ("Collect more runs of the same task, then generate the report again.",
                        "Raccogli altre esecuzioni dello stesso compito, poi rigenera il report."),
 }
@@ -496,7 +514,7 @@ L = {
     "auto_applied": ("trimming is on, with the automatic actions below",
                      "il filtro è attivo, con le azioni automatiche qui sotto"),
     "auto_learning": ("learning: complete runs", "in apprendimento: esecuzioni complete"),
-    "auto_off": ("switched off after too many expand requests", "spenti dopo troppe richieste di expand"),
+    "auto_off": ("not trimmed for now: trimming did not pay", "non filtrati per ora: il filtro non conveniva"),
     "mixed_runs": ("warning: runs with calls from several HTTP sessions",
                    "avviso: esecuzioni con chiamate da più sessioni HTTP"),
     "mixed_occurrences": ("HTTP sessions counted across those runs (once per session per run)",

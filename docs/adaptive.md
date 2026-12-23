@@ -7,7 +7,8 @@ In short: fields the agent recovers and writes come back by themselves; promotio
 measurable difference there, and what they are for (a value used and never written, a field never asked
 for) did not occur. Both stay off by default.
 
-Promotion and sampling are off unless you turn them on. Evidence is always recorded.
+Promotion and sampling are off unless you turn them on. Evidence is always recorded. The [brake](#the-brake) (since 1.9)
+is on.
 
 ```bash
 tracetrim proxy --servers mcp.json --auto tracetrim-data/ --promote --sample-rate 0.1
@@ -128,6 +129,49 @@ to come back in a second, independent run. Promotion starts once trimming has st
   1.3, so stop the proxy before reverting there. The operator's choice prevails: if ordinary learning
   would keep a reverted field (its value was seen written), the field stays removed and the report lists
   it as to review.
+
+## The brake
+
+Since 1.9. A field removed saves its tokens; a field asked back costs a request, a reply and often one more turn, in
+which the model reads the whole conversation again. With some models that is more than the cut saves
+([measures-v7a.md](measures-v7a.md)). So after every run tracetrim checks, for each tool, whether trimming pays, and
+stops trimming the tools for which it does not. The question stays open: later it tries again.
+
+**When it stops**, on the last 10 trimmed runs, at least 3:
+
+| Signal | Stops when | Available |
+| - | - | - |
+| balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs | always, unless `--no-breakdown` |
+| billed input | the trimmed runs were billed more input than the last 10 runs with whole results (at least 3) | with the billed tokens: `AutoTrim.usage`, LangGraph |
+| `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs | always |
+
+**When it tries again.** After 10 runs with whole results the tool is trimmed again, for a trial of 3 runs or more. If it
+pays now (another model, other tasks, a better projection), trimming goes on. If not, the next pause is twice as long: 20,
+40, then 80 runs at most.
+
+- While stopped, results are still written as compact JSON, which loses nothing.
+- The cost of a request is an estimate, on the low side: the proxy sees neither the prompt nor what the model writes. It
+  counts the reply, 250 tokens for writing the request, and 40% of what the model had received so far for reading it
+  again (`tracetrim.brake`, with the measures behind each number).
+- The billed input is that of whole runs: with several tools trimmed it cannot tell which one costs, and stops them all.
+  Between tasks of very different sizes three runs are few: a stop by mistake lasts 10 runs.
+- A field that comes back, by promotion or by itself, is a correction: the tool is judged on the runs after it.
+- A tool switched off by an earlier version, for good, gets a trial too.
+- The report says which tools are stopped, why, and after which run they are tried again. `state.json` keeps it.
+- `--no-brake`, `Adaptive(brake=False)`: as up to 1.8, only the last rule, and for good.
+
+## The values of hidden fields (`--hidden-values`)
+
+Since 1.9, off by default. The `[trimmed]` line names what was removed, and an agent may ask for a field only to find it
+empty. With the option the line also gives the value of a field that is the same in every record of the result, when it
+is a number, `true`, `false`, `null`, or one short word:
+
+```
+[trimmed] call_id=c97211866 hidden: data[].lines (2 fields), data[].customer_phone=null, data[].footer=null, ...
+```
+
+Empty values come first, as many as fit in three quarters of what the cut saves, text previews included. A field that some
+record lacks gets no value: missing is not null. Also `AutoTrim(hidden_values=True)`, `"hidden_values": true` in a config.
 
 ## Sampling without filter (`--sample-rate`)
 

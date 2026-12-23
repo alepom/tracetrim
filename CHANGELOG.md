@@ -6,7 +6,20 @@ later versions add ways to use the library, and were checked end to end, not eva
 
 ## 1.9.0 (not released)
 
-What tracetrim does in front of real MCP servers: [docs/measures-mcp-servers.md](docs/measures-mcp-servers.md).
+What tracetrim does in front of real MCP servers ([docs/measures-mcp-servers.md](docs/measures-mcp-servers.md)), and
+what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.md)).
+
+- **Changed behaviour: the brake.** In automatic mode a tool is no longer trimmed while what the agent asks back with
+  `expand` costs more than trimming saves, or, when the billed tokens are known, while trimmed runs are billed more input
+  than whole ones. It is tried again after 10 runs, then 20, 40 and 80 while the trials fail. A tool switched off for too
+  many requests, until now for good, is tried again too. `--no-brake`, `Adaptive(brake=False)`: as before.
+  [docs/adaptive.md](docs/adaptive.md#the-brake).
+- **`--hidden-values`, off by default**: the `[trimmed]` line also gives the value of a hidden field that is the same in
+  every record (`data[].footer=null`). On the runs of protocol v7a more than half of what two agents asked back was
+  empty or zero. Also `AutoTrim(hidden_values=True)` and `"hidden_values": true` in a config.
+- **Two more models measured** (protocol v7a): with `gemini-4-hydrogen` and `gemini-helium` trimming lost no gate and cost
+  1.09 and 1.10 times complete outputs. The share of tool results in the cost did not predict it: the report gives the
+  ceiling only, as before.
 
 - **`tracetrim proxy --structured`, off by default.** The proxy read one form of result only, a text that is JSON. With
   the option it also learns from and trims data that are only in `structuredContent` ("Found 2 trips." and the trips

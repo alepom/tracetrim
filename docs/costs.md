@@ -76,6 +76,11 @@ It is an estimate, not a measured saving, and the report says so next to it:
 - on runs with nothing hidden, the tool results are already as tracetrim sends them (compact JSON, if on): the share
   is of what removing fields can still touch.
 
+**It does not say whether trimming will save.** On two more models the share was measured first and the outcome predicted
+from it (protocol v7a, [measures-v7a.md](measures-v7a.md)): the prediction held for one of the two. What decides is also
+how often the agent asks hidden fields back. In automatic mode [the brake](adaptive.md#the-brake) looks at that, and with
+the billed tokens it also compares the input of trimmed runs with that of whole ones.
+
 **No partial split.** A run with fewer than two turns has nothing to split and is only counted. So is a run whose
 tool results come out negative, because its model's turns weigh more than what its turns added: the assumption does
 not hold there (reasoning billed as output but not sent back, or a conversation shortened along the way), and the

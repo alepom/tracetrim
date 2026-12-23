@@ -157,6 +157,7 @@ class Options:
     promote: bool = False
     promote_runs: int = 2
     switch_off_runs: int = 2
+    brake: bool = True               # 1.9: stop trimming a tool while it does not pay, and try again (tracetrim.brake)
     shared: bool = False             # set by serve_http: several clients may reach the proxy
     sample_rate: float = 0.0
     sample_max_share: float = 0.2
@@ -175,6 +176,7 @@ class Options:
     keep_server_text: bool = True        # 1.9: a text the server writes for the model is not removed (--auto)
     keep_foreign_text: bool = False      # 1.8: keep the free-text fields written in another language than the answers (--auto)
     text_preview: int | None = None      # characters of hidden free text shown on the [trimmed] line; None: as the config says (40 when it says nothing), 0: off
+    hidden_values: bool | None = None    # 1.9: on the [trimmed] line, the value of a hidden field that is the same in every record; None: as the config says (off)
 
     isolate_sessions: bool = False    # HTTP automatic mode only
     # --auto: reply to tracetrim_done once the run is on disk, and relearn in the background (1.4, off by default:
@@ -497,7 +499,7 @@ def _server(o: Options):
     from .evidence import Adaptive
 
     adaptive = Adaptive(promote=o.promote, promote_requested_runs=o.promote_runs, sample_rate=o.sample_rate,
-                        switch_off_runs=o.switch_off_runs,
+                        switch_off_runs=o.switch_off_runs, brake=o.brake,
                         sample_max_share=o.sample_max_share, sample_seed=o.sample_seed)
     learner = (Learner(o.auto_dir, o.min_runs, idle_seconds=o.idle_seconds, adaptive=adaptive,
                        protect_ids=o.protect_ids, learning=o.learning, compact=o.compact is not False,
@@ -515,7 +517,7 @@ def _server(o: Options):
                     compact=o.compact, breakdown=o.breakdown, keep_positions=o.keep_positions,
                     # In automatic mode the learned config never carries the key: the option, or the default of 1.5 (40).
                     text_preview=(TEXT_PREVIEW if o.text_preview is None else o.text_preview) if learner else o.text_preview,
-                    keep_fields=o.keep_fields)
+                    keep_fields=o.keep_fields, hidden_values=o.hidden_values)
     offers_expand = engine.policy is not None or learner is not None
     rec = Path(o.record).open("a", encoding="utf-8") if o.record else None
     live = Live(o.quiet)
@@ -551,7 +553,7 @@ def _server(o: Options):
         log(f"  {complete} complete runs · report updated · "
             + (f"trimming {len(engine.policy.tools)} tools" if engine.trimming
                else f"learning: {max(0, o.min_runs - complete)} more complete runs before trimming")
-            + (f" · switched off: {', '.join(off)}" if off else ""))
+            + (f" · not trimmed for now (it did not pay): {', '.join(off)}" if off else ""))
 
     background = None
     if o.background_relearn:
