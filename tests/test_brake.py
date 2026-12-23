@@ -34,10 +34,10 @@ def test_the_balance_stops_a_tool_only_on_requests_from_two_runs():
 def test_the_billed_input_stops_what_the_balance_does_not_see():
     whole = {n: run(saved=0, usage=[1000, 0, 10]) for n in (1, 2, 3)}
     worse = {**whole, **{n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}}
-    b = brake.billed(worse, ["t"], 0)
+    b = brake.billed(worse, "t", 0)
     assert b["costs"] and b["input_ratio"] == 1.3 and brake.step({}, ["t"], worse, 6)[0]["t"]["reason"] == brake.BILLED
-    assert brake.billed({**whole, **{n: run(usage=[1300, 1000, 10]) for n in (4, 5, 6)}}, ["t"], 0)["pays"]       # cached
-    assert brake.billed({n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}, ["t"], 0) is None       # nothing to compare
+    assert brake.billed({**whole, **{n: run(usage=[1300, 1000, 10]) for n in (4, 5, 6)}}, "t", 0)["pays"]       # cached
+    assert brake.billed({n: run(usage=[1300, 0, 10]) for n in (4, 5, 6)}, "t", 0) is None       # nothing to compare
 
 
 def play(cost, last=200):
@@ -75,19 +75,19 @@ def test_the_billed_input_is_compared_with_runs_that_called_the_tool():
     stayed stopped."""
     light = {"cut": {}, "tools": {"other": {"calls": 1, "raw": 9, "whole": 9, "sent": 9}}, "usage": [[2000, 0, 10]]}
     runs = {n: light if n % 2 else run(saved=0 if n < 10 else 100, usage=[10000 if n < 10 else 8000, 0, 10]) for n in range(1, 21)}
-    assert brake.billed(runs, ["t"], 0)["input_ratio"] == 0.8
+    assert brake.billed(runs, "t", 0)["input_ratio"] == 0.8
     # Nor with a run whose result was too small to trim while the tool was trimmed: it is one of the trimmed ones.
     small = {**run(saved=0, usage=[1000, 0, 10]), "cut": {"t": "current"}}
-    assert brake.billed({**runs, 21: small, 22: small, 23: small}, ["t"], 0)["input_ratio"] < 0.8
+    assert brake.billed({**runs, 21: small, 22: small, 23: small}, "t", 0)["input_ratio"] < 0.8
     # A run of 1.8 does not say which it was: once something was trimmed, it is not a term of comparison.
     old = {n: {k: v for k, v in r.items() if k != "cut"} for n, r in {**runs, 21: small, 22: small, 23: small}.items()}
-    assert brake.billed(old, ["t"], 0)["input_ratio"] == 0.8
+    assert brake.billed(old, "t", 0)["input_ratio"] == 0.8
 
 
 def test_a_difference_within_the_noise_of_the_tasks_does_not_stop_a_tool():
     sizes = [4000, 9000, 20000]
     runs = {n: run(saved=0 if n <= 3 else 100, usage=[sizes[n % 3] + (0 if n <= 3 else 500), 0, 10]) for n in range(1, 7)}
-    b = brake.billed(runs, ["t"], 0)
+    b = brake.billed(runs, "t", 0)
     assert b["input_ratio"] > 1 and not b["costs"] and not b["pays"]
     # Nor does it prove that the tool pays: a trial goes on, and ends with the pause as it was.
     trial = {"t": {"status": "trial", "since": 3, "billed_since": 3, "pause": 40, "stops": 3}}
@@ -136,6 +136,23 @@ def test_the_billed_input_alone_stops_every_tool_trimmed_or_those_that_joined():
     runs = {n: r("", 1000) for n in (1, 2, 3)} | {n: r("a", 900) for n in range(4, 14)} | {n: r("ab", 2000) for n in (14, 15, 16)}
     after = brake.step(state, ["a", "b"], runs, 16)[0]
     assert brake.paused(after) == ["b"] and after["b"]["pause"] == 20 and after["a"]["billed_since"] == 16
+
+
+def test_tools_of_different_tasks_are_not_compared_with_each_other():
+    """Review of 1.9: after a pause of the light tool the last whole runs were all light, and it failed every trial."""
+    def r(tool, billed, cut):
+        return {"cut": {tool: "current"} if cut else {}, "usage": [[billed, 0, 1]],
+                "tools": {tool: {"calls": 1, "raw": 9, "whole": 900, "sent": 700 if cut else 900}}}
+    runs = {n: r("light", 2000, False) for n in range(1, 11)} | {n: r("heavy", 20000, False) for n in (11, 12, 13)}
+    runs |= {n: r("heavy", 16000, True) if n % 2 else r("light", 1600, True) for n in range(14, 34)}
+    on = {"status": "on", "since": 0, "billed_since": 0, "pause": 0, "stops": 0}
+    state = {"heavy": on, "light": {**on, "status": "trial", "since": 13, "billed_since": 13, "pause": 20, "stops": 2}}
+    after = brake.step(state, ["light", "heavy"], runs, 33)[0]
+    assert brake.paused(after) == [] and after["light"]["status"] == "on" and after["light"]["pause"] == 0
+    # A tool on trial that nobody called is not to blame for the one that costs.
+    runs |= {n: r("heavy", 30000, True) for n in range(34, 44)}
+    state["rare"] = {**state["light"], "since": 33}
+    assert brake.paused(brake.step(state, ["heavy", "light", "rare"], runs, 43)[0]) == ["heavy"]
 
 
 def test_the_rule_blind_to_the_cost_gives_way_to_the_cost():

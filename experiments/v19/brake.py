@@ -200,15 +200,37 @@ def several(case) -> dict:
             "good_trimmed": round(mean(s[0] for s in shares), 3), "bad_trimmed": round(mean(s[1] for s in shares), 3)}
 
 
+def apart(spread: float) -> dict:
+    """Two tools of different tasks, one tool per run at random: `light` runs are a tenth of `heavy` ones. Trimming saves
+    20% on both, but until run 30 it costs `light` 30% more. Reported: how often each is trimmed, `light` from run 50."""
+    rng, got = random.Random(SEED), {"light": [], "heavy": []}
+    for _ in range(SEQUENCES // 5):
+        state, runs, on = {}, {}, {"light": [], "heavy": []}
+        for i in range(1, 2 * LENGTH + 1):
+            tool = rng.choice(("light", "heavy"))
+            live = i > 2 * LEARNING and tool not in brake.paused(state)
+            change = (.3 if tool == "light" and i <= 30 else -.2) * live
+            size = (2000 if tool == "light" else 20000) * rng.lognormvariate(0, spread) * (1 + change)
+            runs[i] = {"tools": {tool: {"calls": 2, "whole": 900, "sent": 600 if live else 900}},
+                       "cut": {tool: brake.CURRENT} if live else {}, "usage": [[round(size), 0, 50]]}
+            if i > 50 or tool == "heavy":
+                on[tool].append(live)
+            if i >= 2 * LEARNING:
+                state, _ = brake.step(state, ["light", "heavy"], runs, i)
+        for t, v in on.items():
+            got[t].append(mean(v))
+    return {"spread": spread, "light_trimmed_from_run_50": round(mean(got["light"]), 3), "heavy_trimmed": round(mean(got["heavy"]), 3)}
+
+
 def main():
     with ProcessPoolExecutor(16) as pool:
-        made, more = pool.map(made_up, MADE_UP), pool.map(several, SEVERAL)
+        made, more, two = pool.map(made_up, MADE_UP), pool.map(several, SEVERAL), pool.map(apart, (0, .25, .5))
         jobs = list(pool.map(campaign, [(c, b) for c in CAMPAIGNS for b in (False, True)]))
         rows = [{**a, **b} for a, b in zip(jobs[::2], jobs[1::2])]
-        made, more = list(made), list(more)
+        made, more, two = list(made), list(more), list(two)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"sequences": SEQUENCES, "runs_per_sequence": LENGTH, "seed": SEED, "campaigns": rows,
-                               "made_up_sequences": SEQUENCES // 5, "made_up": made, "several_tools": more}, indent=1) + "\n")
+                               "made_up_sequences": SEQUENCES // 5, "made_up": made, "several_tools": more, "tools_of_different_tasks": two}, indent=1) + "\n")
     print(f"{'campaign':44} {'always':>7} | {'brake':>6} {'trimmed':>8} | {'+billed':>7} {'trimmed':>8}")
     for r in rows:
         a, b = r["without_billed_tokens"], r["with_billed_tokens"]
@@ -218,7 +240,7 @@ def main():
     for m in made:
         print(f"{m['change']:>+28.0%} {m['runs_without_the_tool']:>12.0%} {m['spread']:>7} {m['share_of_runs_trimmed']:>8.0%} {m['stops']:>6}")
     print()
-    for m in more:
+    for m in more + two:
         print(m)
 
 

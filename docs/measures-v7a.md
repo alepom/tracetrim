@@ -45,9 +45,9 @@ complete outputs:
 | `gpt-5.6-terra`, SEO | 0.606 | 0.618 | 0.618 | 92% |
 | `gpt-5.6-terra`, hard billing | 1.004 | 1.002 | 1.002 | 53% |
 | `gemini-3.8-flash`, hard billing | 1.632 | 1.119 | 1.089 | 13% |
-| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.051 | 45% |
-| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.048 | 1.021 | 24% |
-| `gemini-helium`, ordinary billing | 1.090 | 1.034 | 1.013 | 14% |
+| `gemini-3.8-flash`, ordinary billing | 1.108 | 1.101 | 1.060 | 53% |
+| `gemini-4-hydrogen`, ordinary billing | 1.084 | 1.048 | 1.032 | 36% |
+| `gemini-helium`, ordinary billing | 1.090 | 1.034 | 1.014 | 15% |
 
 - Where trimming saves, the brake leaves nearly all of the saving; where it costs, it removes a good part of the extra
   cost, more with the billed tokens. What is left is the price of the trials and of the runs before a stop.
@@ -86,3 +86,7 @@ again, every tool called in every run, spread 0.25; input over that of whole res
 
 A bad tool that only the billed tokens can see takes the good ones with it when the sum is a loss, and goes unseen when
 the sum is a saving. A tool whose fields are asked back is seen by itself, from the balance.
+
+Each tool is judged on the runs that called it, since another tool's tasks may be of another size. With two tools of
+different tasks, one ten times the other, where the small one costs 30% more until run 30 and then both save 20%, the
+small one is trimmed again in 98% to 100% of its runs from run 50 on.

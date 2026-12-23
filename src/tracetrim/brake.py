@@ -6,8 +6,8 @@ v7a). Two signals, both over the last runs in which the tool was trimmed:
 
 - `balance`, always available: the tokens removed from the results of a tool, against an estimate of what the `expand`
   requests on them cost. An estimate, on the low side: the proxy does not see the prompt or what the model writes.
-- `billed`, when the billed tokens of each response are known (`AutoTrim.usage`, LangGraph): the input of the runs with
-  a tool trimmed, against that of the runs that called the same tools while nothing was. It also sees what the
+- `billed`, when the billed tokens of each response are known (`AutoTrim.usage`, LangGraph): for each tool,
+  the input of the runs that called it with something trimmed, against that of the runs that called it with nothing trimmed. It also sees what the
   first cannot, such as a trimmed result that a provider bills more because it is no longer valid JSON. Tasks differ in
   size, so the difference must be larger than its standard error. Output is left out: it varies from run to run far
   more than trimming changes it.
@@ -16,8 +16,8 @@ A tool stopped is not stopped for good. After `FIRST_PAUSE` runs it is trimmed a
 now (another model, other tasks, a better projection) it goes on, otherwise the next pause is twice as long, up to
 `MAX_PAUSE`. The runs of a pause, whole, are also the fresh term of comparison for `billed`.
 
-`billed` is about whole runs: it says that trimming costs, not which tool does. So it stops every tool trimmed, together,
-unless `balance` names one; or, when some tools were paying and others joined for a trial, those on trial only.
+`billed` is about whole runs: it says that trimming costs, not which tool does. So it stops every tool trimmed in those
+runs, together, unless `balance` names one; or, when some were paying and others joined for a trial, those on trial only.
 
 While stopped, results are still re-serialised without spaces, which loses nothing: only fields are no longer removed.
 The same rule (`step`) runs in the library and in the simulation on the recorded runs (experiments/v19/brake.py).
@@ -122,29 +122,31 @@ def verdict(runs: dict[int, dict], tool: str, since: int, unit: str = "tokens", 
             "reason": BALANCE if cost > saved and asked >= expand_runs else None}
 
 
-def billed(runs: dict[int, dict], tools, since: int, cached: float = CACHED) -> dict | None:
-    """The billed input of the runs after `since` with one of `tools` trimmed, over that of the last runs that called
-    one of them with nothing trimmed. None: not known. `costs`: more, by more than MARGIN standard errors; `pays`: not
-    more; neither: too close, or too few runs yet (`runs`)."""
+def billed(runs: dict[int, dict], tool: str, since: int, cached: float = CACHED) -> dict | None:
+    """The billed input of the runs after `since` that called `tool` with something trimmed, over that of the last runs
+    that called it with nothing trimmed: another tool's tasks may be of another size. None: not known. `costs`: more, by more than MARGIN standard errors; `pays`: not
+    more; neither: too close, or too few runs yet (`runs`).
+    `cut`: the tools trimmed in those runs."""
     # A run saved before 1.9 does not say whether a tool was trimmed: once one was, its whole results prove nothing.
     first = min((n for n, r in runs.items() if any(removed(r, t) for t in r["tools"])), default=float("inf"))
-    after, whole = [], []
+    after, whole, cut = [], [], []
     for n in sorted(runs):
         r, value = runs[n], billed_input(runs[n], cached)
-        if value is None or not any(t in r["tools"] for t in tools):
+        if value is None or tool not in r["tools"]:
             continue
         if any(was_cut(r, t) for t in r["tools"]):
             if n > since and EARLIER not in r.get("cut", {}).values():
                 after.append(value)
+                cut.append({t for t in r["tools"] if was_cut(r, t)})
         elif "cut" in r or n < first:
             whole.append(value)
     after, whole = after[-WINDOW:], whole[-BASELINE:]
     if len(whole) < TRIAL_RUNS or not mean(whole):
         return None
     if len(after) < TRIAL_RUNS:
-        return {"runs": len(after), "costs": False, "pays": False}
+        return {"runs": len(after), "costs": False, "pays": False, "cut": set()}
     more = mean(after) - mean(whole)
-    return {"runs": len(after), "input_ratio": round(mean(after) / mean(whole), 3), "pays": more <= 0,
+    return {"runs": len(after), "input_ratio": round(mean(after) / mean(whole), 3), "pays": more <= 0, "cut": set().union(*cut[-WINDOW:]),
             "costs": more > MARGIN * sqrt(variance(after) / len(after) + variance(whole) / len(whole))}
 
 
@@ -165,16 +167,23 @@ def step(state: dict, tools, runs: dict[int, dict], now: int, *, stopped=(), wai
                 stops[tool] = BALANCE
             elif not runs and tool in stopped:
                 stops[tool] = EXPAND
-    b = billed(runs, active, max((out[t]["billed_since"] for t in active), default=0), cached)
-    if not stops and b and b["costs"]:
-        joined = [t for t in active if out[t]["status"] == "trial"]
-        stops = dict.fromkeys(joined or [t for t in active if any(n > out[t]["since"] and was_cut(r, t) for n, r in runs.items())], BILLED)
+    judged = {t: billed(runs, t, out[t]["billed_since"], cached) for t in active}
+    because = {}                                 # tool stopped by the billed input -> the judgement that did it
+    if not stops:
+        for b in judged.values():
+            if b and b["costs"]:
+                blamed = [t for t in active if t in b["cut"]]
+                for t in [t for t in blamed if out[t]["status"] == "trial"] or blamed:
+                    because.setdefault(t, b)
+        because.update({t: judged[t] for t in because if judged[t] and judged[t]["costs"]})      # its own, when there is one
+        stops = dict.fromkeys(because, BILLED)
     for tool, v in active.items():
-        s = out[tool]
+        s, b = out[tool], judged[tool]
         if tool in stops:
             s["pause"] = min(MAX_PAUSE, 2 * s["pause"]) or FIRST_PAUSE
             s.update(status="paused", reason=stops[tool], stops=s["stops"] + 1, at=now, retry_at=now + s["pause"],
-                     last={**(v or {}), **({"billed_runs": b["runs"], "input_ratio": b["input_ratio"]} if stops[tool] == BILLED else {})})
+                     last={**(v or {}), **({"billed_runs": because[tool]["runs"], "input_ratio": because[tool]["input_ratio"]}
+                                         if tool in because else {})})
             continue
         if stops:
             s["billed_since"] = now              # those runs held the cost of the tools stopped now

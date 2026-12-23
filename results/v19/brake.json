@@ -124,13 +124,13 @@
     "stops": 2.2
    },
    "with_billed_tokens": {
-    "cost": 1.051,
+    "cost": 1.06,
     "p5_p95": [
-     1.012,
+     1.033,
      1.096
     ],
-    "share_of_runs_trimmed": 0.452,
-    "stops": 11.8
+    "share_of_runs_trimmed": 0.534,
+    "stops": 10.3
    }
   },
   {
@@ -150,13 +150,13 @@
     "stops": 8
    },
    "with_billed_tokens": {
-    "cost": 1.021,
+    "cost": 1.032,
     "p5_p95": [
-     1.0,
-     1.043
+     1.013,
+     1.048
     ],
-    "share_of_runs_trimmed": 0.237,
-    "stops": 14.5
+    "share_of_runs_trimmed": 0.356,
+    "stops": 12.4
    }
   },
   {
@@ -176,13 +176,13 @@
     "stops": 11.2
    },
    "with_billed_tokens": {
-    "cost": 1.013,
+    "cost": 1.014,
     "p5_p95": [
-     0.999,
-     1.027
+     1.001,
+     1.029
     ],
-    "share_of_runs_trimmed": 0.144,
-    "stops": 16.0
+    "share_of_runs_trimmed": 0.154,
+    "stops": 15.7
    }
   }
  ],
@@ -384,6 +384,23 @@
    "input": 0.873,
    "good_trimmed": 0.852,
    "bad_trimmed": 0.0
+  }
+ ],
+ "tools_of_different_tasks": [
+  {
+   "spread": 0,
+   "light_trimmed_from_run_50": 1,
+   "heavy_trimmed": 0.95
+  },
+  {
+   "spread": 0.25,
+   "light_trimmed_from_run_50": 0.99,
+   "heavy_trimmed": 0.946
+  },
+  {
+   "spread": 0.5,
+   "light_trimmed_from_run_50": 0.981,
+   "heavy_trimmed": 0.921
   }
  ]
 }

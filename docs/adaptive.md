@@ -142,7 +142,7 @@ stops trimming the tools for which it does not. The question stays open: later i
 | Signal | Stops when | Available |
 | - | - | - |
 | balance | what the `expand` requests cost, estimated, is more than the tokens removed, with requests from at least 2 runs (the larger of `--switch-off-runs` and, with `--promote`, `--promote-runs`) | always, unless `--no-breakdown` |
-| billed input | the last 10 runs (at least 3) with a tool trimmed were billed more input than the last 10 (at least 3) that called one of the same tools with every result whole, by more than the standard error of the difference | with the billed tokens (`AutoTrim.usage`, LangGraph), unless `--no-breakdown` |
+| billed input | the last 10 runs (at least 3) that called the tool, with something trimmed, were billed more input than the last 10 (at least 3) that called it with every result whole, by more than the standard error of the difference | with the billed tokens (`AutoTrim.usage`, LangGraph), unless `--no-breakdown` |
 | `expand` rate | the rule above: half of the results expanded, at least 4, from at least `--switch-off-runs` runs. Where the tokens are counted, only if the balance is negative too, so with `--no-breakdown` it is the only one | always |
 
 **When it tries again.** After 10 runs the tool is trimmed again, for a trial of 3 runs or more, until the numbers say
@@ -153,9 +153,9 @@ twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a l
 - The cost of a request is an estimate, on the low side: the proxy sees neither the prompt nor what the model writes. It
   counts the reply, 250 tokens for writing the request, and 40% of what the model had received so far for reading it
   again (`tracetrim.brake`, with the measures behind each number).
-- The billed input is that of whole runs: it says that trimming costs, not which tool does. It stops every tool trimmed,
-  together, unless the balance names one; when some were paying and others joined for a trial, those on trial only. A
-  tool that costs beside others that save more goes unseen.
+- The billed input is that of whole runs: it says that trimming costs, not which tool does. It stops every tool trimmed
+  in those runs, together, unless the balance names one; when some were paying and others joined for a trial, those on trial only. A
+  tool that costs beside others that save more goes unseen, and so does one called in fewer than 3 runs with whole results.
 - A large request that comes rarely, less than twice in 10 trimmed runs, does not stop a tool.
 - Tasks differ in size, and the billed input with them: a small loss may go unseen, and a tool that saves may now and
   then be stopped by mistake ([how often](measures-v7a.md#the-brake-simulated-on-every-campaign)).
