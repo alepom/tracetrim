@@ -72,6 +72,10 @@ DONE = {
                                               "Your final answer, verbatim: the answer only, not the conversation."}}},
 }
 DONE_REPLY = "Recorded."     # constant, and terminal: it never asks the model for anything else
+# When the proxy asks for the final answer (1.9, `--closing`). Closing a run with `tracetrim_done` makes the model write its
+# answer twice and take one more turn: on short runs, more than trimming saves (docs/measures-v9a.md, part C).
+ALWAYS, LIGHT = "always", "light"
+ANSWER_EVERY = 10             # light: once learned, one run in this many is asked for its answer
 # A tool is switched off when, over at least EXPAND_MIN_CALLS trimmed calls,
 # the agent asked to expand at least EXPAND_MAX_RATE of them.
 EXPAND_MIN_CALLS = 4
@@ -284,7 +288,9 @@ class Learner:
                       # `expand_runs`, the runs those requests came from; `sampling`, per tool.
                       "expand_runs": {}, "sampling": {},
                       # Results passed whole because the filtered one would not have been shorter.
-                      "full_cheaper": {}}
+                      "full_cheaper": {},
+                      # Since 1.9: the runs closed without an answer since the last with one (`wants_answer`).
+                      "unanswered": 0}
         # A state that cannot be read is an error, not a missing file (store.present: on Python 3.14 exists() hid the
         # error, and the counters and the tools switched off started again).
         text = store.read_text(self.state_path)
@@ -373,6 +379,8 @@ class Learner:
         if not later:
             return False
         self.state["runs"] = max(later)
+        for n in sorted(later):
+            self.state["unanswered"] = 0 if later[n] else self.state["unanswered"] + 1
         self.state["complete_runs"] += sum(later.values())
         self.state["report_pending"] = True
         store.write_json(self.state_path, self.state)
@@ -689,6 +697,13 @@ class Learner:
             self.state["refused_closings"] += 1
             self._save()
 
+    def wants_answer(self) -> bool:
+        """`--closing light`: whether the next run should be closed with its answer. While learning, always; then one
+        run in ANSWER_EVERY, and the one after a run without an answer in which the agent asked a hidden field back:
+        what is trimmed may no longer fit the tasks, and only an answer shows what they use."""
+        with self.lock:
+            return self.state["complete_runs"] < self.min_runs or self.state["unanswered"] >= ANSWER_EVERY - 1
+
     def _next_run(self) -> int:
         # Also from the files: if the process died after writing a trace and
         # before saving the state, the next run must not overwrite it.
@@ -839,6 +854,8 @@ class Learner:
         # A measure: it never stops a closing.
         if not self.durable_closes:
             self._check_grounding(path, complete)
+        asked_back = any(n["kind"] == "expand" and n.get("counts") for n in notes)
+        self.state["unanswered"] = 0 if complete else ANSWER_EVERY if asked_back else self.state["unanswered"] + 1
         if complete:
             self.state["complete_runs"] += 1
             self.run.answered_at = time.time()
@@ -1471,8 +1488,8 @@ class AutoTrim:
     `keep_server_text=False` lets learning remove also a long text at the top of a result, the same in every call:
     words of the tool for the model, kept since 1.9 (tracetrim.results.server_texts).
 
-    `hidden_values=True` writes on the `[trimmed]` line the value of a hidden field when it is the same in every record
-    of the result (`data[].footer=null`), so that the agent does not ask back what is empty. Off by default. Since 1.9.
+    `hidden_values=False` stops writing on the `[trimmed]` line the value of a hidden field when it is the same in every record
+    of the result (`data[].footer=null`), there so that the agent does not ask back what is empty. Since 1.9.
 
     `adaptive=Adaptive(brake=False)` goes on trimming a tool even when what the agent asks back costs more than
     trimming saves; by default tracetrim stops for a while and tries again (tracetrim.brake). Since 1.9.
@@ -1488,7 +1505,7 @@ class AutoTrim:
                  breakdown: bool = True, protect_ids: str = "all", learning: str = "1.1",
                  keep_positions: bool = True, skill_version: str | None = None, text_preview: int = TEXT_PREVIEW,
                  keep_fields: dict[str, list[str]] | None = None, notice: str = "line", prices: dict | None = None,
-                 keep_foreign_text: bool = False, keep_server_text: bool = True, hidden_values: bool = False):
+                 keep_foreign_text: bool = False, keep_server_text: bool = True, hidden_values: bool = True):
         self.engine = Engine(Learner(workdir, min_runs, adaptive=adaptive, protect_ids=protect_ids, learning=learning,
                                      compact=compact, keep_positions=keep_positions, keep_fields=keep_fields,
                                      keep_foreign_text=keep_foreign_text, prices=prices,

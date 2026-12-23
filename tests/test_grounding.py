@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from tracetrim import grounding
 from tracetrim.auto import AutoTrim
 from tracetrim.cli import main
@@ -226,3 +228,10 @@ def test_a_number_matches_a_value_times_100_only_when_written_as_a_percentage():
     out = json.dumps({"rollout": {"replicas": 6}})
     assert grounding.unsupported(trace("It timed out after 600 seconds.", [out]))[1] == ["600"]
     assert grounding.unsupported(trace("Success rate 600%? No: 6 replicas.", [out]))[1] == []
+
+
+@pytest.mark.parametrize("said, source", [("6,582", "6582"), ("153,902", "153 902"), ("1.234.567", "1,234,567"), ("6582", "6,582")])
+def test_a_number_in_a_text_is_the_same_however_it_is_grouped(said, source):
+    out = json.dumps({"abstract": f"We studied {source} adults."})
+    assert grounding.unsupported(trace(f"A study of {said} adults.", [out])) == (1, [])
+    assert grounding.unsupported(trace(f"A study of {said[:-1]}9 adults.", [out]))[1] == ([] if said[-1] == "9" else [said[:-1] + "9"])

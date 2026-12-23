@@ -135,9 +135,12 @@ class TraceTrim:
     `idle_seconds`: a conversation that resumes after this pause starts a new run; the calls of the old one are kept
     for telemetry, as the proxy does when its pause closes a run. None (the default): no pause, close runs with
     `tracetrim_done` or `close`.
-    `messages_key`: the key of the messages in the graph's state, as given to `ToolNode` (default `"messages"`)."""
+    `messages_key`: the key of the messages in the graph's state, as given to `ToolNode` (default `"messages"`).
+    `done_tool=False` (1.9): `tools` and `instructions` leave out `tracetrim_done`, which makes the model write its answer
+    twice; close each run from code, with `close(thread_id, answer, messages=out["messages"])`."""
 
     def __init__(self, workdir: str | Path, *, idle_seconds: float | None = None, messages_key: str = "messages",
+                 done_tool: bool = True,
                  **options: Any):
         self.auto = AutoTrim(workdir, **options)
         self.idle_seconds = idle_seconds
@@ -153,15 +156,16 @@ class TraceTrim:
         trimmer = self.auto.engine.trimmer
         trimmer.shared = True                    # an error never names the call_ids of other conversations
         trimmer.on_forget = lambda cid: self._owners.pop(cid, None)
-        self.tools = [_schema_tool(expand_tool(self.auto.skill_version, self.auto.notice)), _schema_tool(DONE)]
+        self.tools = [_schema_tool(expand_tool(self.auto.skill_version, self.auto.notice)), *([_schema_tool(DONE)] if done_tool else [])]
+        self.done_tool = done_tool
         self._names = {t.name for t in self.tools}
 
     # -- what the model is given -------------------------------------------------------------------------------
     @property
     def instructions(self) -> str:
-        """The tracetrim skill, with the part on `tracetrim_done`: add it to the system prompt."""
+        """The tracetrim skill, with the part on `tracetrim_done` when the model has it: add it to the system prompt."""
         from .skill import text
-        return for_notice(text(strategy=self.auto.strategy, done=True, version=self.auto.skill_version),
+        return for_notice(text(strategy=self.auto.strategy, done=self.done_tool, version=self.auto.skill_version),
                           self.auto.notice)
 
     @property

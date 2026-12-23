@@ -176,12 +176,15 @@ class Options:
     keep_server_text: bool = True        # 1.9: a text the server writes for the model is not removed (--auto)
     keep_foreign_text: bool = False      # 1.8: keep the free-text fields written in another language than the answers (--auto)
     text_preview: int | None = None      # characters of hidden free text shown on the [trimmed] line; None: as the config says (40 when it says nothing), 0: off
-    hidden_values: bool | None = None    # 1.9: on the [trimmed] line, the value of a hidden field that is the same in every record; None: as the config says (off)
+    hidden_values: bool | None = None    # 1.9: on the [trimmed] line, the value of a hidden field that is the same in every record; None: on with --auto, else as the config says (off)
 
     isolate_sessions: bool = False    # HTTP automatic mode only
     # --auto: reply to tracetrim_done once the run is on disk, and relearn in the background (1.4, off by default:
     # see BackgroundLearning). Off, the reply waits for the relearning, as in 1.3.
     background_relearn: bool = False
+    # --auto, 1.9: "always", every run is closed with tracetrim_done; "light", only while learning and now and then
+    # (Learner.wants_answer): the other runs end with their session, or with the pause.
+    closing: str = "always"
     # The text of the skill and of `expand` (1.4: version 2, the check before declaring information absent);
     # "1" restores the text of 1.3. See tracetrim.skill.VERSIONS.
     skill_version: str = SKILL_VERSION   # not `skill.VERSION`: in this class `skill` is the field above
@@ -494,7 +497,7 @@ def _server(o: Options):
     from mcp import ClientSession, types
     from mcp.server.lowlevel import Server
 
-    from .auto import DONE, DONE_REPLY, Learner, Run
+    from .auto import DONE, DONE_REPLY, LIGHT, Learner, Run
     from .clientlog import ClientLog, SessionKeys
     from .evidence import Adaptive
 
@@ -517,7 +520,7 @@ def _server(o: Options):
                     compact=o.compact, breakdown=o.breakdown, keep_positions=o.keep_positions,
                     # In automatic mode the learned config never carries the key: the option, or the default of 1.5 (40).
                     text_preview=(TEXT_PREVIEW if o.text_preview is None else o.text_preview) if learner else o.text_preview,
-                    keep_fields=o.keep_fields, hidden_values=o.hidden_values)
+                    keep_fields=o.keep_fields, hidden_values=o.hidden_values if o.hidden_values is not None or not learner else True)
     offers_expand = engine.policy is not None or learner is not None
     rec = Path(o.record).open("a", encoding="utf-8") if o.record else None
     live = Live(o.quiet)
@@ -776,6 +779,44 @@ def _server(o: Options):
         exposed = {v: k for k, v in routes.items()}
         return [t.model_copy(update={"name": exposed[(n, t.name)]}) for n, ts in listed.items() for t in ts]
 
+    known: set[bytes] = set()                # the open transport sessions, when they are isolated
+    unasked: set[bytes | None] = set()       # `--closing light`: those whose last listing had no tracetrim_done
+
+    def transport_key(connection):
+        """The key of an isolated session; its run is closed when the client ends it."""
+        key = session_keys.transport_key(connection)
+        at_exit = getattr(connection, "exit_stack", None)
+        if key is not None and key not in known and at_exit is not None:
+            known.add(key)
+
+            def ended():
+                known.discard(key)
+                unasked.discard(key)
+                isolated.ended(key)
+            at_exit.callback(ended)
+        return key
+
+    async def offers_done(ctx) -> bool:
+        """Whether this listing has `tracetrim_done`. With `--closing light` a client that lists the tools again starts
+        another task: a run that was not asked for its answer ends here, so that its calls are never taken for those of
+        a run that is (a client with one session for every task, or none)."""
+        if o.closing != LIGHT:
+            return True
+        key = transport_key(getattr(ctx.session, "_connection", None)) if isolated else None
+        if key in unasked:
+            session = isolated.sessions.get(key) if isolated else None
+            if session and session.run.events:
+                async with isolated.request(session, closing=True):
+                    with learner.use_run(session.run):
+                        await close_idle(session)
+            elif not isolated and learner.events:
+                await close_idle()
+            if background is not None:
+                await background.settled()
+        wanted = learner.wants_answer()
+        (unasked.discard if wanted else unasked.add)(key)
+        return wanted
+
     async def list_tools(ctx, params):
         up = await upstream_tools(ctx.lifespan_context["sessions"])
         # The proxy rewrites outputs, so an upstream output schema no longer
@@ -786,11 +827,12 @@ def _server(o: Options):
         if offers_expand:
             tools.append(types.Tool(**expand_tool(o.skill_version)))
         if learner:
-            tools.append(types.Tool(**DONE))
             if background is not None:
                 await background.settled()        # recorded after the relearning in progress, which reads the list
             if learner.finish_pending():
                 await relearn_now(quiet=True)
+            if await offers_done(ctx):
+                tools.append(types.Tool(**DONE))
             # The list as published, for the report's section on tool definitions. A record
             # that fails costs the section, never the listing.
             try:
@@ -803,7 +845,7 @@ def _server(o: Options):
         received = time.time()                    # before any wait: the pause after an answer ends here
         if isolated:
             connection = getattr(ctx.session, "_connection", None)
-            session = isolated.session(session_keys.transport_key(connection))
+            session = isolated.session(transport_key(connection))
         if learner and params.name not in ("tracetrim_done", "expand"):
             # Now, in the order of arrival: the first call after the reply to an answer is the one the pause is
             # measured to, whichever result comes back first (REVISIONE-14b-quinquies).
@@ -976,10 +1018,13 @@ def _server(o: Options):
 
     # The skill explains expand and tracetrim_done: published whenever expand is offered.
     publish = o.skill and offers_expand
+    # With `--closing light` the tool is there only at times, and its description says what to do: the skill, which a
+    # host may keep, does not ask for it.
+    skill_done = learner is not None and o.closing != LIGHT
     server = Server("tracetrim-proxy", version=VERSION, lifespan=upstream, on_list_tools=list_tools,
                     on_call_tool=call_tool,
                     # One sentence, for hosts that show a server's instructions and do not load skills.
-                    instructions=skill.pointer(done=learner is not None) if publish else None)
+                    instructions=skill.pointer(done=skill_done) if publish else None)
     if o.log_client:
         client_log = ClientLog(o.log_client, session_keys)
 
@@ -996,7 +1041,7 @@ def _server(o: Options):
         server.middleware.append(log_request)
         log(f"client requests logged to {o.log_client} (methods, declared capabilities, names: no arguments or results)")
     if publish:
-        entry = publish_skill(server, strategy=o.skill_strategy, done=learner is not None, version=o.skill_version)
+        entry = publish_skill(server, strategy=o.skill_strategy, done=skill_done, version=o.skill_version)
         log(f"skill: {entry['uri']} · {entry['resources'][0]['digest'][:19]}… · strategy "
             f"{'on' if o.skill_strategy else 'off'}")
     elif o.skill_strategy:

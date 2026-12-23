@@ -80,6 +80,12 @@ class HttpRuns:
             else:
                 finished()
 
+    def ended(self, key):
+        """The client closed its session: nothing more can come, so its run is closed now, not after the pause."""
+        if key in self.sessions:
+            self.sessions[key].activity = float("-inf")
+            self.changed.set()
+
     def remember(self, session, call_id):
         if call_id:
             self.owners[call_id] = (session.key, session.run)

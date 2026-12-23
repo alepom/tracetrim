@@ -112,7 +112,7 @@ TEXT_LONG = 500
 # protocol v3e they used at most 0.55 of it (median 0.30: experiments/v3e/replay.py), so the bound leaves the tested
 # previews as they were.
 TEXT_SHARE = 0.75
-# Hidden values (1.9, off by default: `Policy.hidden_values`). A hidden field that holds the same short value in every record
+# Hidden values (1.9, on in automatic mode: `Policy.hidden_values`). A hidden field that holds the same short value in every record
 # of a result is written with it, `data[].footer=null`: there is nothing to ask back. In protocol v7a more than half of
 # the fields the two agents asked back were empty or zero. Only a plain word, number, true, false, null or "", so that
 # a value can neither break the line nor be a text. The empty ones first, as many as fit in TEXT_SHARE of what the cut

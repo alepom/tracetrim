@@ -225,6 +225,8 @@ def cmd_proxy(a):
         raise SystemExit("--background-relearn relearns in the background in automatic mode: add --auto WORKDIR")
     if a.isolate_sessions and not (a.http and a.auto):
         raise SystemExit("--isolate-sessions requires --http PORT and --auto WORKDIR")
+    if a.closing != "always" and not a.auto:
+        raise SystemExit("--closing says when a run is closed with its answer: it works in automatic mode only; add --auto WORKDIR")
     if a.auto and a.config:
         raise SystemExit("--auto manages its own config: do not pass --config")
     defaults = Adaptive()
@@ -256,7 +258,7 @@ def cmd_proxy(a):
     if a.keep_foreign_text and not a.auto:
         raise SystemExit("--keep-foreign-text decides what learning keeps: it needs --auto WORKDIR (with --config, the "
                          "config's \"keep_foreign_text\" decides)")
-    if a.hidden_values and not (a.auto or a.config):
+    if a.hidden_values is not None and not (a.auto or a.config):
         raise SystemExit("--hidden-values shows what trimming hides: it needs --auto WORKDIR or --config")
     if a.text_preview and not (a.auto or a.config):
         raise SystemExit("--text-preview shows what trimming hides: it needs --auto WORKDIR or --config")
@@ -275,11 +277,13 @@ def cmd_proxy(a):
                 skill=not a.no_skill, skill_strategy=a.skill_strategy,
                 compact=False if a.no_compact else None,
                 keep_positions=False if a.no_keep_positions else None,
-                text_preview=a.text_preview, hidden_values=a.hidden_values or None,
+                text_preview=a.text_preview, hidden_values=a.hidden_values,
                 keep_fields={t: [f for tt, f in a.keep_field if tt == t] for t, _ in a.keep_field} or None,
                 keep_foreign_text=a.keep_foreign_text, keep_server_text=not a.no_keep_server_text,
                 structured=a.structured,
-                breakdown=not a.no_breakdown, log_client=a.log_client, isolate_sessions=a.isolate_sessions,
+                breakdown=not a.no_breakdown, log_client=a.log_client, closing=a.closing,
+                # Without a closing call only the session says where a run ends.
+                isolate_sessions=a.isolate_sessions or bool(a.closing == "light" and a.http and a.auto),
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
                 promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
                 switch_off_runs=a.switch_off_runs, brake=not a.no_brake, protect_ids=a.protect_ids, learning=a.learning,
@@ -611,6 +615,11 @@ def main(argv=None):
     s.add_argument("--skill-version", choices=["1", "2"], default="2",
                    help="text of the skill and of expand: 2 (default since 1.4) adds the check before declaring "
                         "information absent; 1 restores the text of 1.3")
+    s.add_argument("--closing", choices=["always", "light"], default="always",
+                   help="when the agent is asked to close a run with tracetrim_done, which makes it write its answer "
+                        "twice: always (the default), or light: while learning, then one run in 10 and after a run "
+                        "that asked a hidden field back. The other runs end with their session, or after the pause; "
+                        "over HTTP it implies --isolate-sessions (since 1.9; --auto only)")
     s.add_argument("--background-relearn", action="store_true",
                    help="reply to tracetrim_done once the run is recorded and relearn in the background; calls "
                         "meanwhile use the policy in place (--auto only)")
@@ -632,10 +641,11 @@ def main(argv=None):
                         "(descriptions, memos, notes), so that one that holds the answer does not look empty; "
                         "40 by default since 1.5, 0 turns them off (the line of 1.4); with --config, as the config's "
                         "\"text_preview\" says, 40 when it says nothing")
-    s.add_argument("--hidden-values", action="store_true",
+    s.add_argument("--hidden-values", action=argparse.BooleanOptionalAction, default=None,
                    help="write on the [trimmed] line the value of a hidden field when it is the same in every record of "
-                        "the result (data[].footer=null), so that the agent does not ask back what is empty (since 1.9, "
-                        "off by default)")
+                        "the result (data[].footer=null), so that the agent does not ask back what is empty (since 1.9; "
+                        "on by default with --auto; with --config, as the config's \"hidden_values\" says, off when "
+                        "it says nothing)")
     s.add_argument("--keep-field", nargs=2, action="append", default=[], metavar=("TOOL", "FIELD"),
                    help="never hide FIELD of TOOL, whatever learning finds (repeatable). TOOL as the report names it "
                         "(with several servers, server__tool); FIELD as expand takes it, the full path (data[].memo), "

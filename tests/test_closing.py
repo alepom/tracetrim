@@ -1,0 +1,129 @@
+"""`--closing light` (1.9): the final answer is asked for only while learning and now and then."""
+import asyncio
+import json
+
+import pytest
+
+from test_background_relearn import ANSWER, UPSTREAM, capture_learners, capture_uvicorn, start_http, stop_http
+from tracetrim import auto, cli, proxy, skill
+from tracetrim.auto import ANSWER_EVERY, Learner
+
+
+def closed(learner, answer=None, asked_back=False):
+    learner.events.append({"kind": "call", "tool": "t", "arguments": {}, "output": '{"a": 1, "b": 2}'})
+    if asked_back:
+        learner.run.notes.append({"kind": "expand", "tool": "t", "call_id": "c1", "index": 0, "requested": ["b"],
+                                  "recovered": ["b"], "repeat": False, "counts": True, "targeted": ["b"], "broad": False, "after": 1})
+    learner.done(answer)
+
+
+def test_when_the_answer_is_wanted(tmp_path):
+    learner = Learner(tmp_path, 2)
+    asked = []
+    for _ in range(2 + 2 * ANSWER_EVERY):
+        asked.append(learner.wants_answer())
+        closed(learner, "1" if asked[-1] else None)
+    assert asked == [True, True, *([False] * (ANSWER_EVERY - 1) + [True]) * 2]
+    closed(learner)
+    assert not learner.wants_answer()
+    closed(learner, asked_back=True)
+    assert learner.wants_answer() and Learner(tmp_path, 2).wants_answer()
+    closed(learner, "1")
+    assert not learner.wants_answer()
+
+
+def test_a_run_closed_without_an_answer_when_one_was_wanted_leaves_it_wanted(tmp_path):
+    learner = Learner(tmp_path, 1)
+    closed(learner, "1")
+    for _ in range(ANSWER_EVERY + 3):
+        closed(learner)
+    assert learner.wants_answer()
+
+
+@pytest.mark.parametrize("closing", ["always", "light"])
+def test_over_http_a_run_ends_with_its_session(tmp_path, monkeypatch, closing):
+    from mcp import Client
+    servers, learners = capture_uvicorn(monkeypatch), capture_learners(monkeypatch)
+    o = proxy.Options(upstream_cmd=UPSTREAM, auto_dir=str(tmp_path / "work"), quiet=True, min_runs=2, idle_seconds=300,
+                      isolate_sessions=True, background_relearn=True, closing=closing)
+
+    async def go():
+        task, url = await start_http(o, servers)
+        offered = []
+        try:
+            for i in range(4):
+                async with Client(url, mode="legacy") as client:
+                    offered.append("tracetrim_done" in {t.name for t in (await client.list_tools()).tools})
+                    assert not (await client.call_tool("volumes", {})).is_error
+                    if offered[-1] and i < 3:
+                        await client.call_tool("tracetrim_done", {"answer": ANSWER})
+                for _ in range(100):             # far less than the pause
+                    if learners[-1].state["runs"] == i + 1:
+                        break
+                    await asyncio.sleep(0.05)
+                assert learners[-1].state["runs"] == i + 1
+        finally:
+            await stop_http(task, servers)
+        return offered
+    assert asyncio.run(go()) == ([True] * 4 if closing == "always" else [True, True, False, False])
+    names = sorted(p.name for p in (tmp_path / "work/traces").iterdir())
+    kept = 3 if closing == "always" else 2
+    assert names == [f"run-000{i}{'' if i <= kept else '-noanswer'}.jsonl" for i in range(1, 5)]
+    # The savings of a run with no answer are counted: the brake judges by them.
+    assert len(json.loads((tmp_path / "work/savings.json").read_text())["runs"]) == 4
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_a_client_with_one_session_for_every_task_never_mixes_them(tmp_path, monkeypatch, shared):
+    """It lists the tools at each task: the runs not asked for an answer end there."""
+    from mcp import Client
+    kw = {"shared": True, "isolate_sessions": True} if shared else {}
+    server, learner = proxy._server(proxy.Options(upstream_cmd=UPSTREAM, auto_dir=str(tmp_path / "work"), quiet=True, min_runs=2,
+                                                  idle_seconds=300, closing="light", **kw))
+    monkeypatch.setattr(auto, "ANSWER_EVERY", 3)
+
+    async def go():
+        offered = []
+        async with Client(server, mode="legacy") as client:
+            for i in range(6):
+                offered.append("tracetrim_done" in {t.name for t in (await client.list_tools()).tools})
+                for _ in range(i + 1):
+                    assert not (await client.call_tool("volumes", {})).is_error
+                if offered[-1]:
+                    await client.call_tool("tracetrim_done", {"answer": ANSWER})
+        return offered
+    assert asyncio.run(go()) == [True, True, False, False, True, False]
+    calls = {p.name: sum('"kind": "call"' in line for line in p.open()) for p in sorted((tmp_path / "work/traces").iterdir())}
+    got = {"run-0001.jsonl": 1, "run-0002.jsonl": 2, "run-0003-noanswer.jsonl": 3, "run-0004-noanswer.jsonl": 4, "run-0005.jsonl": 5}
+    assert {k: v for k, v in calls.items() if not k.startswith("run-0006")} == got
+
+
+def test_the_skill_asks_for_the_closing_only_when_it_is_always_there(tmp_path):
+    for closing, there in (("always", True), ("light", False)):
+        server, _ = proxy._server(proxy.Options(upstream_cmd=UPSTREAM, auto_dir=str(tmp_path / closing), quiet=True, closing=closing))
+        assert server.instructions == skill.pointer(done=there)
+
+
+def test_the_option(monkeypatch):
+    seen = []
+
+    async def serve(o, **_):
+        seen.append((o.closing, o.isolate_sessions))
+    monkeypatch.setattr("tracetrim.proxy.serve", serve)
+    monkeypatch.setattr("tracetrim.proxy.serve_http", serve)
+    base = ["proxy", "--upstream-cmd", "x", "--auto", "w"]
+    cli.main(base)
+    cli.main([*base, "--closing", "light"])
+    cli.main([*base, "--closing", "light", "--http", "1"])
+    assert seen == [("always", False), ("light", False), ("light", True)]
+    with pytest.raises(SystemExit, match="--auto"):
+        cli.main(["proxy", "--upstream-cmd", "x", "--closing", "light"])
+
+
+def test_langgraph_without_the_closing_tool(tmp_path):
+    pytest.importorskip("langgraph")
+    from tracetrim.langgraph import TraceTrim
+    assert [t.name for t in TraceTrim(tmp_path / "a").tools] == ["expand", "tracetrim_done"]
+    tt = TraceTrim(tmp_path / "b", done_tool=False)
+    assert [t.name for t in tt.tools] == ["expand"] and "tracetrim_done" not in tt.instructions
+    assert auto.DONE["name"] in TraceTrim(tmp_path / "a").instructions

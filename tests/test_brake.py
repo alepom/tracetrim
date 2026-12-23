@@ -352,7 +352,23 @@ def test_the_command_line_options(monkeypatch):
     base = ["proxy", "--upstream-cmd", "true"]
     cli.main([*base, "--auto", "w"])
     cli.main([*base, "--auto", "w", "--no-brake", "--hidden-values"])
-    assert seen == [(True, None), (False, True)]
+    cli.main([*base, "--auto", "w", "--no-hidden-values"])
+    assert seen == [(True, None), (False, True), (True, False)]
     for option in ("--no-brake", "--hidden-values"):
         with pytest.raises(SystemExit, match="--auto"):
             cli.main([*base, option])
+
+
+def test_the_values_are_on_in_automatic_mode_only(tmp_path):
+    from tracetrim import proxy
+    config = tmp_path / "c.json"
+    config.write_text('{"format": "tracetrim/config@1", "tools": {}}')
+    engines = []
+    real = proxy.Engine
+    for given, auto_dir, expected in ((None, True, True), (False, True, False), (None, False, False), (True, False, True)):
+        with pytest.MonkeyPatch.context() as m:
+            m.setattr(proxy, "Engine", lambda *a, **k: engines.append(real(*a, **k)) or engines[-1])
+            proxy._server(proxy.Options(upstream_cmd="true", quiet=True, hidden_values=given,
+                                        **({"auto_dir": str(tmp_path / f"w{given}")} if auto_dir else {"config": str(config)})))
+        assert engines[-1].policy.hidden_values is expected
+    assert AutoTrim(tmp_path / "a").engine.policy.hidden_values and not AutoTrim(tmp_path / "b", hidden_values=False).engine.policy.hidden_values

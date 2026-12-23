@@ -52,6 +52,9 @@ _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 # A number written as a percentage: only then is it compared with the outputs' values times 100. Without the
 # sign, `600` would match any 6 of the outputs (it did, on C5, during the review).
 _PERCENT = re.compile(r"(\d+(?:[.,]\d+)*)\s?(?:%|per ?cento|percent)", re.I)
+# The same number grouped in thousands, or not: an answer writes `6,582` or `153 902` where a text of the outputs has
+# `6582` or `153,902` (1.9). The numbers of a JSON result are compared as numbers (`close`); these are inside texts.
+_GROUPED = re.compile(r"(?<![\w.,])[1-9]\d{0,2}(?:([.,'\u2019 \u00a0\u202f])\d{3})(?:\1\d{3})*(?![\w]|[.,]\d)")
 TOLERANCE = 0.05          # a rounding: within 5% of a value of the outputs
 
 
@@ -60,6 +63,11 @@ def _body(text: str) -> str:
     from parsing, and amounts and dates would be matched only as plain words; inside it (1.6, notice="json"), the
     notice's own names would be matched as values of the result."""
     return split_notice(text)[0]
+
+
+def ungrouped(text: str) -> set[str]:
+    """The digits of the numbers this text writes in groups of thousands: `6,582` gives `6582`."""
+    return {"".join(ch for ch in m[0] if ch.isdigit()) for m in _GROUPED.finditer(text)}
 
 
 def support(texts) -> tuple[set[str], list[float]]:
@@ -79,10 +87,12 @@ def support(texts) -> tuple[set[str], list[float]]:
                     out.update(k)
                 if isinstance(v, str):
                     out.update(words(v))
+                    out.update(ungrouped(v))
                 elif isinstance(v, (int, float)) and not isinstance(v, bool):
                     numbers.append(float(v))
         else:
             out.update(words(text))
+            out.update(ungrouped(text))
     return out, numbers
 
 
@@ -137,7 +147,7 @@ def unsupported(trace: Trace) -> tuple[int, list[str]]:
                              + [e.text for e in trace.events if e.kind == "call"])
     percents = set(_PERCENT.findall(answer_of(trace)))
     missing = list(dict.fromkeys(w for w in values
-                                 if w.lower() not in known and not close(w, numbers, percent=w in percents)))
+                                 if w.lower() not in known and not ungrouped(w) & known and not close(w, numbers, percent=w in percents)))
     return len(values), missing
 
 
