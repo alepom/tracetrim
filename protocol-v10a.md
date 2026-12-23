@@ -1,6 +1,6 @@
 # Protocol v10a · Does tracetrim save with Gemini where tool results are most of the cost?
 
-**Draft of 23 December 2026, not approved: no run before the author's approval, the lock and the commit.**
+**Stage 1 approved by the author on 23 December 2026, before any run, and frozen in `protocol-v10a.lock`. Stage 2 needs an approval of its own.**
 
 ## Why
 
