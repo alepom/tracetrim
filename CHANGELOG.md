@@ -15,6 +15,13 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   many requests, until now for good, is tried again too, and that rule no longer stops a tool that saves more than the
   requests cost. `--no-brake`, `Adaptive(brake=False)`: as before.
   [docs/adaptive.md](docs/adaptive.md#the-brake).
+- **Changed behaviour: the proxy asks for the answer only when it learns from it.** To close a run with `tracetrim_done` the
+  agent writes its answer twice and takes one more turn: on short runs, more than trimming saves. The tool is now listed
+  while tracetrim is learning, then in one run in 10 and after a run in which the agent asked a hidden field back; the
+  published skill no longer mentions it. Measured in protocol v9b on a real MCP server: 0.782 [0.691, 0.915] times the
+  cost of closing every run ([docs/measures-v9a.md](docs/measures-v9a.md)). The other runs count for the brake and the report, not
+  for learning, and their answers are not checked. `--closing always`: as before. If you pasted the skill's text into
+  a prompt, print it again with `tracetrim skill --no-done`. [docs/adaptive.md](docs/adaptive.md#the-light-closing).
 - **Changed behaviour: the values of hidden fields.** In automatic mode the `[trimmed]` line also gives the value of a hidden
   field that is the same in every record (`data[].footer=null`). On the runs of protocol v7a more than half of what two
   agents asked back was empty or zero. Measured in protocol v9a: trimmed runs cost 0.932 [0.894, 0.973] times those without

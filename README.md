@@ -72,7 +72,8 @@ call tracetrim_done once with the complete answer, before you show it; then show
 ```
 
 The agent sees the same tools with the same names (prefixed with the server name only if two
-servers share one), plus `expand` and `tracetrim_done`. The proxy also publishes these instructions
+servers share one), plus `expand` and, while tracetrim is learning and now and then after, `tracetrim_done`
+([why not always](https://github.com/alepom/tracetrim/blob/master/docs/adaptive.md#the-light-closing)). The proxy also publishes these instructions
 as an Agent Skill over MCP (since 0.4; see [docs/skill.md](https://github.com/alepom/tracetrim/blob/master/docs/skill.md)):
 a host that loads MCP skills needs no added line, the others keep it
 ([which hosts do](https://github.com/alepom/tracetrim/blob/master/docs/hosts.md#what-was-verified-host-by-host)).

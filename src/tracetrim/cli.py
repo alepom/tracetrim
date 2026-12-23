@@ -225,7 +225,7 @@ def cmd_proxy(a):
         raise SystemExit("--background-relearn relearns in the background in automatic mode: add --auto WORKDIR")
     if a.isolate_sessions and not (a.http and a.auto):
         raise SystemExit("--isolate-sessions requires --http PORT and --auto WORKDIR")
-    if a.closing != "always" and not a.auto:
+    if a.closing and not a.auto:
         raise SystemExit("--closing says when a run is closed with its answer: it works in automatic mode only; add --auto WORKDIR")
     if a.auto and a.config:
         raise SystemExit("--auto manages its own config: do not pass --config")
@@ -281,9 +281,8 @@ def cmd_proxy(a):
                 keep_fields={t: [f for tt, f in a.keep_field if tt == t] for t, _ in a.keep_field} or None,
                 keep_foreign_text=a.keep_foreign_text, keep_server_text=not a.no_keep_server_text,
                 structured=a.structured,
-                breakdown=not a.no_breakdown, log_client=a.log_client, closing=a.closing,
-                # Without a closing call only the session says where a run ends.
-                isolate_sessions=a.isolate_sessions or bool(a.closing == "light" and a.http and a.auto),
+                breakdown=not a.no_breakdown, log_client=a.log_client, closing=a.closing or "light",
+                isolate_sessions=a.isolate_sessions,
                 background_relearn=a.background_relearn, skill_version=a.skill_version,
                 promote=a.promote, promote_runs=a.promote_runs, sample_rate=a.sample_rate,
                 switch_off_runs=a.switch_off_runs, brake=not a.no_brake, protect_ids=a.protect_ids, learning=a.learning,
@@ -615,11 +614,11 @@ def main(argv=None):
     s.add_argument("--skill-version", choices=["1", "2"], default="2",
                    help="text of the skill and of expand: 2 (default since 1.4) adds the check before declaring "
                         "information absent; 1 restores the text of 1.3")
-    s.add_argument("--closing", choices=["always", "light"], default="always",
+    s.add_argument("--closing", choices=["always", "light"],
                    help="when the agent is asked to close a run with tracetrim_done, which makes it write its answer "
-                        "twice: always (the default), or light: while learning, then one run in 10 and after a run "
-                        "that asked a hidden field back. The other runs end with their session, or after the pause; "
-                        "over HTTP it implies --isolate-sessions (since 1.9; --auto only)")
+                        "twice: light (the default since 1.9), while learning, then in one run in 10 and after a run "
+                        "that asked a hidden field back; or always, as up to 1.8. The runs not asked for it end when the "
+                        "client lists the tools again, with an isolated session, or after the pause (--auto only)")
     s.add_argument("--background-relearn", action="store_true",
                    help="reply to tracetrim_done once the run is recorded and relearn in the background; calls "
                         "meanwhile use the policy in place (--auto only)")

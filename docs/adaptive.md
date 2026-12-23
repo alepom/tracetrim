@@ -166,6 +166,27 @@ twice as long: 20, 40, then 80 runs at most. After 10 trimmed runs that pay, a l
   brake had stopped is trimmed again at once, and that rule starts counting again: to trim whatever it costs, also give a
   high `--switch-off-runs`. To restore the rule of 0.3.5, `--switch-off-runs 1 --no-brake`.
 
+## The light closing
+
+Since 1.9, on by default in the proxy ([measured](measures-v9a.md#e-the-light-closing)); `--closing always` restores the closing of every run. To
+close a run with `tracetrim_done` the agent writes its whole answer, reads the reply in one more turn, and writes the answer
+again. tracetrim needs the answer to learn, not to trim. So the tool is in the list given to the client:
+
+- while learning, in every run (`--min-runs`);
+- then in one run in 10, to keep learning;
+- and after a run without an answer in which the agent asked a hidden field back: what is trimmed may no longer fit the tasks.
+
+What to know:
+
+- A run not asked for its answer ends when the client lists the tools again, when its session ends (`--isolate-sessions`), after the
+  pause, or at shutdown. It counts for the savings and the brake; nothing is learned from it, and its answer is not checked.
+- A client that lists the tools once and stays connected for days keeps the list it got. If that was after learning, nothing
+  new is learned until it connects again.
+- With several clients at the same time over HTTP, use `--isolate-sessions`: without a closing call, only the session says whose run is whose.
+- The published skill does not mention `tracetrim_done`: its description says when to call it. A line in your own prompt that
+  asks for it only "if the tool is available", as `tracetrim init` prints, still fits.
+- `AutoTrim` never had this call. In LangGraph, `TraceTrim(..., done_tool=False)` and `close` ([langgraph.md](langgraph.md#closing-from-code)).
+
 ## The values of hidden fields (`--hidden-values`)
 
 Since 1.9, on in automatic mode ([measured](measures-v9a.md): 0.932 times the cost without them); `--no-hidden-values` turns them off. The `[trimmed]` line names what was removed, and an agent may ask for a field only to find it

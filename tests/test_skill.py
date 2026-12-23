@@ -153,8 +153,9 @@ def test_the_tool_descriptions_are_enough_without_the_skill():
     assert DONE_REPLY == "Recorded."
 
 
+@pytest.mark.parametrize("closing", ["always", "light"])
 @pytest.mark.parametrize("version", ["1", "2"])
-def test_the_proxy_lists_expand_and_publishes_the_skill_of_its_version(tmp_path, version):
+def test_the_proxy_lists_expand_and_publishes_the_skill_of_its_version(tmp_path, version, closing):
     import asyncio
     import sys
     from mcp import Client
@@ -164,12 +165,12 @@ def test_the_proxy_lists_expand_and_publishes_the_skill_of_its_version(tmp_path,
 
     async def go():
         server, _ = proxy._server(proxy.Options(upstream_cmd=upstream, auto_dir=str(tmp_path), quiet=True,
-                                                skill_version=version))
+                                                skill_version=version, closing=closing))
         async with Client(server) as client:
             tools = {t.name: t for t in (await client.list_tools()).tools}
             assert tools["expand"].description == expand_tool(version)["description"]
             read = await client.read_resource(skill.URI)
-            assert read.contents[0].text == skill.skill_md(done=True, version=version)
+            assert read.contents[0].text == skill.skill_md(done=closing == "always", version=version)
     asyncio.run(go())
 
 

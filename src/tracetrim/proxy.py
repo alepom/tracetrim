@@ -182,9 +182,9 @@ class Options:
     # --auto: reply to tracetrim_done once the run is on disk, and relearn in the background (1.4, off by default:
     # see BackgroundLearning). Off, the reply waits for the relearning, as in 1.3.
     background_relearn: bool = False
-    # --auto, 1.9: "always", every run is closed with tracetrim_done; "light", only while learning and now and then
-    # (Learner.wants_answer): the other runs end with their session, or with the pause.
-    closing: str = "always"
+    # --auto, 1.9: "light", tracetrim_done is offered only while learning and now and then (Learner.wants_answer): the
+    # other runs end at the next listing of the tools, with an isolated session, or with the pause. "always": as up to 1.8.
+    closing: str = "light"
     # The text of the skill and of `expand` (1.4: version 2, the check before declaring information absent);
     # "1" restores the text of 1.3. See tracetrim.skill.VERSIONS.
     skill_version: str = SKILL_VERSION   # not `skill.VERSION`: in this class `skill` is the field above

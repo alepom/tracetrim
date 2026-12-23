@@ -40,12 +40,13 @@ def test_a_run_closed_without_an_answer_when_one_was_wanted_leaves_it_wanted(tmp
     assert learner.wants_answer()
 
 
-@pytest.mark.parametrize("closing", ["always", "light"])
-def test_over_http_a_run_ends_with_its_session(tmp_path, monkeypatch, closing):
+@pytest.mark.parametrize("closing, isolated", [("always", True), ("light", True), ("light", False)])
+def test_over_http_a_run_ends_with_its_session(tmp_path, monkeypatch, closing, isolated):
+    """Without isolated sessions, when the next client lists the tools."""
     from mcp import Client
     servers, learners = capture_uvicorn(monkeypatch), capture_learners(monkeypatch)
     o = proxy.Options(upstream_cmd=UPSTREAM, auto_dir=str(tmp_path / "work"), quiet=True, min_runs=2, idle_seconds=300,
-                      isolate_sessions=True, background_relearn=True, closing=closing)
+                      isolate_sessions=isolated, background_relearn=True, closing=closing)
 
     async def go():
         task, url = await start_http(o, servers)
@@ -58,10 +59,10 @@ def test_over_http_a_run_ends_with_its_session(tmp_path, monkeypatch, closing):
                     if offered[-1] and i < 3:
                         await client.call_tool("tracetrim_done", {"answer": ANSWER})
                 for _ in range(100):             # far less than the pause
-                    if learners[-1].state["runs"] == i + 1:
+                    if learners[-1].state["runs"] == i + 1 or not isolated and i > 1:
                         break
                     await asyncio.sleep(0.05)
-                assert learners[-1].state["runs"] == i + 1
+                assert learners[-1].state["runs"] == (i if not isolated and i > 1 else i + 1)
         finally:
             await stop_http(task, servers)
         return offered
@@ -115,9 +116,10 @@ def test_the_option(monkeypatch):
     cli.main(base)
     cli.main([*base, "--closing", "light"])
     cli.main([*base, "--closing", "light", "--http", "1"])
-    assert seen == [("always", False), ("light", False), ("light", True)]
+    cli.main([*base, "--closing", "always"])
+    assert seen == [("light", False)] * 3 + [("always", False)]
     with pytest.raises(SystemExit, match="--auto"):
-        cli.main(["proxy", "--upstream-cmd", "x", "--closing", "light"])
+        cli.main(["proxy", "--upstream-cmd", "x", "--closing", "always"])
 
 
 def test_langgraph_without_the_closing_tool(tmp_path):

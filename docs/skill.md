@@ -7,7 +7,7 @@ Since 0.4.
 
 | Level | When | What it says | Tokens (`o200k_base`) |
 | - | - | - | - |
-| **base** | always | call `tracetrim_done` once with the complete final answer (the answer, not the conversation); get hidden fields back with `expand`, and check them before saying information is missing | 291 |
+| **base** | always | with `--closing always`, call `tracetrim_done` once with the complete final answer (the answer, not the conversation); get hidden fields back with `expand`, and check them before saying information is missing | 179, with the closing 291 |
 | **strategy** | only when asked for | how to organise tool calls: independent calls together, grouped inputs, error feedback, progressive search, when to stop | +549 (840 in all) |
 
 The strategy teaches a method and prescribes no parameter value: limits, thresholds, ranges and
@@ -82,7 +82,8 @@ tracetrim proxy --servers mcp.json --auto tracetrim-data/ --no-skill         # n
 
 A host that loads skills finds `skill://tracetrim/SKILL.md` with `skills/list`, reads it with
 `resources/read` and checks it against the manifest. With `--config` there is no `tracetrim_done`
-tool, and the skill leaves that part out.
+tool, and the skill leaves that part out. Since 1.9 it does so in automatic mode too, unless `--closing always`: the tool is
+listed only in the runs that need it, and its description says when to call it ([why](adaptive.md#the-light-closing)).
 
 **2. Function calling.** There is no MCP server to publish anything: put the text in the system
 prompt. A function-calling loop passes the answer itself, so the text has no `tracetrim_done`.
@@ -95,9 +96,10 @@ system_prompt += "\n\n" + tt.instructions
 **3. By hand.** For a host that does not load MCP skills:
 
 ```bash
-tracetrim skill                       # print the text, to paste into the agent's instructions
-tracetrim skill --strategy            # ... with the strategy notes
-tracetrim skill --write DIR          # or write DIR/tracetrim/SKILL.md, for a host that reads skills from disk
+tracetrim skill --no-done             # print the text, to paste into the agent's instructions
+tracetrim skill                       # ... with the part on tracetrim_done, for `--closing always`
+tracetrim skill --no-done --strategy  # ... with the strategy notes
+tracetrim skill --no-done --write DIR # or write DIR/tracetrim/SKILL.md, for a host that reads skills from disk
 ```
 
 Without any of these the agent still has the tool descriptions of `expand` and `tracetrim_done`,

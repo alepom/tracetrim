@@ -142,7 +142,7 @@ passes them to tracetrim; `servers.json` uses `${NAME}`. The output lists every 
 
 In a host such as Claude Code or Cursor, where a person talks to the agent:
 
-- **Learning needs `tracetrim_done`.** A run that does not end with it counts for the telemetry report
+- **Learning needs `tracetrim_done`** (since 1.9 listed only when an answer is needed: [adaptive.md](adaptive.md#the-light-closing)). A run that does not end with it counts for the telemetry report
   and not for learning. A host that does not load the skill needs the line `init` prints in the
   agent's instructions.
 - **Each work directory learns from what passes through it.** Very different tasks in the same

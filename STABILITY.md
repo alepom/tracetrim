@@ -12,6 +12,8 @@ tracetrim sits between an agent and its tools, so its most important interface i
 **Stable**
 - The tools tracetrim adds: `expand` (arguments `call_id`, `fields`) and `tracetrim_done` (argument
   `answer`), with their names and required arguments. The reply to `tracetrim_done` is `Recorded.`
+  Since 1.9 the proxy lists `tracetrim_done` only in the runs it asks for an answer (`--closing always`: in every run); a call is
+  always accepted.
 - The line after a trimmed result: it starts with `[trimmed] call_id=` and lists what was removed after
   ` hidden: `. Since 1.5 the list is followed, on the same line, by ` · text, first characters: ` and the text
   previews (on by default; `text_preview=0` turns them off). With `hidden_values` (since 1.9, on in automatic mode; `--no-hidden-values`) a name in

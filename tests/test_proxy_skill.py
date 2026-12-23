@@ -74,7 +74,8 @@ async def request(session, method, **p):
 
 
 def auto(tmp_path, *more):
-    return ["--auto", tmp_path / "work", "--min-runs", "2", *more]
+    # The closing of every run, and the skill that asks for it: the light one is in test_closing.py.
+    return ["--auto", tmp_path / "work", "--min-runs", "2", "--closing", "always", *more]
 
 
 def state(tmp_path) -> dict:
