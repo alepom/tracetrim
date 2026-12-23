@@ -1,10 +1,19 @@
 # Gemini where tool results are most of the cost
 
-Protocol v10a (`protocol-v10a.md`), stage 1, frozen before the runs; 23 December 2026. `gemini-3.8-flash`, the 10 CI triage tasks of protocol v3, `AutoTrim` with
-the brake, promotion and the values on the line. 50 runs, none failed. Result: `results/v10a/flash.json`.
+Protocol v10a (`protocol-v10a.md`, `protocol-v10a-stage2.md`), frozen before the runs; 23 December 2026. The 10 CI triage tasks of protocol v3, `AutoTrim` with
+the brake, promotion and the values on the line, two Gemini models. 80 runs, none failed. Results in `results/v10a/`.
+
+| Model | Cost over whole results | With the learning runs | Runs passing every gate |
+|---|---:|---:|---:|
+| `gemini-3.8-flash` (stage 1) | **0.881 [0.845, 0.922]** | 0.949 | 50 of 50 |
+| `gemini-4-hydrogen` (stage 2) | **0.746 [0.694, 0.793]** | 0.875 | 30 of 30 |
+
+The same two models never saved on the billing tasks (1.02 to 1.32 and 1.05 to 1.09): what decides is how much of the cost is tool results.
+
+## Stage 1: `gemini-3.8-flash`
 
 **Trimming saves: 0.881 [0.845, 0.922] times the cost of whole results, with every gate passed in all 50 runs.** Each task was measured by a policy that had not seen it when
-its sequence started. It is the first saving measured with a Gemini model.
+its sequence started. It was the first saving measured with a Gemini model.
 
 | | Whole results | Trimmed |
 |---|---:|---:|
@@ -22,4 +31,24 @@ its sequence started. It is the first saving measured with a Gemini model.
 - **The corrections worked.** In both sequences the first two trimmed runs asked back the same fields (two dates and titles of the workflow runs, the text of the pull requests);
   they were promoted, and no run after asked for anything. The brake never stopped a tool.
 
-Limits: one model, ten tasks on one simulated repository, written by the agent that develops the library. Expected before the runs: 0.69 to 0.82, "likely to be higher"; it was.
+## Stage 2: `gemini-4-hydrogen`
+
+Chosen after stage 1 and before any run of it here; `gemini-helium` was not run, for its cost. Each task once per arm.
+
+| | Whole results | Trimmed |
+|---|---:|---:|
+| Cost, over whole results | 1 | **0.746** |
+| Input tokens per run | 81,849 | 46,374 |
+| Output tokens per run | 1,979 | 2,063 |
+| Turns | 4.1 | 4.2 |
+| `expand` calls per run | - | 0.8 |
+| Runs passing every gate | 10 of 10 | 10 of 10 |
+
+It asks for several tools in one turn, as GPT does: 4 turns instead of 13, less of the input from the cache, and more of the cut reaches the cost. Here too the
+first two trimmed runs of each sequence asked fields back (the status and outcome of the job steps, the dates of the workflow runs), they were promoted, and no later run
+asked for anything. The brake never stopped a tool.
+
+## Limits
+
+Two models, ten tasks on one simulated repository, written by the agent that develops the library. Expected before the runs: 0.69 to 0.82, "likely to be higher": it was with the first
+model, not with the second.

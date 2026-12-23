@@ -1,0 +1,82 @@
+{
+ "protocol": "protocol-v10a.md",
+ "model": "gemini-4-hydrogen",
+ "runs": {
+  "R": 10,
+  "L": 10,
+  "A": 10
+ },
+ "primary_cost_A_over_R": {
+  "pairs": 10,
+  "point": 0.746,
+  "ci95": [
+   0.694,
+   0.793
+  ]
+ },
+ "first_repetition": {
+  "pairs": 10,
+  "point": 0.746,
+  "ci95": [
+   0.694,
+   0.793
+  ]
+ },
+ "trimmed_runs_only": {
+  "pairs": 10,
+  "point": 0.746,
+  "ci95": [
+   0.694,
+   0.793
+  ]
+ },
+ "with_the_learning_runs": 0.875,
+ "arms": {
+  "R": {
+   "turns": 4.1,
+   "expand": 0,
+   "input": 81849.2,
+   "output": 1979.3,
+   "output_share": 0.205,
+   "gates": 1.0,
+   "tokens_sent": 1.0
+  },
+  "L": {
+   "turns": 4,
+   "expand": 0,
+   "input": 79850.1,
+   "output": 1951.6,
+   "output_share": 0.201,
+   "gates": 1.0,
+   "tokens_sent": 0.848
+  },
+  "A": {
+   "turns": 4.2,
+   "expand": 0.8,
+   "input": 46374.1,
+   "output": 2063.1,
+   "output_share": 0.285,
+   "gates": 1.0,
+   "tokens_sent": 0.544
+  }
+ },
+ "by_task": {
+  "C5-01": 0.845,
+  "C5-02": 0.603,
+  "C5-03": 0.805,
+  "C5-04": 0.764,
+  "C5-05": 0.819,
+  "C5-06": 0.621,
+  "C5-07": 0.776,
+  "C5-08": 0.79,
+  "C5-09": 0.763,
+  "C5-10": 0.718
+ },
+ "runs_with_a_trimmed_result": 1,
+ "brake_events": {
+  "1": [],
+  "2": []
+ },
+ "quality_holds": true,
+ "verdict": "saves"
+}

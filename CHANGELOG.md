@@ -33,8 +33,8 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   once, not after the pause.
 - **Fixed: false alarms on grouped numbers.** The check on the answer reported `6,582` when the text of the source had
   `6582`, and `153,902` when it had `153 902`.
-- **A saving with a Gemini model** (protocol v10a): on the CI triage tasks, where tool results are most of the cost, automatic mode with
-  `gemini-3.8-flash` cost 0.881 [0.845, 0.922] times complete outputs, with every gate passed ([docs/measures-v10a.md](docs/measures-v10a.md)).
+- **A saving with two Gemini models** (protocol v10a): on the CI triage tasks, where tool results are most of the cost, automatic mode cost
+  0.881 [0.845, 0.922] times complete outputs with `gemini-3.8-flash` and 0.746 [0.694, 0.793] with `gemini-4-hydrogen`, with every gate passed ([docs/measures-v10a.md](docs/measures-v10a.md)).
 - **Two more models measured** (protocol v7a): with `gemini-4-hydrogen` and `gemini-helium` trimming lost no gate and cost
   1.09 and 1.10 times complete outputs. The share of tool results in the cost did not predict it: the report gives the
   ceiling only, as before.
