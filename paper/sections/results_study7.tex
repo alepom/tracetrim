@@ -56,7 +56,7 @@ run (\SsevMoreHydExpand{} and \SsevMoreHelExpand{} \texttt{expand} calls) and ma
 
 \paragraph{Values on the notice (v9a, part A).} Writing those values on the notice lowered the cost to \SsevValues{} \SsevValuesCI{} times that of the same
 projection without them, over \SsevValuesPairs{} pairs of model and task, with no loss on the gates; by the rule it is now the default of automatic mode. The runs
-without the values are those of Study~5 and v7a, not repeated. Most of the gain is on the hard tasks (\SsevValuesHard{} \SsevValuesHardCI); on the ordinary ones alone it is
+without the values are those of Study~5 and v7a, not repeated but for \SsevAgainRuns{} as a check (Section~\ref{sec:limitations}). Most of the gain is on the hard tasks (\SsevValuesHard{} \SsevValuesHardCI); on the ordinary ones alone it is
 \SsevValuesOrd{} \SsevValuesOrdCI, not established. It did not make trimming pay: against complete outputs the hard
 tasks still cost \SsevValuesHardR{} and the ordinary ones \SsevValuesFlashR, \SsevValuesHydR{} and \SsevValuesHelR{} with the three models
 (Table~\ref{tab:s7tasks}). \texttt{\SsevHelium} asked for half the fields and made as many turns: asking for one field costs a turn, just as asking for ten does.
@@ -123,7 +123,8 @@ weigh more, and the two Gemini models went from no saving to a clear one. The sh
 tasks and the CI triage runs automatic mode; automatic mode on the ordinary billing tasks was not run with them. Nor is the share enough: on the hard billing tasks it is
 \SsevHardShareFlash{} with \texttt{\SfiveModel}, more than on the ordinary ones, and trimming cost more there, because hidden fields were needed.
 
-\paragraph{What promotion does (a replay, after the results).} Over the five sequences in an agent's own loop there were \SsevPromo{} promotions, \SsevPromoRequested{} of
+\paragraph{What promotion does (a replay, after the results).} In an agent's own loop, over the five sequences in which the agent asked for
+something back (in the sixth, on the hard billing tasks, it never did), there were \SsevPromo{} promotions, \SsevPromoRequested{} of
 them of fields the agent asked for and never wrote, which ordinary learning does not see. Playing the same runs again without promotion, with no
 model, the library would have sent \SsevPromoFlash{} more tokens of tool results with \texttt{\SfiveModel} after the first requests, \SsevPromoGpt{} more with
 \texttt{\SfiveGPTModel}, and the same with \texttt{\SsevHydrogen}. Asking again is a small part of it: with nothing to correct the cut, the brake stops the whole tool.

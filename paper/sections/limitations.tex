@@ -2,11 +2,11 @@
 \label{sec:limitations}
 
 \begin{itemize}
-\item \textbf{Development tasks, and held-out tasks only on two simulated agents.} The tasks, prompts, gates,
+\item \textbf{Development tasks, and few held-out ones.} The tasks, prompts, gates,
 safeguards and default rules were developed on the same five agents on which Studies~1--3 evaluate them. Study~4
 tests answer quality on held-out tasks, but only for the two simulated agents, with synthetic worlds, the same
-tools and the projection learned on their development runs. No result has been tested on agents or APIs kept apart
-from development.
+tools and the projection learned on their development runs. Outside development there is only one small test,
+on two real servers with one model (Section~\ref{sec:s7server}), and it established no saving.
 \item \textbf{What the checks check.} The gates, the protocols' tests and the rule-based audits added afterwards
 check identifiers, links, names, keywords and some relations (a volume against its keyword, a link against the
 invoice cited, a view count against its video), not every association an answer makes. The stricter post-hoc audits confirmed nearly all answers, and their
@@ -22,7 +22,7 @@ author's review. No independent human rater read every answer, and no agreement 
   tool outputs differently, or read projected and TOON-encoded outputs differently, is untested in these two studies;
   Part~D and Study~5 ran projected (never TOON-encoded) outputs with \texttt{\SfiveModel}, and Study~7 with
   that model, \texttt{\SsevHydrogen} and \texttt{\SsevHelium}.
-\item \textbf{Replay is not a live loop.} Phases B and Study 2 replay a fixed sequence of calls up to the final
+\item \textbf{Replay is not a live loop.} Phase B and Study 2 replay a fixed sequence of calls up to the final
   answer; in a live loop a projected output can also change which calls come next. Phase C measured the live loop
   on two cases only.
 \item \textbf{Simulated cases.} Two of the five cases use payloads we generated from public OpenAPI descriptions.
@@ -62,8 +62,8 @@ author's review. No independent human rater read every answer, and no agreement 
   rules were fixed before any number, they and the post-hoc analysis of E3 were not in a protocol, and the host
   checks are few observations per host. Every attempt is kept in every figure, the run that asked a question instead
   of doing the task included; a ratio that such a run cannot have is computed without it and says so.
-\item \textbf{Study 4.} Parts~A--C and~E used one agent model, \texttt{\SfourModel}, and one judge, \texttt{\SfourJudge}, an AI model that
-  knew the design of the study but not the arm of each answer. Its two passes measure its own repeatability, not the
+\item \textbf{Study 4.} Parts~A--C and~E used one agent model, \texttt{\SfourModel}, and one judge, \texttt{\SfourJudge}, an AI model
+  that saw the task, the rubric and the evidence but not the arm of each answer. Its two passes measure its own repeatability, not the
   validity of its ratings, and no human rated the answers. The judge read the answers to a task together, each to be
   scored on its own; a contrast between neighbouring answers would affect every arm alike, but cannot be excluded.
   Part~A ran at a ceiling (\SfourACeiling{} of the ratings were the maximum), so it had little room to detect a loss.
@@ -100,7 +100,8 @@ author's review. No independent human rater read every answer, and no agreement 
   before publication. The replays are counterfactual or rough estimates, not measures of what an agent would do.
 \item \textbf{Study 6.} Offline, on two tasks, with the runs already recorded: the wrappers were written by AI agent
   sessions, not by people who work on those tasks, and measured on few runs (\SsixDevRuns{} to write them, \SsixTestRuns{}
-  to measure them) of the same tasks they were written for, the most favourable case for a wrapper. Losses are detected, not judged, and no run was made with a wrapper; C4's data are simulated. The
+  to measure them) of the same tasks they were written for, the most favourable case for a wrapper. Losses are detected, not judged, and no run was made with a wrapper; the learned arms are counted without the \texttt{[trimmed]} line, as in
+  the offline counts of Study~1; C4's data are simulated. The
   language detector covers six languages and leaves short texts undetermined, and \texttt{keep\_foreign\_text} has
   not been measured in live runs.
 \item \textbf{Study 7.} The two sets of tasks differ in more than the share of tool results, and with the Gemini models they were not run

@@ -179,6 +179,10 @@ other runs.
   apart from the coincidence marked *. A field filter
   that knows nothing of the task cannot reach that: what it removes is metadata, and the payloads
   here carry little of it.
+- **With the `[trimmed]` line** (post hoc, December 2026: `experiments/v19/baselines_served.py`,
+  `results/v19/baselines_served.json`). The figures above count the projected result alone; the agent also receives the
+  line that names the hidden fields, with previews since 1.5. Counted that way, learning removes 46%, 39% and 54% of what
+  the static filter leaves in C1, C3 and C5, 4% in C4, where results are small and the line weighs most, and 2% in C2.
 - **Where not: C2.** The content-gap analyst cites most of what the search results contain and the
   rest of its input is prose; learning removes 4.1% beyond static, at 8 misses in 90 calls (7 of them
   `items[].type`). Here the honest baseline is minification.

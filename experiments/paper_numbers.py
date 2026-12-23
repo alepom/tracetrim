@@ -71,7 +71,7 @@ PAPER_VERSION_TWO_DATE = "November 2026"
 PAPER_SOFTWARE_VERSION = "1.9.0"
 # The archive of that release, once the author reserves its DOI on Zenodo; until then the line names the concept DOI
 # of the software, which resolves to the latest version.
-PAPER_SOFTWARE_DOI = ""          # 1.9.0: to be reserved by the author
+PAPER_SOFTWARE_DOI = "10.5281/zenodo.25571627"          # 1.9.0
 SOFTWARE_CONCEPT_DOI = "10.5281/zenodo.23954124"
 PAPER_VERSION_THREE_DATE = "November 2026"
 PAPER_VERSION_FOUR_DATE = "November 2026"
@@ -85,7 +85,7 @@ PAPER_V3_DOI = "10.5281/zenodo.24446740"
 PAPER_V4_DOI = "10.5281/zenodo.24516537"
 PAPER_V5_DOI = "10.5281/zenodo.24741467"
 PAPER_V6_DOI = "10.5281/zenodo.25139461"
-PAPER_V7_DOI = ""                                       # to be reserved by the author
+PAPER_V7_DOI = "10.5281/zenodo.25571590"
 
 WORDS = {0: "no", 1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
 
@@ -317,7 +317,7 @@ def main():
                 cells = "; ".join(f"{k.replace('_', ' ')} {rng([t.get(k) for t in th])}" for k in keys)
                 sup.append(f"{label} & {CASE_NAME[c]} & {arm.replace('-', ' ')} & {len(th)} & {cells} \\\\")
     (GEN / "table_thermometers.tex").write_text(
-        "\\begin{longtable}{lllrp{8.0cm}}\n\\toprule\nStudy & Case & Arm & Runs & Thermometers: median [min--max] \\\\\n\\midrule\n"
+        "\\begin{longtable}{lllrp{7.7cm}}\n\\toprule\nStudy & Case & Arm & Runs & Thermometers: median [min--max] \\\\\n\\midrule\n"
         "\\endhead\n" + "\n".join(sup) + "\n\\bottomrule\n\\end{longtable}\n", encoding="utf-8")
 
     ser, b, s2 = load("reserialize.json"), load("phase_b.json"), load("study2.json")

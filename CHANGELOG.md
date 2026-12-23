@@ -2,9 +2,11 @@
 
 Versions up to 0.3.5 were developed on 2026-11-04, together with the study described in the
 [paper](https://doi.org/10.5281/zenodo.23953934). The studies ran on 0.1 (Study 1) and 0.2 (Study 2);
-later versions add ways to use the library, and were checked end to end, not evaluated under a protocol.
+later versions were measured in Studies 3 to 7 of the paper, each under its own protocol, except where an entry says otherwise.
 
-## 1.9.0 (not released)
+## 1.9.0
+
+Archived on Zenodo with the paper, version 7, whose Study 7 measures it: DOI 10.5281/zenodo.25571627 (paper: 10.5281/zenodo.25571590).
 
 What tracetrim does in front of real MCP servers ([docs/measures-mcp-servers.md](docs/measures-mcp-servers.md)), and
 what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.md)).
@@ -28,7 +30,7 @@ what to do when trimming does not pay ([docs/measures-v7a.md](docs/measures-v7a.
   the values, with no loss ([docs/measures-v9a.md](docs/measures-v9a.md)). `--no-hidden-values`,
   `AutoTrim(hidden_values=False)`: as before. With `--config`, off unless the config or `--hidden-values` says so.
 - **Changed behaviour: promotion is on by default.** A hidden field the agent asks for by name in two runs, or asks for and writes in one,
-  is kept from then on. In the five long sequences measured there were 13 promotions, 11 of them of fields never written, which learning alone does not see; replayed
+  is kept from then on. In the five long sequences in which the agent asked for something back there were 13 promotions, 11 of them of fields never written, which learning alone does not see; replayed
   without it, the same runs would have received 21%, 7% and 0% more tokens of tool results with three models, mostly because the brake then stops the
   whole tool (a replay, not live runs). `--no-promote`, `Adaptive(promote=False)`: as before.
   [docs/adaptive.md](docs/adaptive.md#promotion).

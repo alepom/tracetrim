@@ -1,14 +1,14 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What the current version delivers.} With the defaults the library ships today (identifiers protected,
-transformed values recognised, compact JSON, \texttt{expand}), trimming paid off in live runs on \texttt{\SthreeModelA}: the LLM API cost
+\paragraph{What the current version delivers.} With the defaults of version 0.4, to which later releases
+have added (identifiers protected, transformed values recognised, compact JSON, \texttt{expand}), trimming paid off in live runs on \texttt{\SthreeModelA}: the LLM API cost
 per run fell by \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on the two agents measured, recovery included,
 with every implemented gate passing. With \texttt{\SfiveModel} it did not on billing tasks (Study~5) and did on CI triage (Study~7). Learning kept up with a changed task by itself: fields the agent recovered and wrote
 were kept from the next run in \SthreeHFiveKept{} of \SthreeHFiveRecoveries{} cases, with no correction needed. And
 what the learned projection removes goes well beyond the tested static baseline: beyond a minifier and a static
-metadata filter it removed \BaseLearnedStaticBigMin{} to \BaseLearnedStaticBigMax{} of what was left on three of five agents.
-On tasks held out from development (Study~4), the answers kept their judged quality on ordinary tasks, at a
+metadata filter it removed \BaseLearnedStaticBigMin{} to \BaseLearnedStaticBigMax{} of what was left on three of five agents,
+as the agent receives it. On tasks held out from development (Study~4), the answers kept their judged quality on ordinary tasks, at a
 ceiling; in a stress test built around the fields the projection removes, they lost facts, and one added rule
 (skill version 2, the default from tracetrim 1.4) recovered part of them at no extra cost.
 
@@ -66,17 +66,17 @@ that the savings of Studies~1 and~2 mix: what any serialiser removes (minificati
 \BaseMinRawMax{} of the raw tokens), what a filter of generic metadata and empty values removes without looking at
 any trace, and what the learned projection removes beyond that tested static baseline. Where payloads are large and the task uses little of them,
 learning removed most of what was left after the static filter (\BaseLearnedStaticBigMin{} to
-\BaseLearnedStaticBigMax{} in three cases); where the agent cites most of what it reads, as in the content-gap
+\BaseLearnedStaticBigMax{} in three cases, counted with the \texttt{[trimmed]} line; where results are small, as in billing support, the line takes back most of that advantage); where the agent cites most of what it reads, as in the content-gap
 analysis, it added little, and minification is the honest choice. The static filter is a complement, not a rival:
 it removes the nulls and flags that the prudent projection keeps because they can never be judged. The comparison is
 offline: it shows where learning can add value in tokens, not that the answers stay as good, which only live runs
 can show.
 
 \paragraph{Learning or writing by hand.} The question this paper started from has, on the two tasks of Study~6, a
-plain answer. A developer who reads a few of the tools' outputs writes a wrapper that removes far more than learning
+plain answer. After reading a few of the tools' outputs, an AI agent in a developer's place wrote a wrapper that removed far more than learning
 from the same outputs (\SsixCutWoneiv{} against \SsixCutLthreeiv{} of the minified tokens in billing support,
 \SsixCutWoneii{} against \SsixCutLthreeii{} in content gaps); it lost a used value in one call of content gaps, and,
-once the developer had also read the agent's answers, nothing more than learning. The prudent
+once it had also read the agent's answers, nothing more than learning. No wrapper was written by a person. The prudent
 projection removes less by design: it keeps what it cannot judge and what it has never seen. A wrapper written from
 the documentation alone was riskier: it dropped the one field that held a page's real address, which only the
 outputs showed. Learning earns its place elsewhere. It needs no developer, it follows the tools and tasks as they
@@ -126,7 +126,7 @@ times R per run in Part~B).
 
 Parts~D and~E qualify this. With an agent of another model family (Part~D) nothing was lost: it expanded hidden
 fields in every run, even with the text of version~1, but it took more turns (\SfourDTurnsPone{} against
-\SfourDTurnsR{} per run), and P cost \SfourDCostPone{} times R per run. These two models suggest that whether
+\SfourDTurnsR{} per run), and P1 cost \SfourDCostPone{} times R per run. These two models suggest that whether
 trimming loses information, and what the safety costs, depend on how readily the agent recovers. Part~E addressed the cause that Part~B showed, a hidden free-text field that gives
 no sign of what it holds: its first words on the notice raised the hidden facts reported from \SfourEHiddenPtwo{} to
 \SfourEHiddenPtwoT{} (\SfourEPoint{}, interval \SfourECI{}) at no extra cost. It did not replace recovery: \SfourEFromPreviewOnly{}

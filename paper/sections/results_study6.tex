@@ -89,9 +89,9 @@ need, judged or not. Learning from seven runs removed about as much as learning 
 on the primary measure in either case, and removed less than either arm alone (\SsixCutUoneiv{} and
 \SsixCutUoneii{} with W1).
 
-\paragraph{Reading.} On these two tasks, a developer who can look at a few of the tool's responses writes a wrapper
-that removes far more than learning from the same responses; it lost a used value in one call, and nothing more than
-learning once the developer had also read the agent's answers. A wrapper
+\paragraph{Reading.} On these two tasks, an AI agent in a developer's place, after looking at a few of the tool's responses, wrote a wrapper
+that removed far more than learning from the same responses; it lost a used value in one call, and nothing more than
+learning once it had also read the agent's answers. The learned arms are counted without the \texttt{[trimmed]} line, which a wrapper does not have: with it they would remove less. A wrapper
 written from documentation alone fits the shape its author expected, and the largest loss of the study came from
 there. What learning offers is not measured here: no developer, no upkeep when a tool or a task changes, tasks no one
 wrote a wrapper for, and recovery with \texttt{expand}. The two combine: fields a developer knows are needed can be

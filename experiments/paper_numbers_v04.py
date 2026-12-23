@@ -244,6 +244,9 @@ def macros(m, GEN: Path) -> None:
     met = [r["e2"]["requirement"]["met"] for r in e2["per_run"]]
     m("SthreeETwoRequirementMet", str(sum(met)))
     m("SthreeETwoRuns", str(len(met)))
+    failed = [r["run"] for r in e2["per_run"] if not r["gates_passed"]]
+    assert failed == ["E2-sampling-s1-r5"], failed                       # the text names its case and arm
+    m("SthreeETwoGates", str(len(met) - len(failed)))
     rw = h2["H6"]["sequences_where_the_field_was_reworded"]
     assert rw["promotion_on"] == 2 and rw["promotion_off"] == 0        # the text: "both with promotion on"
     m("SthreeHSixReworded", word(rw["promotion_on"] + rw["promotion_off"]))
@@ -577,11 +580,18 @@ def baselines(m, GEN: Path) -> None:
         assert ic["runs"] == 8 and ic["minified_matches_reserialize_json"], c     # the input was read whole
         assert all(x["misses"][a]["calls"] == 0 for a in ("raw", "minified")), c
     m("BaseStaticKeys", str(len(b["static_keys"])))
+    # Post hoc (experiments/v19/baselines_served.py): the learned arm with the [trimmed] line, previews included, as an
+    # agent receives it from the library's defaults; the pre-registered count is of the projected result alone.
+    served = _load(ROOT / "results" / "v19" / "baselines_served.json")["cases"]
     rows = []
     for c in ("C1", "C2", "C3", "C4", "C5"):
         x, R = cs[c], ROMAN[c]
         vr, vm, vs = x["removed_vs_raw"], x["removed_vs_minified"], x["removed_vs_static"]
         n = x["misses"]["static"]["of_structured_calls"]
+        sv = served[c]
+        assert sv["tokens"]["payload"] == x["tokens"]["learned"] and sv["calls_with_a_miss"].get("previews", 0) == x["misses"]["learned"]["calls"], c
+        m(f"BaseServedRaw{R}", apct(sv["removed_vs_raw"]["previews"], False))
+        m(f"BaseServedStatic{R}", apct(sv["removed_vs_static"]["previews"], False))
         m(f"BaseStructured{R}", str(n))
         m(f"BaseMinRaw{R}", apct(vr["minified"], False))
         m(f"BaseLearnedRaw{R}", apct(vr["learned"], False))
@@ -597,16 +607,16 @@ def baselines(m, GEN: Path) -> None:
             return pct(-vr[a])
         miss = lambda a: f"{x['misses'][a]['calls']}" + ("$^{\\ast}$" if c == "C4" and a != "learned" else "")  # noqa: E731
         rows.append(f"{CASE.get(c, CASE_EXTRA.get(c))} & {n} & {num(x['tokens']['raw'])} & {cell('minified')} & "
-                    f"{cell('static')} & {cell('learned')} & {cell('learned+static')} & {pct(-vs['learned'])} & "
+                    f"{cell('static')} & {cell('learned')} & {cell('learned+static')} & {pct(-vs['learned'])} & {pct(-sv['removed_vs_static']['previews'])} & "
                     f"{miss('static')} & {miss('learned')} & {miss('learned+static')} \\\\")
     (GEN / "table_s3_baselines.tex").write_text(
-        "\\begin{tabular}{lrrrrrrrrrr}\n\\toprule\n"
-        "& & & \\multicolumn{4}{c}{Tokens removed, against raw} & Learned & \\multicolumn{3}{c}{Misses} \\\\\n"
-        "\\cmidrule(lr){4-7}\\cmidrule(lr){9-11}\n"
-        "Case & Calls & Raw tokens & Minified & Static & Learned & Both & vs static & Static & Learned & Both \\\\\n"
+        "\\begin{tabular}{lrrrrrrrrrrr}\n\\toprule\n"
+        "& & & \\multicolumn{4}{c}{Tokens removed, against raw} & \\multicolumn{2}{c}{Learned vs static} & \\multicolumn{3}{c}{Misses} \\\\\n"
+        "\\cmidrule(lr){4-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-12}\n"
+        "Case & Calls & Raw tokens & Minified & Static & Learned & Both & result & with line & Static & Learned & Both \\\\\n"
         "\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n", encoding="utf-8")
     # The reading: learning beyond the static filter, per group of cases.
-    big = [vs for c in ("C1", "C3", "C5") for vs in [cs[c]["removed_vs_static"]["learned"]]]
+    big = [served[c]["removed_vs_static"]["previews"] for c in ("C1", "C3", "C5")]          # as received
     m("BaseLearnedStaticBigMin", apct(min(big), False))
     m("BaseLearnedStaticBigMax", apct(max(big), False))
     mins = [cs[c]["removed_vs_raw"]["minified"] for c in cs]

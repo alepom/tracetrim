@@ -61,7 +61,7 @@ run made only of \texttt{expand}. \texttt{\SfiveModel} made \SfiveGemCallsPerTur
 single call (\SfiveGemOneCall{} in P2): it recovered one result per turn, and each turn sends the whole conversation
 again.
 
-The automatic mode of the library switches a tool off when the agent expands at least half of its trimmed results.
+The automatic mode of that release switched a tool off, for good, when the agent expanded at least half of its trimmed results (since 1.9 the brake decides, Section~\ref{sec:study7}).
 In the recorded runs of P2 no tool reached it (at most \SfiveGemExpandedMaxTool{} for one tool). Replayed in that
 mode, after \SfivePhaseLearn{} runs with complete outputs to learn from, the \SfivePhaseRuns{} P2 runs never switched
 a tool off. The replay's counter counts a result once, and only when an \texttt{expand} returns a field that the
@@ -133,8 +133,8 @@ add to every turn, from its \texttt{expand} replies, and from its few more turns
 tool results of the \SfiveFormatRuns{} T runs of v5b, weighed each form against the complete results sent as objects
 (Table~\ref{tab:s5format}, first column): the line \SfiveCountedLine{}, the notice inside the object
 \SfiveCountedInside{}, no notice at all \SfiveCountedNone{}. The notice itself costs \SfiveNoticePoints{} of those
-points, which is why \SfiveTextSentT{} less text became only \SfiveCountedInsideAbs{} fewer counted tokens with the
-notice inside.
+points. The rest of the distance between \SfiveTextSentT{} less text and only \SfiveCountedInsideAbs{} fewer counted tokens with the
+notice inside comes from the form: a complete result sent as an object already counts less than its text.
 
 \paragraph{Design of v5c.} Release 1.6 adds the option of arm J, \texttt{notice="json"}: when a trimmed result is a
 JSON object the notice becomes its last key, any other result keeps the line, and the texts the model reads about

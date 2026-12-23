@@ -1,8 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-With the defaults it ships today, a projection learned from an agent's own traces made agents cheaper to run on some tasks
-and not on others: in live runs on \texttt{\SthreeModelA}, a fixed projection with \texttt{expand} lowered the median LLM API cost per run by
+A projection learned from an agent's own traces made agents cheaper to run on some tasks
+and not on others: in live runs on \texttt{\SthreeModelA}, a fixed projection with \texttt{expand}, with the defaults of version 0.4, lowered the median LLM API cost per run by
 \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two agents; with \texttt{\SfiveModel} it cost more on billing tasks, even
 ordinary ones (Study~5), and less on CI triage (Study~7). All implemented gates passed, but the stricter
 billing audit found less complete diagnoses in the trimmed arm (\AuditEOneAuditT{} against \AuditEOneAuditR{}
@@ -21,12 +21,12 @@ turns; none of the changes tested in Study~5 (a text to group calls, previews, a
 that extra cost, which went away only when nothing was hidden, and on ordinary tasks its tool results
 were an estimated \SfiveShareResultsR{} of the cost of a run against \SfiveShareResultsGptR{} with the first. Fields that a changed task needed came back by themselves from the next run in \SthreeHFiveKept{} of
 \SthreeHFiveRecoveries{} cases, and, offline, learning removed \BaseLearnedStaticBigMin{} to
-\BaseLearnedStaticBigMax{} of what a minifier and a static filter leave on three of five agents. The studies with
+\BaseLearnedStaticBigMax{} of what a minifier and a static filter leave on three of five agents, the line that names the hidden fields included. The studies with
 earlier versions show where these defaults come from.
 
 Agents read far more than they visibly reuse, and what they reuse in writing can be learned from their own traces:
-with today's defaults the learned projection removes \BaseLearnedRawi, \BaseLearnedRawiii, \BaseLearnedRawiv{} and
-\BaseLearnedRawv{} of held-out tool-output tokens on four of the five agents (offline, Table~\ref{tab:baselines}); in
+with today's defaults a fixed learned projection removes \BaseServedRawi, \BaseServedRawiii, \BaseServedRawiv{} and
+\BaseServedRawv{} of held-out tool-output tokens on four of the five agents (offline, the \texttt{[trimmed]} line included, Section~\ref{sec:s3offline}); in
 Study~1, on the same four, the prudent projection of version 0.1 removed \PhaseAPrudentSavingi{} and \PhaseAPrudentSavingiii{} of
 the tool-output tokens of a new run on two agents with real APIs, and \PhaseAPrudentSavingiv{} and
 \PhaseAPrudentSavingv{} on two simulated ones (re-serialisation alone, which removes no field, accounting for up to
@@ -52,8 +52,8 @@ trimming pays depends on how much of an agent's cost its tool results are, which
 billed usage before trimming anything; where the output dominates the cost, there is little to save. Study~7 shows that the task matters as well as the
 model: with \texttt{\SfiveModel} and \texttt{\SsevHydrogen}, which saved nothing on billing tasks with a fixed projection, automatic mode cost \SsevCiFlash{}
 \SsevCiFlashCI{} and \SsevCiHyd{} \SsevCiHydCI{} times complete outputs on CI triage, where tool results are most of the cost, with every gate passed.
-Study~6 places the method beside its simplest rival: where a developer can read the tools' outputs, a wrapper written
-by hand is enough on the tasks tested and removes more; learning is for the agents, tools and tasks no one writes a
+Study~6 places the method beside its simplest rival: where the tools' outputs can be read first, a wrapper written
+for the task, here by an AI agent in a developer's place, is enough on the tasks tested and removes more; learning is for the agents, tools and tasks no one writes a
 wrapper for, and the two combine. Adaptive learning, frozen in
 Study~4 by design, keeps a field from the next run once the agent has recovered and written it (Study~3); it cannot
 act on a field the agent never recovers, as in Part~B. The evidence comes from few runs and, but for Part~D and Studies~5 and~7, one agent model, on the

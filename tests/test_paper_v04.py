@@ -151,7 +151,11 @@ def test_the_baselines(M):
     for case, R in (("C1", "i"), ("C3", "iii"), ("C4", "iv"), ("C5", "v"), ("C2", "ii")):
         row = re.search(rf"\| {case}†? \| −[0-9.]+% \| −[0-9.]+% \| −[0-9.]+% \| −([0-9.]+)% \|", BASE)
         assert row and f"{round(float(row.group(1)))}%" == M[f"BaseLearnedStatic{R}"], case
-    assert (M["BaseLearnedStaticBigMin"], M["BaseLearnedStaticBigMax"]) == ("40%", "56%")
+    # The headline counts the [trimmed] line too, since version 7 (results/v19/baselines_served.json).
+    assert (M["BaseLearnedStaticBigMin"], M["BaseLearnedStaticBigMax"]) == ("39%", "54%")
+    served = [M[f"BaseServedStatic{R}"] for R in ("i", "iii", "v", "iv", "ii")]
+    assert served == ["46%", "39%", "54%", "4%", "2%"]
+    assert "learning removes 46%, 39% and 54% of what" in BASE and "in C1, C3 and C5, 4% in C4" in BASE and "and 2% in C2" in BASE
     assert "removes 40–56% of what is left after the static filter in C1, C3 and C5, and 24% in C4" in BASE
     assert M["BaseLearnedStaticiv"] == "24%" and M["BaseLearnedStaticii"] == "4%"
     assert f"Minification is a large share of every figure** ({M['BaseMinRawMin'][:-1]}–{M['BaseMinRawMax']} of raw)" in BASE

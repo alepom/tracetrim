@@ -1,6 +1,6 @@
 # Two more models, and why trimming cost more (protocol v7a)
 
-`protocol-v7a.md`, `results/v7a/`. Study 7 of the paper (version 7). `gemini-4-hydrogen` and `gemini-helium` on the ten ordinary billing
+`protocol-v7a.md`, `results/v7a/`. Study 7 of the paper, from version 7 ([10.5281/zenodo.25571590](https://doi.org/10.5281/zenodo.25571590)). `gemini-4-hydrogen` and `gemini-helium` on the ten ordinary billing
 tasks of Study 5, two repetitions, complete outputs (R) against the projection of Study 4 with text previews (T). The
 question fixed before the runs: does the share of the cost that goes to tool results predict what trimming does?
 

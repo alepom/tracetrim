@@ -157,7 +157,7 @@ def _part_e(m, GEN: Path) -> None:
     m("SfourEShareBound", f"{TEXT_SHARE:.2f}")
     if V3E_COMPARE.exists():
         c = json.loads(V3E_COMPARE.read_text(encoding="utf-8"))
-        added = sorted(v["added"] for v in c.values())
+        added = sorted(v["tokens_with"] / v["tokens_without"] - 1 for v in c.values())      # not the rounded field
         m("SfourEPublicAddedMin", f"{100 * added[0]:.1f}\\%")
         m("SfourEPublicAddedMax", f"{100 * added[-1]:.1f}\\%")
         m("SfourEPublicAgents", word(len(c)))

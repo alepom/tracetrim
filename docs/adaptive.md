@@ -77,7 +77,7 @@ When the run closes this becomes evidence, per field and per kind, as the set of
 
 On by default since 1.9; `--no-promote`, `Adaptive(promote=False)`: off, as up to 1.8.
 
-**Why it is on.** In the five long sequences of protocols v9a and v10a promotion was on. There were 13 promotions (the same
+**Why it is on.** Promotion was on in the six long sequences of protocols v9a and v10a; in five of them the agent asked for something back. There were 13 promotions (the same
 field can appear in two sequences), 11 of them of fields asked for and never written in an answer, which ordinary learning does not see. A replay of the same runs (no model:
 `python -m experiments.v19.promotion_replay`, `results/v19/promotion_replay.json`) shows what the library would have sent
 without it: after the first requests, 21% more tokens of tool results on the two sequences of `gemini-3.8-flash`, 7% more on

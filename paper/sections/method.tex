@@ -10,9 +10,9 @@ it decides which fields an agent uses. The rest of this section describes each s
 \caption{Where tracetrim acts. (a) As an MCP proxy, it stands in for the agent's servers: calls are forwarded
 unchanged, only results are rewritten on their way back, and a trimmed result ends with a line listing what was
 hidden, which \texttt{expand} returns from the stored original without calling the server again. The agent passes
-its final answer to \texttt{tracetrim\_done}, which closes a run for the learner. (b) With function calling the same
+its final answer to \texttt{tracetrim\_done}, which closes a run for the learner (since version 1.9 only while the library is learning, then now and then). (b) With function calling the same
 learner sits in the agent's own loop. The automatic mode (dashed) is part of version 0.3 and was not evaluated in
-Studies 1 and 2, which used offline learning and a fixed projection; Study 3 measures it through (b).}
+Studies 1 and 2, which used offline learning and a fixed projection; Study 3 measures it through (b), Study 7 through both.}
 \label{fig:architecture}
 \end{figure}
 
@@ -72,8 +72,8 @@ can save with that agent; on the runs that Study~5 splits the library gives exac
 \SsixCeilingArms{} arms. Since release 1.8 it names the free-text fields removed in another language than the answers
 (Section~\ref{sec:s6languages}), and an option, off by default, keeps them. Since release 1.9 automatic mode has a brake, which
 stops trimming a tool while it does not pay and tries again later, writes on the notice the values of hidden fields that are
-empty, zero or constant, and, behind the proxy, asks the agent for its answer only while learning from it
-(Section~\ref{sec:study7}).
+empty, zero or constant, behind the proxy, asks the agent for its answer only while learning from it, and keeps by default a hidden field the agent asks for by name in two
+runs (promotion, an option until then; Section~\ref{sec:study7}).
 
 \paragraph{Safeguards (version 0.2, Study 2).} S1 keeps identifying fields (\texttt{id}, \texttt{*\_id},
 \texttt{doi}, \texttt{url}, \texttt{number}, \texttt{title}, \texttt{name} and similar) whatever the usage says.

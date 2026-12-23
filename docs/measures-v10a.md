@@ -1,6 +1,6 @@
 # Gemini where tool results are most of the cost
 
-Protocol v10a (`protocol-v10a.md`, `protocol-v10a-stage2.md`), frozen before the runs; 23 December 2026. Study 7 of the paper (version 7). The 10 CI triage tasks of protocol v3, `AutoTrim` with
+Protocol v10a (`protocol-v10a.md`, `protocol-v10a-stage2.md`), frozen before the runs; 23 December 2026. Study 7 of the paper, from version 7 ([10.5281/zenodo.25571590](https://doi.org/10.5281/zenodo.25571590)). The 10 CI triage tasks of protocol v3, `AutoTrim` with
 the brake, promotion and the values on the line, two Gemini models. 80 runs, none failed. Results in `results/v10a/`.
 
 | Model | Cost over whole results | With the learning runs | Runs passing every gate |

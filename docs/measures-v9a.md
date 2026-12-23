@@ -1,6 +1,6 @@
 # Version 1.9, measured live
 
-Protocol v9a (`protocol-v9a.md`, `protocol-v9a-c.md`), frozen before the runs; 23 December 2026. Results in `results/v9a/` and `results/v9b/`. Costs are ratios
+Protocol v9a (`protocol-v9a.md`, `protocol-v9a-c.md`), frozen before the runs; 23 December 2026. Study 7 of the paper, from version 7 ([10.5281/zenodo.25571590](https://doi.org/10.5281/zenodo.25571590)). Results in `results/v9a/` and `results/v9b/`. Costs are ratios
 to the runs with whole results, at list prices.
 
 ## A. The values of hidden fields on the line

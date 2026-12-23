@@ -1,0 +1,170 @@
+{
+ "post_hoc": true,
+ "cases": {
+  "C1": {
+   "runs": 8,
+   "tokens": {
+    "raw": 817865,
+    "static": 606372,
+    "payload": 300435,
+    "line": 310865,
+    "previews": 327569,
+    "values": 328380
+   },
+   "removed_vs_raw": {
+    "payload": 0.6327,
+    "line": 0.6199,
+    "previews": 0.5995,
+    "values": 0.5985
+   },
+   "removed_vs_static": {
+    "payload": 0.5045,
+    "line": 0.4873,
+    "previews": 0.4598,
+    "values": 0.4585
+   },
+   "sent_whole_because_cheaper": {
+    "line": 5,
+    "previews": 5,
+    "values": 5
+   },
+   "calls_with_a_miss": {
+    "line": 1,
+    "previews": 1,
+    "values": 1
+   }
+  },
+  "C2": {
+   "runs": 8,
+   "tokens": {
+    "raw": 527542,
+    "static": 478848,
+    "payload": 459386,
+    "line": 462110,
+    "previews": 469647,
+    "values": 469801
+   },
+   "removed_vs_raw": {
+    "payload": 0.1292,
+    "line": 0.124,
+    "previews": 0.1097,
+    "values": 0.1095
+   },
+   "removed_vs_static": {
+    "payload": 0.0406,
+    "line": 0.035,
+    "previews": 0.0192,
+    "values": 0.0189
+   },
+   "sent_whole_because_cheaper": {
+    "line": 0,
+    "previews": 0,
+    "values": 0
+   },
+   "calls_with_a_miss": {
+    "line": 8,
+    "previews": 8,
+    "values": 8
+   }
+  },
+  "C3": {
+   "runs": 8,
+   "tokens": {
+    "raw": 2262885,
+    "static": 1808013,
+    "payload": 1087625,
+    "line": 1100594,
+    "previews": 1108499,
+    "values": 1108882
+   },
+   "removed_vs_raw": {
+    "payload": 0.5194,
+    "line": 0.5136,
+    "previews": 0.5101,
+    "values": 0.51
+   },
+   "removed_vs_static": {
+    "payload": 0.3984,
+    "line": 0.3913,
+    "previews": 0.3869,
+    "values": 0.3867
+   },
+   "sent_whole_because_cheaper": {
+    "line": 0,
+    "previews": 0,
+    "values": 0
+   },
+   "calls_with_a_miss": {
+    "line": 2,
+    "previews": 2,
+    "values": 2
+   }
+  },
+  "C4": {
+   "runs": 8,
+   "tokens": {
+    "raw": 154833,
+    "static": 82541,
+    "payload": 63017,
+    "line": 73774,
+    "previews": 79063,
+    "values": 79313
+   },
+   "removed_vs_raw": {
+    "payload": 0.593,
+    "line": 0.5235,
+    "previews": 0.4894,
+    "values": 0.4878
+   },
+   "removed_vs_static": {
+    "payload": 0.2365,
+    "line": 0.1062,
+    "previews": 0.0421,
+    "values": 0.0391
+   },
+   "sent_whole_because_cheaper": {
+    "line": 0,
+    "previews": 0,
+    "values": 0
+   },
+   "calls_with_a_miss": {
+    "line": 9,
+    "previews": 9,
+    "values": 9
+   }
+  },
+  "C5": {
+   "runs": 8,
+   "tokens": {
+    "raw": 599808,
+    "static": 479320,
+    "payload": 210046,
+    "line": 215942,
+    "previews": 219994,
+    "values": 221754
+   },
+   "removed_vs_raw": {
+    "payload": 0.6498,
+    "line": 0.64,
+    "previews": 0.6332,
+    "values": 0.6303
+   },
+   "removed_vs_static": {
+    "payload": 0.5618,
+    "line": 0.5495,
+    "previews": 0.541,
+    "values": 0.5374
+   },
+   "sent_whole_because_cheaper": {
+    "line": 0,
+    "previews": 0,
+    "values": 0
+   },
+   "calls_with_a_miss": {
+    "line": 3,
+    "previews": 3,
+    "values": 3
+   }
+  }
+ }
+}

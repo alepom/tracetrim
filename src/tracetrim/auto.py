@@ -197,7 +197,7 @@ class Learner:
         by itself (the proxy does; a function-calling loop closes its own
         runs, and passes None). Only used to count runs that an answer closed
         and that were followed by more calls within that pause.
-        `adaptive`: promotion and sampling (tracetrim.evidence.Adaptive); all off by default.
+        `adaptive`: promotion, on by default since 1.9, sampling, off, and the brake (tracetrim.evidence.Adaptive).
         `protect_ids`: which identifying fields learning keeps whatever the usage, "all" (the default) or
         "record" (tracetrim.projection.PROTECT_IDS; since 1.1).
         `learning`: the rules of usage detection and of the report's measure, "1.1" (the default) or "1.0"

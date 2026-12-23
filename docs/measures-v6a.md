@@ -213,8 +213,8 @@ Against learned-LOO the readings are the same.
   judged or not. Learning from seven runs (learned-LOO) removes about as much as learning from three.
 - **The unions lose nothing** on either primary measure, and remove less than either arm alone.
 
-**What this says.** On these two tasks, a developer who looks at a few responses writes a wrapper that removes far
-more than learning from the same responses, and loses no more of what the task needs: one call in C2 for W1, none
+**What this says.** On these two tasks, an AI agent session in a developer's place, after looking at a few responses, wrote a wrapper that removed far
+more than learning from the same responses, and lost no more of what the task needs: one call in C2 for W1, none
 for W2. The reader's question has a plain answer here: when someone who knows the task can look at the tool's
 outputs, a hand-written wrapper is enough, and it is better on tokens.
 

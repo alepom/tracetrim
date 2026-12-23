@@ -27,7 +27,7 @@ API cost per run by \SthreeEOneTrimCosti{} and \SthreeEOneTrimCostiv{} on two ag
 passing, and when a changed task needed fields the projection had removed, the agent recovered them and they were
 kept from the next run in \SthreeHFiveKept{} of \SthreeHFiveRecoveries{} cases. Offline, the projection learned with
 these defaults removed \BaseLearnedStaticBigMin{} to \BaseLearnedStaticBigMax{} of what a minifier and a static
-metadata filter leave on three of the five agents. The earlier studies, run with versions 0.1 and 0.2, are where
+metadata filter leave on three of the five agents, the line that names the hidden fields included. The earlier studies, run with versions 0.1 and 0.2, are where
 those defaults come from.
  \textbf{Study~1}, with a protocol frozen before any run, measures how much a projection
 learned from other runs removes on a held-out run, where it must be learned to work, whether it transfers between
@@ -60,14 +60,14 @@ of a run, against two fifths with the first model, because the second's output, 
 its cost. Along the way, the provider's free token count, checked against billing, overstated the cost of the format
 in which a trimmed result reached the model. \textbf{Study~6}, added in version 6, is offline, on runs already
 recorded, under three more frozen protocols. It compares the learned projection with wrappers written by hand for
-the task, which is the question this paper started from. A wrapper written by a developer who reads a few of the tools'
-outputs and the agent's answers removed far more than learning from the same runs, and lost no more of what the
+the task, which is the question this paper started from. A wrapper written by an AI agent in a developer's place, after reading a few of the tools'
+outputs and the agent's answers, removed far more than learning from the same runs, and lost no more of what the
 tasks needed. One written
 from the documentation alone dropped the field that held a page's real address. The study also measures how often
 the projection removes a free-text field written in another language than the answer, which usage detection cannot
 see when the agent translates it. \textbf{Study~7}, added in version~7, returns to the question Study~5 left open, whether the
 model or the task decides if trimming pays, in \SsevRuns{} live runs under four more frozen protocols. On billing tasks two more models paid
-more, as the second one had. On CI triage tasks, where tool results are most of the cost, two of these three Gemini models saved
+more, as the second one had. On CI triage tasks, where tool results are most of the cost, the two of these models that were run there both saved
 (\SsevCiFlash{} and \SsevCiHyd{} times the cost of complete outputs), in automatic mode and with every gate passed. The study also measures what automatic mode
 does where trimming does not pay, and finds, on a server that took no part in development, a cost of the proxy's own making, since reduced.
 
@@ -84,12 +84,12 @@ from the final answers it is given (the proxy receives them through one more too
 in five languages that is useful on its own, independently of any trimming; (vi) a live measure, through the
 function-calling loop, of that implementation's fixed trimming and adaptive learning, and of a call-organising
 text, with the hypotheses that failed reported as failed; (vii) an offline comparison with minification and a
-pre-registered static filter, which separates what learning adds from what any serialiser or metadata filter
+preregistered static filter, which separates what learning adds from what any serialiser or metadata filter
 removes; (viii) a blind, preregistered test of answer quality on held-out tasks, which finds no loss on ordinary tasks, at
 a ceiling, and, in a stress test built around the removed fields, a measurable loss, its mechanism, its dependence on
 the agent model, and two corrections that are measured and shipped as the library's defaults; (ix) a split of the
 cost of a run that bounds, under stated conditions, what trimming tool outputs can save with a given agent, estimated
 from per-turn billed usage before trimming anything, and a check of a free token count against billing; (x) an
-offline comparison with wrappers written by hand, blind and by a developer who reads the outputs, which says where a
+offline comparison with wrappers written by hand, blind and after reading the outputs, by AI agents in a developer's place, which says where a
 wrapper is enough and what learning adds; (xi) a measure of the fields an agent may translate, with a check the
 library now runs on every report; (xii) a live comparison of the same models on two sets of tasks, which relates the saving to the share of tool results in the cost, and a brake that lets automatic mode stop where trimming does not pay.

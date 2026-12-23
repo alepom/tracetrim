@@ -5,7 +5,7 @@ Studies~1 and~2 learned a projection offline and applied it fixed. Version 0.4 o
 measures. In \emph{automatic mode} the library learns while the agent works: runs are recorded in a work directory,
 a run counts for learning once the agent's final answer is known (through \texttt{tracetrim\_done} behind the MCP
 proxy, or directly in a function-calling loop), and trimming starts once enough runs are recorded. Each
-\texttt{expand} request is kept as evidence, with two optional corrections: \emph{promotion}, which keeps a field
+\texttt{expand} request is kept as evidence, with two optional corrections, both off by default at the time: \emph{promotion}, which keeps a field
 that the evidence shows to be needed, and \emph{sampling}, which passes a share of the results that would be
 trimmed whole. A tool whose trimmed results are expanded often enough stops being trimmed (\emph{switch-off}).
 Version 0.4 also ships a \emph{skill}, a text for the agent: its base level explains \texttt{tracetrim\_done} and
@@ -152,7 +152,7 @@ answer names a channel that the run's YouTube outputs contain; it checks neither
 they belong together. In billing support it checks that a ticket citing an invoice contains a link found in the
 run's invoice outputs and a keyword about collection; it checks neither that the link is the cited invoice's nor
 that the method stated is that invoice's. In this sense, and only in it, the requirement was met in
-\SthreeETwoRequirementMet{} of \SthreeETwoRuns{} runs.
+\SthreeETwoRequirementMet{} of \SthreeETwoRuns{} runs. The gates passed in \SthreeETwoGates{} of them; one run of the editorial plan, in the arm with sampling, failed them.
 
 \paragraph{Post hoc: the full associations.} After the results, stricter rules written for the purpose
 (\texttt{experiments/audit\_v04.py}) checked the associations on the recorded answers, and confirmed them in
@@ -231,7 +231,10 @@ literature scan and \BaseLearnedStaticv{} in CI triage, with \BaseMissLearnedi, 
 \BaseMissLearnedv{} misses against none for the static filter. In billing support it added less,
 \BaseLearnedStaticiv, with \BaseMissLearnediv{} misses. In the content-gap analysis it added little,
 \BaseLearnedStaticii, with \BaseMissLearnedii{} misses: there, as Study~2 found, minification is the honest baseline.
-Minification alone removed \BaseMinRawMin{} to \BaseMinRawMax{} of the raw tokens, a large share of every saving in
+These counts are of the projected result alone. The agent also receives the \texttt{[trimmed]} line; with it, and the previews that
+are the default since 1.5, the learned arm removes \BaseServedStatici, \BaseServedStaticiii{} and \BaseServedStaticv{} of the
+static arm's tokens in the three large cases, but only \BaseServedStaticiv{} in billing support, where results are small and the line
+weighs most, and \BaseServedStaticii{} in content gaps (post hoc, \texttt{experiments/v19/baselines\_served.py}). Minification alone removed \BaseMinRawMin{} to \BaseMinRawMax{} of the raw tokens, a large share of every saving in
 Table~\ref{tab:phasea} that any serialiser would obtain. The static filter removed little beyond minification where
 the provider already trims its envelope (\BaseStaticMini{} and \BaseStaticMinii{} of the minified tokens in the
 two search-data cases) and more where payloads carry nulls, empty lists and type tags (\BaseStaticMiniii{} in the
@@ -253,9 +256,10 @@ live answers, since neither the minifier nor the static filter was run in a live
 \resizebox{\textwidth}{!}{\input{generated/table_s3_baselines.tex}}
 \caption{Baselines, offline, on the Phase A traces, each run held out. Calls: held-out structured calls, the
 denominator of the misses; raw tokens: every call of the held-out runs. Tokens removed against raw:
-\emph{minified} (compact JSON, nothing removed), \emph{static} (the pre-registered filter, then minified),
+\emph{minified} (compact JSON, nothing removed), \emph{static} (the preregistered filter, then minified),
 \emph{learned} (the library's default projection), \emph{both} (static after learned). Learned vs static: what the
-learned arm removes of the static arm's tokens. Misses: held-out structured calls in which the arm removes a field
+learned arm removes of the static arm's tokens, counting the projected \emph{result} alone, as fixed before the numbers, and \emph{with} the \texttt{[trimmed]} \emph{line} and its previews, as
+the agent receives it (post hoc). Misses: held-out structured calls in which the arm removes a field
 the run used later; none for raw and minified. $^{\ast}$Every static miss is Stripe's type tag, a coincidence of
 detection (see text). $^\dagger$Simulated tools.}
 \label{tab:baselines}
